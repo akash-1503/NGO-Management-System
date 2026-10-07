@@ -12,28 +12,55 @@ export async function GET(req: NextRequest) {
     const token = cookieStore.get("token")?.value;
 
     if (!token) {
-      return NextResponse.json({ success: false, message: "Not authenticated" }, { status: 401 });
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Not authenticated",
+        },
+        { status: 401 }
+      );
     }
 
     const decoded = jwt.verify(token, JWT_SECRET) as any;
 
     const user = await prisma.user.findUnique({
-      where: { id: decoded.id },
+      where: {
+        id: decoded.id,
+      },
       select: {
         id: true,
         name: true,
         email: true,
         role: true,
         ngoId: true,
+        image: true,
+        imagePublicId: true,
       },
     });
 
     if (!user) {
-      return NextResponse.json({ success: false, message: "User not found" }, { status: 404 });
+      return NextResponse.json(
+        {
+          success: false,
+          message: "User not found",
+        },
+        { status: 404 }
+      );
     }
 
-    return NextResponse.json({ success: true, user });
+    return NextResponse.json({
+      success: true,
+      user,
+    });
   } catch (error) {
-    return NextResponse.json({ success: false, message: "Invalid token" }, { status: 401 });
+    console.error("Auth me error:", error);
+
+    return NextResponse.json(
+      {
+        success: false,
+        message: "Invalid token",
+      },
+      { status: 401 }
+    );
   }
 }

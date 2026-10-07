@@ -3,10 +3,24 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import type { Variants } from "framer-motion";
-import { 
-  Calendar, MapPin, Clock, Users, ArrowRight, ArrowLeft, X, Play, 
-  Target, ShieldCheck, CheckCircle2, AlertCircle, Image as ImageIcon, 
-  UploadCloud, CheckSquare, Activity, Wallet, BookOpen
+import {
+  Calendar,
+  MapPin,
+  Clock,
+  Users,
+  ArrowRight,
+  ArrowLeft,
+  X,
+  Play,
+  Target,
+  ShieldCheck,
+  CheckCircle2,
+  AlertCircle,
+  Image as ImageIcon,
+  CheckSquare,
+  Activity,
+  Wallet,
+  BookOpen
 } from "lucide-react";
 
 // --- STEP 2: CREATE INTERFACES (DTOs) ---
@@ -23,7 +37,14 @@ export interface EventDTO {
   bannerColor: string;
   mapUrl: string;
   volunteers: { current: number; required: number };
-  checklist: { id: number | string; task: string; completed: boolean }[];
+  checklist: {
+    id: number | string;
+    task: string;
+    completed: boolean;
+  }[];
+
+  taskCompleted: boolean;
+  taskCompletedAt: string | null;
 }
 
 export interface CampaignDTO {
@@ -53,6 +74,12 @@ export default function AssignedActivitiesPage() {
   // Drawer/Modal States
   const [selectedEvent, setSelectedEvent] = useState<EventDTO | null>(null);
   const [selectedCampaign, setSelectedCampaign] = useState<CampaignDTO | null>(null);
+
+  const [completingEvent, setCompletingEvent] =
+  useState(false);
+
+const [completionError, setCompletionError] =
+  useState("");
 
   // --- STEP 4 & 5: FETCH API & useEffect ---
   useEffect(() => {
@@ -99,6 +126,77 @@ export default function AssignedActivitiesPage() {
       default: return "bg-gray-500 text-white";
     }
   };
+
+  const handleCompleteEvent = async () => {
+  if (!selectedEvent) return;
+
+  if (selectedEvent.taskCompleted) {
+    return;
+  }
+
+  try {
+    setCompletingEvent(true);
+    setCompletionError("");
+
+    const response = await fetch(
+      "/api/volunteer/events/complete",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          eventId: selectedEvent.id,
+        }),
+      }
+    );
+
+    const json = await response.json();
+
+    if (!response.ok || !json.success) {
+      throw new Error(
+        json.message || "Failed to complete event task."
+      );
+    }
+
+    const completedAt =
+      json.data.taskCompletedAt ||
+      new Date().toISOString();
+
+    // Update modal
+    setSelectedEvent({
+      ...selectedEvent,
+      taskCompleted: true,
+      taskCompletedAt: completedAt,
+    });
+
+    // Update event card
+    setEvents((previousEvents) =>
+      previousEvents.map((event) =>
+        event.id === selectedEvent.id
+          ? {
+              ...event,
+              taskCompleted: true,
+              taskCompletedAt: completedAt,
+            }
+          : event
+      )
+    );
+  } catch (error) {
+    console.error(
+      "Complete event error:",
+      error
+    );
+
+    setCompletionError(
+      error instanceof Error
+        ? error.message
+        : "Failed to complete event task."
+    );
+  } finally {
+    setCompletingEvent(false);
+  }
+};
 
   return (
     <div className="relative flex flex-col gap-8 min-h-screen pb-10">
@@ -228,17 +326,18 @@ export default function AssignedActivitiesPage() {
                   <p className="text-[11px] font-extrabold text-gray-500 uppercase tracking-widest mb-1 flex items-center gap-1.5"><Users className="w-3.5 h-3.5 text-[#16a34a]" /> Coordinator</p>
                   <p className="text-[13px] font-bold text-gray-900 truncate">{event.coordinator}</p>
                 </div>
-                <div className="p-4 border-t border-gray-100 flex gap-3 bg-white">
-                  <button className="flex-1 py-3 bg-green-50 text-[#16a34a] rounded-full text-[12px] font-extrabold hover:bg-green-100 transition-colors flex items-center justify-center gap-2">
-                    <CheckCircle2 className="w-4 h-4" /> Check In
-                  </button>
-                  <button 
-                    onClick={() => setSelectedEvent(event)}
-                    className="flex-1 py-3 bg-gray-50 text-gray-700 border border-gray-200 rounded-full text-[12px] font-extrabold hover:bg-gray-100 transition-colors flex items-center justify-center gap-2"
-                  >
-                    View Event <ArrowRight className="w-3.5 h-3.5" />
-                  </button>
-                </div>
+            <div className="p-4 border-t border-gray-100 bg-white">
+  <button
+    onClick={() => {
+      setCompletionError("");
+      setSelectedEvent(event);
+    }}
+    className="w-full py-3 bg-gray-50 text-gray-700 border border-gray-200 rounded-full text-[12px] font-extrabold hover:bg-gray-100 transition-colors flex items-center justify-center gap-2"
+  >
+    View Event
+    <ArrowRight className="w-3.5 h-3.5" />
+  </button>
+</div>
               </motion.div>
             ))}
 
@@ -409,7 +508,12 @@ export default function AssignedActivitiesPage() {
                       <div className="bg-white rounded-[1.5rem] border border-gray-100 shadow-sm overflow-hidden flex flex-col divide-y divide-gray-50">
                         {selectedEvent.checklist.map((task, idx) => (
                           <label key={task.id || idx} className="p-4 flex items-center gap-4 cursor-pointer hover:bg-gray-50 transition-colors">
-                            <input type="checkbox" defaultChecked={task.completed} className="w-5 h-5 rounded text-[#16a34a] border-gray-300 focus:ring-[#16a34a]" />
+                        <input
+  type="checkbox"
+  checked={task.completed}
+  readOnly
+  className="w-5 h-5 rounded text-[#16a34a] border-gray-300 focus:ring-[#16a34a]"
+/>
                             <span className={`text-[13px] font-bold ${task.completed ? 'text-gray-400 line-through' : 'text-gray-700'}`}>{task.task}</span>
                           </label>
                         ))}
@@ -417,24 +521,56 @@ export default function AssignedActivitiesPage() {
                     </div>
                   )}
 
-                  {/* Upload & Actions */}
-                  <div className="bg-blue-50/50 p-6 rounded-[2rem] border border-blue-100">
-                    <h4 className="text-[11px] font-extrabold text-blue-600 uppercase tracking-widest mb-4 flex items-center gap-2">
-                      <Play className="w-3.5 h-3.5" /> Event Actions
-                    </h4>
-                    <div className="flex flex-col gap-3">
-                      <label className="flex items-center justify-between p-4 bg-white rounded-xl border border-gray-200 cursor-pointer shadow-sm hover:border-[#16a34a] transition-all">
-                        <span className="text-[13px] font-bold text-gray-700">Mark Attendance (Check-in)</span>
-                        <input type="checkbox" className="w-5 h-5 rounded text-[#16a34a] border-gray-300 focus:ring-[#16a34a]" />
-                      </label>
-                      <button className="flex items-center justify-center gap-2 w-full py-4 bg-white border border-gray-200 text-gray-700 rounded-xl text-[13px] font-extrabold hover:bg-gray-50 hover:border-gray-300 shadow-sm transition-all">
-                        <UploadCloud className="w-4 h-4 text-blue-500" /> Upload Activity Images
-                      </button>
-                      <button className="w-full mt-2 py-4 bg-[#16a34a] hover:bg-[#15803d] text-white rounded-full text-[13px] font-extrabold shadow-[0_8px_20px_rgba(22,163,74,0.25)] transition-all flex items-center justify-center gap-2">
-                        <CheckCircle2 className="w-4 h-4" /> Complete Event Task
-                      </button>
-                    </div>
-                  </div>
+{/* Event Task */}
+<div className="bg-blue-50/50 p-6 rounded-[2rem] border border-blue-100">
+  <h4 className="text-[11px] font-extrabold text-blue-600 uppercase tracking-widest mb-4 flex items-center gap-2">
+    <Play className="w-3.5 h-3.5" />
+    Event Task
+  </h4>
+
+  {completionError && (
+    <div className="mb-4 p-3 rounded-xl bg-red-50 border border-red-100 text-red-600 text-[12px] font-bold">
+      {completionError}
+    </div>
+  )}
+
+  {selectedEvent.taskCompleted ? (
+    <div className="p-5 bg-green-50 border border-green-100 rounded-2xl">
+      <div className="flex items-center gap-3">
+        <div className="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center">
+          <CheckCircle2 className="w-5 h-5 text-green-600" />
+        </div>
+
+        <div>
+          <p className="text-[13px] font-extrabold text-green-700">
+            Event Task Completed
+          </p>
+
+          {selectedEvent.taskCompletedAt && (
+            <p className="text-[11px] font-bold text-green-600 mt-1">
+              Completed on{" "}
+              {new Date(
+                selectedEvent.taskCompletedAt
+              ).toLocaleString()}
+            </p>
+          )}
+        </div>
+      </div>
+    </div>
+  ) : (
+    <button
+      onClick={handleCompleteEvent}
+      disabled={completingEvent}
+      className="w-full py-4 bg-[#16a34a] hover:bg-[#15803d] disabled:opacity-60 disabled:cursor-not-allowed text-white rounded-full text-[13px] font-extrabold shadow-[0_8px_20px_rgba(22,163,74,0.25)] transition-all flex items-center justify-center gap-2"
+    >
+      <CheckCircle2 className="w-4 h-4" />
+
+      {completingEvent
+        ? "Completing Event..."
+        : "Complete Event Task"}
+    </button>
+  )}
+</div>
 
                 </div>
               </div>

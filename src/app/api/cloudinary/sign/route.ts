@@ -8,6 +8,7 @@ import cloudinary from "../../../../lib/cloudinary";
 
 import {
   ALLOWED_CLOUDINARY_FOLDERS,
+  CLOUDINARY_FOLDERS,
 } from "../../../../lib/cloudinary-folders";
 
 export async function POST(req: Request) {
@@ -41,7 +42,8 @@ export async function POST(req: Request) {
       return NextResponse.json(
         {
           success: false,
-          message: "Invalid or expired authentication token.",
+          message:
+            "Invalid or expired authentication token.",
         },
         { status: 401 }
       );
@@ -58,58 +60,33 @@ export async function POST(req: Request) {
     }
 
     // --------------------------------------------------
-    // 3. Only ADMIN can upload
+    // 3. Verify authenticated user from database
     // --------------------------------------------------
 
-    if (payload.role !== Role.ADMIN) {
-      return NextResponse.json(
-        {
-          success: false,
-          message: "Only administrators can upload media.",
-        },
-        { status: 403 }
-      );
-    }
-
-    // --------------------------------------------------
-    // 4. Verify admin from database
-    // --------------------------------------------------
-
-    const admin = await prisma.user.findFirst({
+    const user = await prisma.user.findFirst({
       where: {
         id: payload.id,
-        role: Role.ADMIN,
         isDeleted: false,
       },
       select: {
         id: true,
+        role: true,
         ngoId: true,
       },
     });
 
-    if (!admin) {
+    if (!user) {
       return NextResponse.json(
         {
           success: false,
-          message: "Administrator account not found.",
-        },
-        { status: 403 }
-      );
-    }
-
-    if (!admin.ngoId) {
-      return NextResponse.json(
-        {
-          success: false,
-          message:
-            "Administrator is not associated with an NGO.",
+          message: "User account not found.",
         },
         { status: 403 }
       );
     }
 
     // --------------------------------------------------
-    // 5. Read request body
+    // 4. Read request body
     // --------------------------------------------------
 
     const body = await req.json();
@@ -132,25 +109,78 @@ export async function POST(req: Request) {
     }
 
     // --------------------------------------------------
-    // 6. Validate Cloudinary folder
+    // 5. Validate Cloudinary folder
     // --------------------------------------------------
 
-  const folder = paramsToSign.folder;
+    const folder = paramsToSign.folder;
 
-if (
-  typeof folder !== "string" ||
-  !ALLOWED_CLOUDINARY_FOLDERS.has(
-    folder as Parameters<typeof ALLOWED_CLOUDINARY_FOLDERS.has>[0]
-  )
-) {
-  return NextResponse.json(
-    { error: "Invalid Cloudinary folder" },
-    { status: 400 }
-  );
-}
+    if (
+      typeof folder !== "string" ||
+      !ALLOWED_CLOUDINARY_FOLDERS.has(
+        folder as Parameters<
+          typeof ALLOWED_CLOUDINARY_FOLDERS.has
+        >[0]
+      )
+    ) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Invalid Cloudinary folder.",
+        },
+        { status: 400 }
+      );
+    }
 
     // --------------------------------------------------
-    // 7. Validate timestamp
+    // 6. Authorize folder based on user role
+    // --------------------------------------------------
+
+    const profileAvatarFolder =
+      CLOUDINARY_FOLDERS.profile.avatar;
+
+    const isProfileAvatarUpload =
+      folder === profileAvatarFolder;
+
+    const canManageNgoMedia =
+      user.role === Role.ADMIN ||
+      user.role === Role.SUPER_ADMIN;
+
+    /*
+     * USER / VOLUNTEER:
+     * Only profile avatar.
+     *
+     * ADMIN / SUPER_ADMIN:
+     * Profile avatar + NGO media.
+     */
+
+    if (!isProfileAvatarUpload && !canManageNgoMedia) {
+      return NextResponse.json(
+        {
+          success: false,
+          message:
+            "You are only allowed to upload a profile photo.",
+        },
+        { status: 403 }
+      );
+    }
+
+    // --------------------------------------------------
+    // 7. NGO validation for admin-managed media
+    // --------------------------------------------------
+
+    if (canManageNgoMedia && !user.ngoId) {
+      return NextResponse.json(
+        {
+          success: false,
+          message:
+            "Administrator is not associated with an NGO.",
+        },
+        { status: 403 }
+      );
+    }
+
+    // --------------------------------------------------
+    // 8. Validate timestamp
     // --------------------------------------------------
 
     if (
@@ -167,7 +197,7 @@ if (
     }
 
     // --------------------------------------------------
-    // 8. Validate upload preset
+    // 9. Validate upload preset
     // --------------------------------------------------
 
     if (
@@ -177,14 +207,15 @@ if (
       return NextResponse.json(
         {
           success: false,
-          message: "Invalid Cloudinary upload preset.",
+          message:
+            "Invalid Cloudinary upload preset.",
         },
         { status: 400 }
       );
     }
 
     // --------------------------------------------------
-    // 9. Generate Cloudinary signature
+    // 10. Generate Cloudinary signature
     // --------------------------------------------------
 
     const apiSecret =
@@ -212,7 +243,7 @@ if (
       );
 
     // --------------------------------------------------
-    // 10. Return signature
+    // 11. Return signature
     // --------------------------------------------------
 
     return NextResponse.json({

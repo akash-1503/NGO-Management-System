@@ -89,12 +89,54 @@ export async function GET(req: NextRequest) {
       );
     }
 
+    
+
     console.log("✅ USER VERIFIED");
     console.log("USER ID:", user.id);
     console.log("NGO ID:", user.ngoId);
+// =====================================================
+// 3. AUTOMATICALLY COMPLETE EXPIRED EVENTS & CAMPAIGNS
+// =====================================================
 
+const now = new Date();
+
+await Promise.all([
+  prisma.event.updateMany({
+    where: {
+      ngoId: user.ngoId,
+      isDeleted: false,
+      endDate: {
+        not: null,
+        lt: now,
+      },
+      status: {
+        not: "CANCELLED",
+      },
+    },
+    data: {
+      status: "COMPLETED",
+    },
+  }),
+
+  prisma.campaign.updateMany({
+    where: {
+      ngoId: user.ngoId,
+      isDeleted: false,
+      endDate: {
+        not: null,
+        lt: now,
+      },
+      status: {
+        not: "CLOSED",
+      },
+    },
+    data: {
+      status: "COMPLETED",
+    },
+  }),
+]);
     // =====================================================
-    // 3. FETCH EVENTS & CAMPAIGNS
+    // 4. FETCH EVENTS & CAMPAIGNS
     // =====================================================
 
     const [events, campaigns] = await Promise.all([
@@ -102,14 +144,11 @@ export async function GET(req: NextRequest) {
       // FETCH EVENTS
       // ===================================================
 
-      prisma.event.findMany({
-        where: {
-          ngoId: user.ngoId,
-          isDeleted: false,
-          status: {
-            in: ["UPCOMING", "ACTIVE"],
-          },
-        },
+     prisma.event.findMany({
+  where: {
+    ngoId: user.ngoId,
+    isDeleted: false,
+  },
 
         orderBy: {
           startDate: "asc",
@@ -161,16 +200,19 @@ export async function GET(req: NextRequest) {
       // FETCH CAMPAIGNS
       // ===================================================
 
-      prisma.campaign.findMany({
-        where: {
-          ngoId: user.ngoId,
-          isDeleted: false,
-          status: "ACTIVE",
-        },
+   prisma.campaign.findMany({
+  where: {
+    ngoId: user.ngoId,
+    isDeleted: false,
+    status: {
+      not: "DRAFT",
+    },
+  },
 
-        orderBy: {
-          createdAt: "desc",
-        },
+  orderBy: {
+    createdAt: "desc",
+  },
+
 
         select: {
           id: true,
@@ -205,10 +247,7 @@ export async function GET(req: NextRequest) {
 
       const participants = event._count.eventRegistrations;
 
-      const frontendStatus =
-        event.status === "ACTIVE"
-          ? "ONGOING"
-          : "UPCOMING";
+     const frontendStatus = event.status;
 
       const location = [
         event.venue,

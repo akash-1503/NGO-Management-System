@@ -18,6 +18,7 @@ npm install react-icons
 npm install bcryptjs
 npm install -D @types/bcryptjs
 npm install next-auth@beta
+npm install next-intl
 
 ```
 

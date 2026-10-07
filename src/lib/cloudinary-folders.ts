@@ -38,9 +38,23 @@ export const ALLOWED_CLOUDINARY_FOLDERS = new Set([
   CLOUDINARY_FOLDERS.gallery.videos,
 
   CLOUDINARY_FOLDERS.events.covers,
-  CLOUDINARY_FOLDERS.campaigns.covers,
-  CLOUDINARY_FOLDERS.programs.covers,
+  CLOUDINARY_FOLDERS.events.images,
+  CLOUDINARY_FOLDERS.events.videos,
 
+  CLOUDINARY_FOLDERS.campaigns.covers,
+  CLOUDINARY_FOLDERS.campaigns.images,
+  CLOUDINARY_FOLDERS.campaigns.videos,
+
+  CLOUDINARY_FOLDERS.programs.covers,
+  CLOUDINARY_FOLDERS.programs.images,
+  CLOUDINARY_FOLDERS.programs.videos,
+
+  CLOUDINARY_FOLDERS.team,
+
+  // Profile
+  CLOUDINARY_FOLDERS.profile.avatar,
   CLOUDINARY_FOLDERS.profile.logo,
   CLOUDINARY_FOLDERS.profile.banner,
+
+  CLOUDINARY_FOLDERS.certificates,
 ]);

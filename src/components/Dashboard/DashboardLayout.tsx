@@ -150,11 +150,7 @@ const getRoleConfig = (pathname: string) => {
           href: "/volunteer/certificates",
           icon: Gift,
         },
-        {
-          name: "Messages",
-          href: "/volunteer/messages",
-          icon: Heart,
-        },
+  
       ]
     };
   } else if (pathname?.startsWith("/user")) {
@@ -242,12 +238,23 @@ const getRoleConfig = (pathname: string) => {
   }
 };
 
-export default function DashboardLayout({ children }: { children: React.ReactNode }) {
+export default function DashboardLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   const pathname = usePathname();
   const router = useRouter();
+  const isProfilePage = pathname === "/profile";
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
-  const [user, setUser] = useState<{ name: string; email: string; role: string } | null>(null);
+  const [user, setUser] = useState<{
+  id?: string;
+  name: string;
+  email: string;
+  role: string;
+  image?: string | null;
+} | null>(null);
 
   useEffect(() => {
     const fetchUser = async () => {
@@ -292,19 +299,19 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
       <div className="flex-1 flex overflow-hidden relative">
         {/* --- MOBILE OVERLAY --- */}
-        <AnimatePresence>
-          {isMobileSidebarOpen && (
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setIsMobileSidebarOpen(false)}
-              className="md:hidden absolute inset-0 bg-black/40 backdrop-blur-sm z-[70]"
-            />
-          )}
-        </AnimatePresence>
-
-        {/* --- SIDEBAR --- */}
+       <AnimatePresence>
+  {!isProfilePage && isMobileSidebarOpen && (
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      onClick={() => setIsMobileSidebarOpen(false)}
+      className="md:hidden absolute inset-0 bg-black/40 backdrop-blur-sm z-[70]"
+    />
+  )}
+</AnimatePresence>
+{!isProfilePage && (
+  /* --- SIDEBAR --- */
         <motion.aside
           initial={{ width: 280 }}
           animate={{ width: isSidebarOpen ? 280 : 88 }}
@@ -430,6 +437,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             </button>
           </div>
         </motion.aside>
+        )}
 
         {/* --- SCROLLABLE CONTENT WITH THEME MOTIF --- */}
         <main className="flex-1 overflow-y-auto custom-scrollbar relative bg-[#fafafa]">

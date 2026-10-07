@@ -26,7 +26,7 @@ import type { UploadedMedia } from "../../../../../types/cloudinary";
 
 // Reusable Section Card Component
 const SectionCard = ({ title, icon: Icon, children, delay }: { title: string, icon: any, children: React.ReactNode, delay: number }) => (
-  <motion.div 
+  <motion.div
     initial={{ opacity: 0, y: 20 }}
     animate={{ opacity: 1, y: 0 }}
     transition={{ delay }}
@@ -34,7 +34,7 @@ const SectionCard = ({ title, icon: Icon, children, delay }: { title: string, ic
   >
     {/* Subtle Section Accent */}
     <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-[#16a34a]/20 to-transparent"></div>
-    
+
     <div className="flex items-center gap-3 mb-6">
       <div className="w-10 h-10 rounded-[1rem] bg-green-50 flex items-center justify-center text-[#16a34a]">
         <Icon className="w-5 h-5" />
@@ -49,7 +49,7 @@ const SectionCard = ({ title, icon: Icon, children, delay }: { title: string, ic
 
 export default function CreateEventPage() {
   const router = useRouter();
-  
+
   // --- PHASE 6: Loading States ---
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isLoadingData, setIsLoadingData] = useState(true);
@@ -85,8 +85,8 @@ export default function CreateEventPage() {
     timezone: "Asia/Kolkata",
     programId: "",
     coverImage: "",
-coverImagePublicId: "",
-status: "DRAFT",
+    coverImagePublicId: "",
+    status: "DRAFT",
     maxParticipants: "",
     maxVolunteers: "",
     minVolunteers: "",
@@ -104,7 +104,7 @@ status: "DRAFT",
         const json = await res.json();
         if (json.success) {
           setDropdownData(json.data);
-          
+
           // Set default selections once data is loaded
           setFormData(prev => ({
             ...prev,
@@ -127,7 +127,7 @@ status: "DRAFT",
   // --- PHASE 3: Handle Input Changes ---
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
-    
+
     // Auto-adjust status dropdown defaults when recordType changes
     if (name === "recordType") {
       setFormData(prev => ({
@@ -144,74 +144,84 @@ status: "DRAFT",
   // --- PHASE 5 & 7: Form Submission & Redirect ---
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
-// ========================================
-// FRONTEND VALIDATION
-// ========================================
 
-if (!formData.title.trim()) {
-  alert(`${formData.recordType} title is required.`);
-  return;
-}
+    // ========================================
+    // FRONTEND VALIDATION
+    // ========================================
 
-if (!formData.description.trim()) {
-  alert(`${formData.recordType} description is required.`);
-  return;
-}
+    if (!formData.title.trim()) {
+      alert(`${formData.recordType} title is required.`);
+      return;
+    }
 
-if (!formData.startDate) {
-  alert("Start date and time are required.");
-  return;
-}
+    if (!formData.description.trim()) {
+      alert(`${formData.recordType} description is required.`);
+      return;
+    }
 
-if (!formData.endDate) {
-  alert("End date and time are required.");
-  return;
-}
+    if (!formData.startDate) {
+      alert("Start date and time are required.");
+      return;
+    }
 
-if (new Date(formData.startDate) >= new Date(formData.endDate)) {
-  alert("Start Date must be before End Date.");
-  return;
-}
+    if (!formData.endDate) {
+      alert("End date and time are required.");
+      return;
+    }
 
-// Event-only validation
-if (formData.recordType === "Event") {
-  if (!formData.category) {
-    alert("Event category is required.");
-    return;
-  }
+    if (new Date(formData.startDate) >= new Date(formData.endDate)) {
+      alert("Start Date must be before End Date.");
+      return;
+    }
 
-  if (!formData.venue.trim()) {
-    alert("Event venue is required.");
-    return;
-  }
-}
+    // Event-only validation
+    if (formData.recordType === "Event") {
+      if (!formData.category) {
+        alert("Event category is required.");
+        return;
+      }
 
-// Campaign-only validation
-if (formData.recordType === "Campaign") {
-  if (
-    formData.goalAmount === "" ||
-    Number(formData.goalAmount) <= 0
-  ) {
-    alert("Campaign goal amount must be greater than zero.");
-    return;
-  }
-}
+      if (!formData.venue.trim()) {
+        alert("Event venue is required.");
+        return;
+      }
+    }
+
+    // Campaign-only validation
+    if (formData.recordType === "Campaign") {
+      if (
+        formData.goalAmount === "" ||
+        Number(formData.goalAmount) <= 0
+      ) {
+        alert("Campaign goal amount must be greater than zero.");
+        return;
+      }
+    }
 
     setIsSubmitting(true);
-    
+
     try {
+      const payload = {
+        ...formData,
+        goalAmount:
+          formData.recordType === "Campaign"
+            ? Number(formData.goalAmount)
+            : null,
+      };
+
       const res = await fetch("/api/admin/events", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(payload),
       });
-      
+
       const data = await res.json();
-      
+
       if (data.success) {
         alert(`${formData.recordType} Published Successfully!`);
-        router.push("/admin/events"); // Redirect back to grid
+        router.push("/admin/events");
       } else {
         alert(data.message || "Failed to publish record.");
       }
@@ -234,7 +244,7 @@ if (formData.recordType === "Campaign") {
 
   return (
     <div className="relative pb-20">
-      
+
       {/* --- PAGE-LEVEL MOTIF (Top Right Corner Accent) --- */}
       <div className="absolute top-0 right-0 w-64 h-64 pointer-events-none overflow-hidden z-0 opacity-40 mix-blend-multiply">
         <svg className="absolute w-full h-full" viewBox="0 0 200 200" fill="none">
@@ -262,318 +272,318 @@ if (formData.recordType === "Campaign") {
       </div>
 
       <form onSubmit={handleSubmit} className="relative z-10 grid grid-cols-1 lg:grid-cols-3 gap-8">
-        
-       {/* LEFT COLUMN (Form Sections) */}
-<div className="lg:col-span-2">
 
-  {/* ================================
+        {/* LEFT COLUMN (Form Sections) */}
+        <div className="lg:col-span-2">
+
+          {/* ================================
       BASIC INFORMATION
   ================================= */}
 
-  <SectionCard
-    title="Basic Information"
-    icon={ClipboardList}
-    delay={0.2}
-  >
-    {/* Record Type */}
-    <div className="space-y-2">
-      <label className="text-[11px] font-extrabold text-gray-500 uppercase tracking-widest">
-        Type *
-      </label>
-
-      <select
-        name="recordType"
-        value={formData.recordType}
-        onChange={handleChange}
-        className="w-full bg-white border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-sm font-bold focus:ring-2 focus:ring-[#16a34a]/20 transition-all appearance-none"
-      >
-        <option value="Event">Event</option>
-        <option value="Campaign">Campaign</option>
-      </select>
-    </div>
-
-    {/* Title */}
-    <div className="space-y-2">
-      <label className="text-[11px] font-extrabold text-gray-500 uppercase tracking-widest">
-        {formData.recordType} Title *
-      </label>
-
-      <input
-        type="text"
-        name="title"
-        value={formData.title}
-        onChange={handleChange}
-        placeholder={`Enter ${formData.recordType.toLowerCase()} title`}
-        required
-        className="w-full bg-white border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-sm font-bold focus:ring-2 focus:ring-[#16a34a]/20 transition-all"
-      />
-    </div>
-
-    {/* Event-only fields */}
-    {formData.recordType === "Event" && (
-      <>
-        {/* Category */}
-        <div className="space-y-2">
-          <label className="text-[11px] font-extrabold text-gray-500 uppercase tracking-widest">
-            Category *
-          </label>
-
-          <select
-            name="category"
-            value={formData.category}
-            onChange={handleChange}
-            required
-            className="w-full bg-white border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-sm font-bold focus:ring-2 focus:ring-[#16a34a]/20 transition-all appearance-none"
+          <SectionCard
+            title="Basic Information"
+            icon={ClipboardList}
+            delay={0.2}
           >
-            <option value="">Select Category</option>
+            {/* Record Type */}
+            <div className="space-y-2">
+              <label className="text-[11px] font-extrabold text-gray-500 uppercase tracking-widest">
+                Type *
+              </label>
 
-            {dropdownData.categories.map((category) => (
-              <option key={category} value={category}>
-                {category}
-              </option>
-            ))}
-          </select>
-        </div>
+              <select
+                name="recordType"
+                value={formData.recordType}
+                onChange={handleChange}
+                className="w-full bg-white border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-sm font-bold focus:ring-2 focus:ring-[#16a34a]/20 transition-all appearance-none"
+              >
+                <option value="Event">Event</option>
+                <option value="Campaign">Campaign</option>
+              </select>
+            </div>
 
-        {/* Event Type */}
-        <div className="space-y-2">
-          <label className="text-[11px] font-extrabold text-gray-500 uppercase tracking-widest">
-            Event Type
-          </label>
+            {/* Title */}
+            <div className="space-y-2">
+              <label className="text-[11px] font-extrabold text-gray-500 uppercase tracking-widest">
+                {formData.recordType} Title *
+              </label>
 
-          <select
-            name="eventType"
-            value={formData.eventType}
-            onChange={handleChange}
-            className="w-full bg-white border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-sm font-bold focus:ring-2 focus:ring-[#16a34a]/20 transition-all appearance-none"
-          >
-            <option value="">Select Event Type</option>
+              <input
+                type="text"
+                name="title"
+                value={formData.title}
+                onChange={handleChange}
+                placeholder={`Enter ${formData.recordType.toLowerCase()} title`}
+                required
+                className="w-full bg-white border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-sm font-bold focus:ring-2 focus:ring-[#16a34a]/20 transition-all"
+              />
+            </div>
 
-            {dropdownData.eventTypes.map((eventType) => (
-              <option key={eventType} value={eventType}>
-                {eventType}
-              </option>
-            ))}
-          </select>
-        </div>
+            {/* Event-only fields */}
+            {formData.recordType === "Event" && (
+              <>
+                {/* Category */}
+                <div className="space-y-2">
+                  <label className="text-[11px] font-extrabold text-gray-500 uppercase tracking-widest">
+                    Category *
+                  </label>
 
-        {/* Summary */}
-        <div className="space-y-2">
-          <label className="text-[11px] font-extrabold text-gray-500 uppercase tracking-widest">
-            Short Summary
-          </label>
+                  <select
+                    name="category"
+                    value={formData.category}
+                    onChange={handleChange}
+                    required
+                    className="w-full bg-white border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-sm font-bold focus:ring-2 focus:ring-[#16a34a]/20 transition-all appearance-none"
+                  >
+                    <option value="">Select Category</option>
 
-          <input
-            type="text"
-            name="summary"
-            value={formData.summary}
-            onChange={handleChange}
-            placeholder="Short summary of the event"
-            className="w-full bg-white border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-sm font-bold focus:ring-2 focus:ring-[#16a34a]/20 transition-all"
-          />
-        </div>
-      </>
-    )}
+                    {dropdownData.categories.map((category) => (
+                      <option key={category} value={category}>
+                        {category}
+                      </option>
+                    ))}
+                  </select>
+                </div>
 
-    {/* Description */}
-    <div className="space-y-2">
-      <label className="text-[11px] font-extrabold text-gray-500 uppercase tracking-widest">
-        Description *
-      </label>
+                {/* Event Type */}
+                <div className="space-y-2">
+                  <label className="text-[11px] font-extrabold text-gray-500 uppercase tracking-widest">
+                    Event Type
+                  </label>
 
-      <textarea
-        name="description"
-        value={formData.description}
-        onChange={handleChange}
-        rows={5}
-        placeholder={`Describe the ${formData.recordType.toLowerCase()}...`}
-        required
-        className="w-full bg-white border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-sm font-bold focus:ring-2 focus:ring-[#16a34a]/20 transition-all resize-none"
-      />
-    </div>
-  </SectionCard>
+                  <select
+                    name="eventType"
+                    value={formData.eventType}
+                    onChange={handleChange}
+                    className="w-full bg-white border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-sm font-bold focus:ring-2 focus:ring-[#16a34a]/20 transition-all appearance-none"
+                  >
+                    <option value="">Select Event Type</option>
 
-  {/* ================================
+                    {dropdownData.eventTypes.map((eventType) => (
+                      <option key={eventType} value={eventType}>
+                        {eventType}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                {/* Summary */}
+                <div className="space-y-2">
+                  <label className="text-[11px] font-extrabold text-gray-500 uppercase tracking-widest">
+                    Short Summary
+                  </label>
+
+                  <input
+                    type="text"
+                    name="summary"
+                    value={formData.summary}
+                    onChange={handleChange}
+                    placeholder="Short summary of the event"
+                    className="w-full bg-white border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-sm font-bold focus:ring-2 focus:ring-[#16a34a]/20 transition-all"
+                  />
+                </div>
+              </>
+            )}
+
+            {/* Description */}
+            <div className="space-y-2">
+              <label className="text-[11px] font-extrabold text-gray-500 uppercase tracking-widest">
+                Description *
+              </label>
+
+              <textarea
+                name="description"
+                value={formData.description}
+                onChange={handleChange}
+                rows={5}
+                placeholder={`Describe the ${formData.recordType.toLowerCase()}...`}
+                required
+                className="w-full bg-white border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-sm font-bold focus:ring-2 focus:ring-[#16a34a]/20 transition-all resize-none"
+              />
+            </div>
+          </SectionCard>
+
+          {/* ================================
       COVER IMAGE
   ================================= */}
 
-  <SectionCard title="Cover Image" icon={ImageIcon} delay={0.3}>
-  <div className="space-y-4">
+          <SectionCard title="Cover Image" icon={ImageIcon} delay={0.3}>
+            <div className="space-y-4">
 
-    <div className="space-y-2">
-      <div className="flex items-center justify-between">
-        <label className="text-[11px] font-extrabold text-gray-500 uppercase tracking-widest">
-          {formData.recordType} Cover Image
-        </label>
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <label className="text-[11px] font-extrabold text-gray-500 uppercase tracking-widest">
+                    {formData.recordType} Cover Image
+                  </label>
 
-        <span className="text-[9px] font-extrabold text-gray-500 bg-gray-100 px-2 py-1 rounded-md">
-          ONE IMAGE
-        </span>
-      </div>
+                  <span className="text-[9px] font-extrabold text-gray-500 bg-gray-100 px-2 py-1 rounded-md">
+                    ONE IMAGE
+                  </span>
+                </div>
 
-      <MediaUploader
-        accept="image"
-        multiple={false}
-        folder={
-          formData.recordType === "Event"
-            ? CLOUDINARY_FOLDERS.events.covers
-            : CLOUDINARY_FOLDERS.campaigns.covers
-        }
-        buttonText={
-          formData.coverImage
-            ? `Replace ${formData.recordType} Cover`
-            : `Upload ${formData.recordType} Cover`
-        }
-        onUpload={(media: UploadedMedia) => {
-          setFormData((prev) => ({
-            ...prev,
-            coverImage: media.url,
-            coverImagePublicId: media.publicId,
-          }));
-        }}
-      />
-    </div>
+                <MediaUploader
+                  accept="image"
+                  multiple={false}
+                  folder={
+                    formData.recordType === "Event"
+                      ? CLOUDINARY_FOLDERS.events.covers
+                      : CLOUDINARY_FOLDERS.campaigns.covers
+                  }
+                  buttonText={
+                    formData.coverImage
+                      ? `Replace ${formData.recordType} Cover`
+                      : `Upload ${formData.recordType} Cover`
+                  }
+                  onUpload={(media: UploadedMedia) => {
+                    setFormData((prev) => ({
+                      ...prev,
+                      coverImage: media.url,
+                      coverImagePublicId: media.publicId,
+                    }));
+                  }}
+                />
+              </div>
 
-    {formData.coverImage && (
-      <div className="relative overflow-hidden rounded-[1.5rem] border border-gray-200">
+              {formData.coverImage && (
+                <div className="relative overflow-hidden rounded-[1.5rem] border border-gray-200">
 
-        <img
-          src={formData.coverImage}
-          alt={`${formData.recordType} cover`}
-          className="w-full h-56 object-cover"
-        />
+                  <img
+                    src={formData.coverImage}
+                    alt={`${formData.recordType} cover`}
+                    className="w-full h-56 object-cover"
+                  />
 
-        <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent pointer-events-none" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent pointer-events-none" />
 
-        <button
-          type="button"
-          onClick={() =>
-            setFormData((prev) => ({
-              ...prev,
-              coverImage: "",
-              coverImagePublicId: "",
-            }))
-          }
-          className="absolute top-3 right-3 px-4 py-2 rounded-full bg-red-500 text-white text-[11px] font-extrabold shadow-lg hover:bg-red-600 transition-colors"
-        >
-          Remove
-        </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setFormData((prev) => ({
+                        ...prev,
+                        coverImage: "",
+                        coverImagePublicId: "",
+                      }))
+                    }
+                    className="absolute top-3 right-3 px-4 py-2 rounded-full bg-red-500 text-white text-[11px] font-extrabold shadow-lg hover:bg-red-600 transition-colors"
+                  >
+                    Remove
+                  </button>
 
-        <div className="absolute bottom-4 left-4">
-          <span className="text-white text-[11px] font-extrabold uppercase tracking-widest">
-            Cover Preview
-          </span>
-        </div>
+                  <div className="absolute bottom-4 left-4">
+                    <span className="text-white text-[11px] font-extrabold uppercase tracking-widest">
+                      Cover Preview
+                    </span>
+                  </div>
 
-      </div>
-    )}
+                </div>
+              )}
 
-  </div>
-</SectionCard>
+            </div>
+          </SectionCard>
 
           {/* Schedule */}
-         <SectionCard title="Schedule" icon={Calendar} delay={0.4}>
-  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <SectionCard title="Schedule" icon={Calendar} delay={0.4}>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
 
-    {/* Start */}
-    <div className="space-y-2">
-      <label className="text-[11px] font-extrabold text-gray-500 uppercase tracking-widest">
-        Start Date & Time *
-      </label>
+              {/* Start */}
+              <div className="space-y-2">
+                <label className="text-[11px] font-extrabold text-gray-500 uppercase tracking-widest">
+                  Start Date & Time *
+                </label>
 
-      <input
-        type="datetime-local"
-        name="startDate"
-        value={formData.startDate}
-        onChange={handleChange}
-        required
-        className="w-full bg-white border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-sm font-bold focus:ring-2 focus:ring-[#16a34a]/20 transition-all text-gray-700"
-      />
-    </div>
+                <input
+                  type="datetime-local"
+                  name="startDate"
+                  value={formData.startDate}
+                  onChange={handleChange}
+                  required
+                  className="w-full bg-white border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-sm font-bold focus:ring-2 focus:ring-[#16a34a]/20 transition-all text-gray-700"
+                />
+              </div>
 
-    {/* End */}
-    <div className="space-y-2">
-      <label className="text-[11px] font-extrabold text-gray-500 uppercase tracking-widest">
-        End Date & Time *
-      </label>
+              {/* End */}
+              <div className="space-y-2">
+                <label className="text-[11px] font-extrabold text-gray-500 uppercase tracking-widest">
+                  End Date & Time *
+                </label>
 
-      <input
-        type="datetime-local"
-        name="endDate"
-        value={formData.endDate}
-        onChange={handleChange}
-        required
-        className="w-full bg-white border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-sm font-bold focus:ring-2 focus:ring-[#16a34a]/20 transition-all text-gray-700"
-      />
-    </div>
+                <input
+                  type="datetime-local"
+                  name="endDate"
+                  value={formData.endDate}
+                  onChange={handleChange}
+                  required
+                  className="w-full bg-white border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-sm font-bold focus:ring-2 focus:ring-[#16a34a]/20 transition-all text-gray-700"
+                />
+              </div>
 
-    {/* Event-only schedule fields */}
-    {formData.recordType === "Event" && (
-      <>
-        <div className="space-y-2">
-          <label className="text-[11px] font-extrabold text-gray-500 uppercase tracking-widest">
-            Registration Deadline
-          </label>
+              {/* Event-only schedule fields */}
+              {formData.recordType === "Event" && (
+                <>
+                  <div className="space-y-2">
+                    <label className="text-[11px] font-extrabold text-gray-500 uppercase tracking-widest">
+                      Registration Deadline
+                    </label>
 
-          <input
-            type="date"
-            name="registrationDeadline"
-            value={formData.registrationDeadline}
-            onChange={handleChange}
-            className="w-full bg-white border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-sm font-bold focus:ring-2 focus:ring-[#16a34a]/20 transition-all text-gray-700"
-          />
-        </div>
+                    <input
+                      type="date"
+                      name="registrationDeadline"
+                      value={formData.registrationDeadline}
+                      onChange={handleChange}
+                      className="w-full bg-white border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-sm font-bold focus:ring-2 focus:ring-[#16a34a]/20 transition-all text-gray-700"
+                    />
+                  </div>
 
-        <div className="space-y-2">
-          <label className="text-[11px] font-extrabold text-gray-500 uppercase tracking-widest">
-            Timezone
-          </label>
+                  <div className="space-y-2">
+                    <label className="text-[11px] font-extrabold text-gray-500 uppercase tracking-widest">
+                      Timezone
+                    </label>
 
-          <select
-            name="timezone"
-            value={formData.timezone}
-            onChange={handleChange}
-            className="w-full bg-white border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-sm font-bold focus:ring-2 focus:ring-[#16a34a]/20 transition-all appearance-none text-gray-700"
-          >
-            {dropdownData.timezones.map((tz) => (
-              <option key={tz} value={tz}>
-                {tz}
-              </option>
-            ))}
-          </select>
-        </div>
-      </>
-    )}
+                    <select
+                      name="timezone"
+                      value={formData.timezone}
+                      onChange={handleChange}
+                      className="w-full bg-white border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-sm font-bold focus:ring-2 focus:ring-[#16a34a]/20 transition-all appearance-none text-gray-700"
+                    >
+                      {dropdownData.timezones.map((tz) => (
+                        <option key={tz} value={tz}>
+                          {tz}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </>
+              )}
 
-  </div>
-</SectionCard>
+            </div>
+          </SectionCard>
 
           {/* Venue (Only strictly relevant if it's an Event, but kept standard) */}
           {formData.recordType === "Event" && (
-  <SectionCard
-    title="Venue / Location"
-    icon={MapPin}
-    delay={0.5}
-  >
-            <div className="space-y-2">
-              <label className="text-[11px] font-extrabold text-gray-500 uppercase tracking-widest">Venue Name</label>
-              <input type="text" name="venue" value={formData.venue} onChange={handleChange} placeholder="e.g., City Central Park" className="w-full bg-white border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-sm font-bold focus:ring-2 focus:ring-[#16a34a]/20 transition-all" />
-            </div>
-            <div className="space-y-2">
-              <label className="text-[11px] font-extrabold text-gray-500 uppercase tracking-widest">Complete Address</label>
-              <input type="text" name="address" value={formData.address} onChange={handleChange} placeholder="Street address..." className="w-full bg-white border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-sm font-bold focus:ring-2 focus:ring-[#16a34a]/20 transition-all" />
-            </div>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-              <input type="text" name="city" value={formData.city} onChange={handleChange} placeholder="City" className="w-full bg-white border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-sm font-bold focus:ring-2 focus:ring-[#16a34a]/20 transition-all" />
-              <input type="text" name="state" value={formData.state} onChange={handleChange} placeholder="State" className="w-full bg-white border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-sm font-bold focus:ring-2 focus:ring-[#16a34a]/20 transition-all" />
-              <input type="text" name="postalCode" value={formData.postalCode} onChange={handleChange} placeholder="Pincode" className="w-full bg-white border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-sm font-bold focus:ring-2 focus:ring-[#16a34a]/20 transition-all" />
-              <input type="text" name="country" value={formData.country} onChange={handleChange} placeholder="Country" className="w-full bg-white border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-sm font-bold focus:ring-2 focus:ring-[#16a34a]/20 transition-all" />
-            </div>
-            <div className="space-y-2">
-              <label className="text-[11px] font-extrabold text-gray-500 uppercase tracking-widest">Google Maps Link</label>
-              <input type="url" name="googleMapUrl" value={formData.googleMapUrl} onChange={handleChange} placeholder="https://maps.google.com/..." className="w-full bg-white border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-sm font-bold focus:ring-2 focus:ring-[#16a34a]/20 transition-all text-[#16a34a]" />
-            </div>
-          </SectionCard>
+            <SectionCard
+              title="Venue / Location"
+              icon={MapPin}
+              delay={0.5}
+            >
+              <div className="space-y-2">
+                <label className="text-[11px] font-extrabold text-gray-500 uppercase tracking-widest">Venue Name</label>
+                <input type="text" name="venue" value={formData.venue} onChange={handleChange} placeholder="e.g., City Central Park" className="w-full bg-white border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-sm font-bold focus:ring-2 focus:ring-[#16a34a]/20 transition-all" />
+              </div>
+              <div className="space-y-2">
+                <label className="text-[11px] font-extrabold text-gray-500 uppercase tracking-widest">Complete Address</label>
+                <input type="text" name="address" value={formData.address} onChange={handleChange} placeholder="Street address..." className="w-full bg-white border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-sm font-bold focus:ring-2 focus:ring-[#16a34a]/20 transition-all" />
+              </div>
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <input type="text" name="city" value={formData.city} onChange={handleChange} placeholder="City" className="w-full bg-white border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-sm font-bold focus:ring-2 focus:ring-[#16a34a]/20 transition-all" />
+                <input type="text" name="state" value={formData.state} onChange={handleChange} placeholder="State" className="w-full bg-white border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-sm font-bold focus:ring-2 focus:ring-[#16a34a]/20 transition-all" />
+                <input type="text" name="postalCode" value={formData.postalCode} onChange={handleChange} placeholder="Pincode" className="w-full bg-white border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-sm font-bold focus:ring-2 focus:ring-[#16a34a]/20 transition-all" />
+                <input type="text" name="country" value={formData.country} onChange={handleChange} placeholder="Country" className="w-full bg-white border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-sm font-bold focus:ring-2 focus:ring-[#16a34a]/20 transition-all" />
+              </div>
+              <div className="space-y-2">
+                <label className="text-[11px] font-extrabold text-gray-500 uppercase tracking-widest">Google Maps Link</label>
+                <input type="url" name="googleMapUrl" value={formData.googleMapUrl} onChange={handleChange} placeholder="https://maps.google.com/..." className="w-full bg-white border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-sm font-bold focus:ring-2 focus:ring-[#16a34a]/20 transition-all text-[#16a34a]" />
+              </div>
+            </SectionCard>
           )}
 
           {/* Capacity & Volunteers */}
@@ -599,30 +609,30 @@ if (formData.recordType === "Campaign") {
           </SectionCard>
 
           {/* Budget & Finance (Using Goal Amount) */}
-         {formData.recordType === "Campaign" && (
-  <SectionCard
-    title="Campaign Goal"
-    icon={DollarSign}
-    delay={0.7}
-  >
-            <div className="space-y-2 mb-6">
-              <label className="text-[11px] font-extrabold text-gray-500 uppercase tracking-widest">Total Estimated Budget / Goal Amount</label>
-              <div className="relative">
-                <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500 font-bold">₹</span>
-                <input type="number" name="goalAmount" value={formData.goalAmount} onChange={handleChange} placeholder="50000" min="0" className="w-full bg-white border border-gray-200 rounded-[1.2rem] py-3.5 pl-8 pr-4 text-lg font-extrabold text-[#16a34a] focus:ring-2 focus:ring-[#16a34a]/20 transition-all" />
+          {formData.recordType === "Campaign" && (
+            <SectionCard
+              title="Campaign Goal"
+              icon={DollarSign}
+              delay={0.7}
+            >
+              <div className="space-y-2 mb-6">
+                <label className="text-[11px] font-extrabold text-gray-500 uppercase tracking-widest">Total Estimated Budget / Goal Amount</label>
+                <div className="relative">
+                  <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500 font-bold">₹</span>
+                  <input type="number" name="goalAmount" value={formData.goalAmount} onChange={handleChange} placeholder="50000" min="0" className="w-full bg-white border border-gray-200 rounded-[1.2rem] py-3.5 pl-8 pr-4 text-lg font-extrabold text-[#16a34a] focus:ring-2 focus:ring-[#16a34a]/20 transition-all" />
+                </div>
               </div>
-            </div>
-          </SectionCard>
-        )}
+            </SectionCard>
+          )}
 
         </div>
 
         {/* --- RIGHT COLUMN (Sticky Actions & Status) --- */}
         <div className="lg:col-span-1">
           <div className="sticky top-28 flex flex-col gap-6">
-            
+
             {/* Publish Card */}
-            <motion.div 
+            <motion.div
               initial={{ opacity: 0, x: 20 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ delay: 0.4 }}
@@ -631,7 +641,7 @@ if (formData.recordType === "Campaign") {
               <h3 className="text-lg font-extrabold text-gray-900 mb-6 flex items-center gap-2">
                 <Shield className="w-5 h-5 text-[#16a34a]" /> Publish Status
               </h3>
-              
+
               <div className="flex flex-col gap-4 mb-8">
                 <div className="flex justify-between items-center py-3 border-b border-gray-100">
                   <span className="text-[13px] font-bold text-gray-500">Status</span>
@@ -669,7 +679,7 @@ if (formData.recordType === "Campaign") {
             </motion.div>
 
             {/* Organizers / Programs Card */}
-            <motion.div 
+            <motion.div
               initial={{ opacity: 0, x: 20 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ delay: 0.5 }}

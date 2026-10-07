@@ -148,14 +148,20 @@ export default function MediaUploader({
       }
     );
 
-    const signData = await signResponse.json();
+   const signData = await signResponse.json();
 
-    if (!signResponse.ok || !signData?.success) {
-      throw new Error(
-        signData?.message ||
-          "Unable to generate Cloudinary signature."
-      );
-    }
+if (!signResponse.ok || !signData?.success) {
+  console.error("Cloudinary signing failed:", {
+    status: signResponse.status,
+    response: signData,
+    folder,
+  });
+
+  throw new Error(
+    signData?.message ||
+      "Unable to generate Cloudinary signature."
+  );
+}
 
     if (!signData.signature) {
       throw new Error(

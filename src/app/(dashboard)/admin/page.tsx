@@ -36,11 +36,23 @@ interface Activity {
   color?: string;
 }
 
+interface GalleryData {
+  totalMedia: number;
+  recentUploads: number;
+
+  latestUpload: {
+    id: string;
+    title: string;
+    imageUrl: string | null;
+    createdAt: string;
+  } | null;
+}
+
 interface DashboardResponse {
   success?: boolean;
   stats: DashboardStats;
-  monthlyDonations: number[];
   activities: Activity[];
+  gallery: GalleryData;
 }
 
 export default function AdminDashboard() {
@@ -254,41 +266,123 @@ export default function AdminDashboard() {
         {/* Left Column (Analytics & Tables) */}
         <div className="lg:col-span-2 flex flex-col gap-8">
           
-          {/* Chart Section */}
-          <motion.div 
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.7 }}
-            className="bg-white rounded-[2.5rem] p-8 border border-gray-100 shadow-[0_8px_30px_rgb(0,0,0,0.04)]"
-          >
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-8 gap-4">
-              <div>
-                <h3 className="text-xl font-extrabold text-gray-900">Donation Analytics</h3>
-                <p className="text-[13px] font-bold text-gray-400 mt-1">Monthly breakdown of contributions.</p>
-              </div>
-              <select className="bg-gray-50 border border-gray-200 text-gray-700 text-sm font-bold rounded-full px-5 py-2.5 focus:outline-none focus:ring-2 focus:ring-[#16A34A]/20 transition-all cursor-pointer hover:bg-gray-100">
-                <option>This Year</option>
-                <option>Last Year</option>
-              </select>
+           {/* Gallery Section */}
+<motion.div
+  initial={{ opacity: 0, y: 20 }}
+  animate={{ opacity: 1, y: 0 }}
+  transition={{ delay: 0.7 }}
+  className="bg-white rounded-[2.5rem] p-8 border border-gray-100 shadow-[0_8px_30px_rgb(0,0,0,0.04)]"
+>
+  {/* Header */}
+  <div className="flex items-center justify-between mb-8">
+    <div>
+      <h3 className="text-xl font-extrabold text-gray-900">
+        Gallery
+      </h3>
+
+      <p className="text-[13px] font-bold text-gray-400 mt-1">
+        Manage your latest gallery media.
+      </p>
+    </div>
+
+    <Link
+      href="/admin/gallery"
+      className="text-sm font-bold text-[#16a34a] hover:text-[#15803d] transition-colors"
+    >
+      View All
+    </Link>
+  </div>
+
+  {/* Statistics */}
+  <div className="grid grid-cols-2 gap-6 mb-8">
+    {/* Total Media */}
+    <div className="bg-gray-50 rounded-[1.5rem] p-5">
+      <p className="text-3xl font-extrabold text-gray-900">
+        {loading
+          ? "..."
+          : dashboard?.gallery?.totalMedia ?? 0}
+      </p>
+
+      <p className="text-[11px] font-bold text-gray-400 uppercase tracking-wider mt-1">
+        Total Media
+      </p>
+    </div>
+
+    {/* Recent Uploads */}
+    <div className="bg-gray-50 rounded-[1.5rem] p-5">
+      <p className="text-3xl font-extrabold text-gray-900">
+        {loading
+          ? "..."
+          : dashboard?.gallery?.recentUploads ?? 0}
+      </p>
+
+      <p className="text-[11px] font-bold text-gray-400 uppercase tracking-wider mt-1">
+        Recent Uploads
+      </p>
+    </div>
+  </div>
+
+  {/* Latest Upload */}
+  <div>
+    <p className="text-sm font-extrabold text-gray-900 mb-3">
+      Latest Upload
+    </p>
+
+    {dashboard?.gallery?.latestUpload ? (
+      <div className="flex items-center gap-4">
+        {/* Image */}
+        <div className="w-20 h-20 rounded-[1rem] overflow-hidden bg-gray-100 shrink-0">
+          {dashboard.gallery.latestUpload.imageUrl ? (
+            <img
+              src={dashboard.gallery.latestUpload.imageUrl}
+              alt={dashboard.gallery.latestUpload.title}
+              className="w-full h-full object-cover"
+            />
+          ) : (
+            <div className="w-full h-full flex items-center justify-center text-xs font-bold text-gray-400">
+              No Image
             </div>
+          )}
+        </div>
+
+        {/* Details */}
+        <div className="min-w-0">
+          <h4 className="font-extrabold text-gray-900 truncate">
+            {dashboard.gallery.latestUpload.title}
+          </h4>
+
+          <p className="text-[11px] font-bold text-gray-400 mt-1">
+            Added{" "}
+            {new Date(
+              dashboard.gallery.latestUpload.createdAt
+            ).toLocaleDateString("en-US", {
+              month: "short",
+              day: "numeric",
+            })}
+          </p>
+        </div>
+      </div>
+    ) : (
+      <div className="py-8 text-center bg-gray-50 rounded-[1.5rem]">
+        <p className="text-sm font-bold text-gray-400">
+          No media uploaded yet
+        </p>
+      </div>
+    )}
+  </div>
+
+  {/* Footer */}
+  <div className="mt-6 pt-5 border-t border-gray-100">
+    <Link
+      href="/admin/gallery"
+      className="text-sm font-bold text-gray-700 hover:text-[#16a34a] transition-colors"
+    >
+      Manage Gallery →
+    </Link>
+  </div>
+</motion.div>
             
-            {/* Themed CSS Bar Chart */}
-            <div className="h-64 flex items-end justify-between gap-2 md:gap-4 mt-6">
-              {(dashboard?.monthlyDonations?.length === 12 ? dashboard.monthlyDonations : [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]).map((height: number, i: number) => (
-                <div key={i} className="flex flex-col items-center gap-3 flex-1 group cursor-pointer">
-                  <div className="w-full relative bg-gray-50 rounded-t-[1rem] h-full flex items-end overflow-hidden">
-                    <div 
-                      className={`w-full rounded-t-[1rem] transition-all duration-700 ${i === 6 ? 'bg-[#f97316]' : 'bg-[#16a34a] group-hover:bg-[#15803d]'}`}
-                      style={{ height: `${height}%` }}
-                    ></div>
-                  </div>
-                  <span className="text-[11px] font-bold text-gray-400 uppercase tracking-wider group-hover:text-gray-900 transition-colors">
-                    {['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][i]}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </motion.div>
+
         </div>
 
         {/* Right Column (Side Panels) */}

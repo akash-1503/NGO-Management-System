@@ -395,9 +395,7 @@ export default function ProgramsPage() {
                       <button onClick={() => { setSelectedProgram(prog); setActiveDropdown(null); }} className="w-full text-left px-4 py-2 text-[12px] font-bold text-gray-700 hover:bg-gray-50 flex items-center gap-2"><Eye className="w-3.5 h-3.5" /> View Details</button>
                       <button onClick={() => handleEditClick(prog)} className="w-full text-left px-4 py-2 text-[12px] font-bold text-gray-700 hover:bg-gray-50 flex items-center gap-2"><Edit3 className="w-3.5 h-3.5" /> Edit Program</button>
                       <div className="h-px bg-gray-100 my-1"></div>
-                      <button className="w-full text-left px-4 py-2 text-[12px] font-bold text-[#16a34a] hover:bg-green-50 flex items-center gap-2"><Target className="w-3.5 h-3.5" /> Link Campaign</button>
-                      <button className="w-full text-left px-4 py-2 text-[12px] font-bold text-[#f97316] hover:bg-orange-50 flex items-center gap-2"><Calendar className="w-3.5 h-3.5" /> Assign Event</button>
-                      <div className="h-px bg-gray-100 my-1"></div>
+                    
                       <button onClick={() => handleDeleteClick(prog)} className="w-full text-left px-4 py-2 text-[12px] font-bold text-red-500 hover:bg-red-50 flex items-center gap-2"><Trash2 className="w-3.5 h-3.5" /> Delete Program</button>
                     </motion.div>
                   )}

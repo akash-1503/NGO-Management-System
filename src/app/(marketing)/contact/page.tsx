@@ -155,8 +155,8 @@ export default function ContactPage() {
                 </div>
                 <div>
                   <h3 className="text-sm font-bold text-gray-900 mb-0.5">✉ Email</h3>
-                  <a href="mailto:contact@edudiagnox.org" className="text-xs font-bold text-gray-600 hover:text-[#16A34A] transition-colors">
-                    contact@edudiagnox.org
+                  <a href="mailto:nishkamsamarpan@gmail.com" className="text-xs font-bold text-gray-600 hover:text-[#16A34A] transition-colors">
+                    nishkamsamarpan@gmail.com
                   </a>
                 </div>
               </div>

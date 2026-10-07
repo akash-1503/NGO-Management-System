@@ -7,8 +7,14 @@ import { prisma } from "../../../../lib/prisma";
 // --- CONSTANTS FOR DROPDOWNS ---
 const CATEGORIES = ["Environment", "Healthcare", "Education", "Disaster Relief", "Social Welfare", "Fundraising", "Other"];
 const EVENT_TYPES = ["Workshop", "Drive", "Camp", "Fundraiser", "Seminar", "Other"];
-const EVENT_STATUSES = ["DRAFT", "UPCOMING", "ACTIVE", "COMPLETED", "CANCELLED"];
-const CAMPAIGN_STATUSES = ["DRAFT", "ACTIVE", "COMPLETED", "CANCELLED"];
+const EVENT_STATUSES = [
+  "UPCOMING",
+  "ACTIVE",
+  "COMPLETED",
+  "CANCELLED",
+];
+const CAMPAIGN_STATUSES = ["Draft", "ACTIVE", "COMPLETED", "Closed"];
+
 const TIMEZONES = ["Asia/Kolkata", "UTC", "America/New_York", "Europe/London"];
 
 // --- HELPER: AUTHENTICATE ADMIN ---
@@ -80,6 +86,50 @@ export async function GET(req: Request) {
       });
     }
 
+    // =====================================================
+// AUTOMATICALLY COMPLETE EXPIRED EVENTS & CAMPAIGNS
+// =====================================================
+
+const now = new Date();
+
+await Promise.all([
+  // Complete expired Events
+  prisma.event.updateMany({
+    where: {
+      ngoId: auth.admin.ngoId!,
+      isDeleted: false,
+      endDate: {
+        not: null,
+        lt: now,
+      },
+      status: {
+        not: "CANCELLED",
+      },
+    },
+    data: {
+      status: "COMPLETED",
+    },
+  }),
+
+  // Complete expired Campaigns
+  prisma.campaign.updateMany({
+    where: {
+      ngoId: auth.admin.ngoId!,
+      isDeleted: false,
+      endDate: {
+        not: null,
+        lt: now,
+      },
+      status: {
+        not: "CLOSED",
+      },
+    },
+    data: {
+      status: "COMPLETED",
+    },
+  }),
+]);
+
     // --- Fetching List for Events Grid ---
     const events = await prisma.event.findMany({
       where: { ngoId: auth.admin.ngoId!, isDeleted: false },
@@ -123,7 +173,7 @@ export async function POST(req: Request) {
     }
 
     const body = await req.json();
-    const { 
+    const {
       recordType, title, category, eventType, summary, description,
       venue, address, city, state, country, postalCode, googleMapUrl,
       startDate, endDate, registrationDeadline, timezone, programId,
@@ -141,13 +191,13 @@ export async function POST(req: Request) {
     if (!startDate || !endDate) {
       return NextResponse.json({ success: false, message: "Start and End dates are required" }, { status: 400 });
     }
-    
+
     const start = new Date(startDate);
     const end = new Date(endDate);
     if (start >= end) {
       return NextResponse.json({ success: false, message: "Start Date must be before End Date" }, { status: 400 });
     }
-    
+
     if (registrationDeadline) {
       const regDeadline = new Date(registrationDeadline);
       if (regDeadline >= start) {
@@ -158,13 +208,21 @@ export async function POST(req: Request) {
     if (recordType === "Event" && !venue) {
       return NextResponse.json({ success: false, message: "Venue is required for Events" }, { status: 400 });
     }
-    
+
     if (recordType === "Event" && !category) {
       return NextResponse.json({ success: false, message: "Category is required for Events" }, { status: 400 });
     }
 
-    if (goalAmount !== undefined && goalAmount <= 0) {
-      return NextResponse.json({ success: false, message: "Goal amount must be greater than zero" }, { status: 400 });
+    if (recordType === "Campaign") {
+      if (!goalAmount || Number(goalAmount) <= 0) {
+        return NextResponse.json(
+          {
+            success: false,
+            message: "Goal amount must be greater than zero",
+          },
+          { status: 400 }
+        );
+      }
     }
 
     if (maxParticipants !== undefined && maxParticipants < 0) {
@@ -207,7 +265,7 @@ export async function POST(req: Request) {
           timezone: timezone || "Asia/Kolkata",
           programId: programId || null,
           coverImage: coverImage || null,
-          status: status || "DRAFT",
+          status: status || "UPCOMING",
           maxParticipants: maxParticipants ? parseInt(maxParticipants) : null,
           maxVolunteers: maxVolunteers ? parseInt(maxVolunteers) : null,
           minVolunteers: minVolunteers ? parseInt(minVolunteers) : null,
@@ -215,8 +273,8 @@ export async function POST(req: Request) {
         }
       });
       return NextResponse.json({ success: true, message: "Event created successfully", data: newEvent });
-    } 
-    
+    }
+
     if (recordType === "Campaign") {
       const newCampaign = await prisma.campaign.create({
         data: {
@@ -270,177 +328,177 @@ export async function PATCH(req: Request) {
 
     // --- HANDLE ACTIONS ---
     switch (action) {
-     case "UPDATE": {
-  // Safe mapping of fields to prevent unintended data overwrites
-  const updateFields: any = {};
+      case "UPDATE": {
+        // Safe mapping of fields to prevent unintended data overwrites
+        const updateFields: any = {};
 
-  // ========================================
-  // COMMON FIELDS
-  // These fields exist for both Event and Campaign
-  // ========================================
+        // ========================================
+        // COMMON FIELDS
+        // These fields exist for both Event and Campaign
+        // ========================================
 
-  if (updateData.title !== undefined) {
-    updateFields.title = updateData.title;
-  }
+        if (updateData.title !== undefined) {
+          updateFields.title = updateData.title;
+        }
 
-  if (updateData.description !== undefined) {
-    updateFields.description = updateData.description;
-  }
+        if (updateData.description !== undefined) {
+          updateFields.description = updateData.description;
+        }
 
-  if (updateData.status !== undefined) {
-    updateFields.status = updateData.status;
-  }
+        if (updateData.status !== undefined) {
+          updateFields.status = updateData.status;
+        }
 
-  if (updateData.programId !== undefined) {
-    updateFields.programId = updateData.programId || null;
-  }
+        if (updateData.programId !== undefined) {
+          updateFields.programId = updateData.programId || null;
+        }
 
-  if (updateData.coverImage !== undefined) {
-    updateFields.coverImage = updateData.coverImage;
-  }
+        if (updateData.coverImage !== undefined) {
+          updateFields.coverImage = updateData.coverImage;
+        }
 
-  // Cloudinary public ID
-  if (updateData.coverImagePublicId !== undefined) {
-    updateFields.coverImagePublicId =
-      updateData.coverImagePublicId || null;
-  }
+        // Cloudinary public ID
+        if (updateData.coverImagePublicId !== undefined) {
+          updateFields.coverImagePublicId =
+            updateData.coverImagePublicId || null;
+        }
 
-  // ========================================
-  // DATE FIELDS
-  // These exist for Event and Campaign
-  // ========================================
+        // ========================================
+        // DATE FIELDS
+        // These exist for Event and Campaign
+        // ========================================
 
-  if (updateData.startDate !== undefined) {
-    updateFields.startDate = new Date(updateData.startDate);
-  }
+        if (updateData.startDate !== undefined) {
+          updateFields.startDate = new Date(updateData.startDate);
+        }
 
-  if (updateData.endDate !== undefined) {
-    updateFields.endDate = updateData.endDate
-      ? new Date(updateData.endDate)
-      : null;
-  }
+        if (updateData.endDate !== undefined) {
+          updateFields.endDate = updateData.endDate
+            ? new Date(updateData.endDate)
+            : null;
+        }
 
-  // ========================================
-  // EVENT-ONLY FIELDS
-  // ========================================
+        // ========================================
+        // EVENT-ONLY FIELDS
+        // ========================================
 
-  if (recordType === "Event") {
+        if (recordType === "Event") {
 
-    if (updateData.category !== undefined) {
-      updateFields.category = updateData.category;
-    }
+          if (updateData.category !== undefined) {
+            updateFields.category = updateData.category;
+          }
 
-    if (updateData.eventType !== undefined) {
-      updateFields.eventType = updateData.eventType;
-    }
+          if (updateData.eventType !== undefined) {
+            updateFields.eventType = updateData.eventType;
+          }
 
-    if (updateData.summary !== undefined) {
-      updateFields.summary = updateData.summary;
-    }
+          if (updateData.summary !== undefined) {
+            updateFields.summary = updateData.summary;
+          }
 
-    if (updateData.venue !== undefined) {
-      updateFields.venue = updateData.venue;
-    }
+          if (updateData.venue !== undefined) {
+            updateFields.venue = updateData.venue;
+          }
 
-    if (updateData.address !== undefined) {
-      updateFields.address = updateData.address;
-    }
+          if (updateData.address !== undefined) {
+            updateFields.address = updateData.address;
+          }
 
-    if (updateData.city !== undefined) {
-      updateFields.city = updateData.city;
-    }
+          if (updateData.city !== undefined) {
+            updateFields.city = updateData.city;
+          }
 
-    if (updateData.state !== undefined) {
-      updateFields.state = updateData.state;
-    }
+          if (updateData.state !== undefined) {
+            updateFields.state = updateData.state;
+          }
 
-    if (updateData.country !== undefined) {
-      updateFields.country = updateData.country;
-    }
+          if (updateData.country !== undefined) {
+            updateFields.country = updateData.country;
+          }
 
-    if (updateData.postalCode !== undefined) {
-      updateFields.postalCode = updateData.postalCode;
-    }
+          if (updateData.postalCode !== undefined) {
+            updateFields.postalCode = updateData.postalCode;
+          }
 
-    if (updateData.googleMapUrl !== undefined) {
-      updateFields.googleMapUrl = updateData.googleMapUrl;
-    }
+          if (updateData.googleMapUrl !== undefined) {
+            updateFields.googleMapUrl = updateData.googleMapUrl;
+          }
 
-    if (updateData.timezone !== undefined) {
-      updateFields.timezone = updateData.timezone;
-    }
+          if (updateData.timezone !== undefined) {
+            updateFields.timezone = updateData.timezone;
+          }
 
-    // Event numeric fields
-    if (updateData.maxParticipants !== undefined) {
-      updateFields.maxParticipants =
-        updateData.maxParticipants === null ||
-        updateData.maxParticipants === ""
-          ? null
-          : parseInt(updateData.maxParticipants, 10);
-    }
+          // Event numeric fields
+          if (updateData.maxParticipants !== undefined) {
+            updateFields.maxParticipants =
+              updateData.maxParticipants === null ||
+                updateData.maxParticipants === ""
+                ? null
+                : parseInt(updateData.maxParticipants, 10);
+          }
 
-    if (updateData.maxVolunteers !== undefined) {
-      updateFields.maxVolunteers =
-        updateData.maxVolunteers === null ||
-        updateData.maxVolunteers === ""
-          ? null
-          : parseInt(updateData.maxVolunteers, 10);
-    }
+          if (updateData.maxVolunteers !== undefined) {
+            updateFields.maxVolunteers =
+              updateData.maxVolunteers === null ||
+                updateData.maxVolunteers === ""
+                ? null
+                : parseInt(updateData.maxVolunteers, 10);
+          }
 
-    if (updateData.minVolunteers !== undefined) {
-      updateFields.minVolunteers =
-        updateData.minVolunteers === null ||
-        updateData.minVolunteers === ""
-          ? null
-          : parseInt(updateData.minVolunteers, 10);
-    }
+          if (updateData.minVolunteers !== undefined) {
+            updateFields.minVolunteers =
+              updateData.minVolunteers === null ||
+                updateData.minVolunteers === ""
+                ? null
+                : parseInt(updateData.minVolunteers, 10);
+          }
 
-    if (updateData.maxGuests !== undefined) {
-      updateFields.maxGuests =
-        updateData.maxGuests === null ||
-        updateData.maxGuests === ""
-          ? null
-          : parseInt(updateData.maxGuests, 10);
-    }
+          if (updateData.maxGuests !== undefined) {
+            updateFields.maxGuests =
+              updateData.maxGuests === null ||
+                updateData.maxGuests === ""
+                ? null
+                : parseInt(updateData.maxGuests, 10);
+          }
 
-    if (updateData.registrationDeadline !== undefined) {
-      updateFields.registrationDeadline =
-        updateData.registrationDeadline
-          ? new Date(updateData.registrationDeadline)
-          : null;
-    }
-  }
+          if (updateData.registrationDeadline !== undefined) {
+            updateFields.registrationDeadline =
+              updateData.registrationDeadline
+                ? new Date(updateData.registrationDeadline)
+                : null;
+          }
+        }
 
-  // ========================================
-  // CAMPAIGN-ONLY FIELDS
-  // ========================================
+        // ========================================
+        // CAMPAIGN-ONLY FIELDS
+        // ========================================
 
-  if (recordType === "Campaign") {
+        if (recordType === "Campaign") {
 
-    if (updateData.goalAmount !== undefined) {
-      updateFields.goalAmount =
-        updateData.goalAmount === null ||
-        updateData.goalAmount === ""
-          ? null
-          : parseFloat(updateData.goalAmount);
-    }
-  }
+          if (updateData.goalAmount !== undefined) {
+            updateFields.goalAmount =
+              updateData.goalAmount === null ||
+                updateData.goalAmount === ""
+                ? null
+                : parseFloat(updateData.goalAmount);
+          }
+        }
 
-  // ========================================
-  // DATABASE UPDATE
-  // ========================================
+        // ========================================
+        // DATABASE UPDATE
+        // ========================================
 
-  const updatedRecord = await (model as any).update({
-    where: { id },
-    data: updateFields,
-  });
+        const updatedRecord = await (model as any).update({
+          where: { id },
+          data: updateFields,
+        });
 
-  return NextResponse.json({
-    success: true,
-    message: `${recordType} updated successfully`,
-    data: updatedRecord,
-  });
-}
+        return NextResponse.json({
+          success: true,
+          message: `${recordType} updated successfully`,
+          data: updatedRecord,
+        });
+      }
 
       case "CHANGE_STATUS":
         if (!updateData.status) {

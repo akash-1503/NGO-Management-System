@@ -20,6 +20,9 @@ interface EventDTO {
   volunteers: { required: number; current: number };
   checklist: any[];
   bannerColor: string;
+
+  taskCompleted: boolean;
+  taskCompletedAt: string | null;
 }
 
 interface CampaignDTO {
@@ -124,6 +127,28 @@ export async function GET() {
     }
 
     const volunteerId = userWithVolunteer.volunteer.id;
+    // --- Fetch volunteer-specific event completion status ---
+const volunteerEventAssignments = await prisma.volunteerEvent.findMany({
+  where: {
+    volunteerId,
+  },
+  select: {
+    eventId: true,
+    taskCompleted: true,
+    taskCompletedAt: true,
+  },
+});
+
+const completionMap = new Map(
+  volunteerEventAssignments.map((assignment) => [
+    assignment.eventId,
+    {
+      taskCompleted: assignment.taskCompleted,
+      taskCompletedAt: assignment.taskCompletedAt,
+    },
+  ])
+);
+
 
     // --- 5. Fetch Assigned Events (Optimized Includes) ---
    const assignedPrograms = await prisma.volunteerProgram.findMany({
@@ -189,28 +214,35 @@ assignedPrograms.forEach((vp) => {
     else if (ev.status === "CANCELLED")
       bannerColor = "bg-red-100";
 
-    events.push({
-      id: ev.id,
-      title: ev.title,
-      status: ev.status,
-      date: formatDate(ev.startDate),
-      time:
-        ev.startDate && ev.endDate
-          ? `${formatTime(ev.startDate)} - ${formatTime(ev.endDate)}`
-          : "TBA",
-      venue: ev.venue || "TBA",
-      coordinator: vp.program.coordinator || "Coordinator",
-      description: ev.description || "",
-      mapUrl:
-        ev.googleMapUrl ||
-        `https://maps.google.com/?q=${encodeURIComponent(ev.venue || "")}`,
-      volunteers: {
-        required: ev.maxVolunteers || 0,
-        current: ev.volunteers.length,
-      },
-      checklist: [],
-      bannerColor,
-    });
+  const completion = completionMap.get(ev.id);
+
+events.push({
+  id: ev.id,
+  title: ev.title,
+  status: ev.status,
+  date: formatDate(ev.startDate),
+  time:
+    ev.startDate && ev.endDate
+      ? `${formatTime(ev.startDate)} - ${formatTime(ev.endDate)}`
+      : "TBA",
+  venue: ev.venue || "TBA",
+  coordinator: vp.program.coordinator || "Coordinator",
+  description: ev.description || "",
+  mapUrl:
+    ev.googleMapUrl ||
+    `https://maps.google.com/?q=${encodeURIComponent(ev.venue || "")}`,
+  volunteers: {
+    required: ev.maxVolunteers || 0,
+    current: ev.volunteers.length,
+  },
+  checklist: [],
+  bannerColor,
+
+  taskCompleted: completion?.taskCompleted ?? false,
+  taskCompletedAt: completion?.taskCompletedAt
+    ? completion.taskCompletedAt.toISOString()
+    : null,
+});
   });
 });
     // Process Campaigns (Deduplicating derived campaigns using a Typed Map)

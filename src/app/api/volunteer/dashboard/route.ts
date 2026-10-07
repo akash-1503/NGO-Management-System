@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { verifyToken } from "../../../../lib/jwt";
 import { prisma } from "../../../../lib/prisma";
-import { Role, EventStatus } from "@prisma/client";
+import { Role } from "@prisma/client";
 
 export async function GET(req: Request) {
   try {
@@ -21,21 +21,21 @@ export async function GET(req: Request) {
     try {
       payload = verifyToken(token);
       if (
-  !payload ||
-  !payload.id ||
-  !payload.ngoId ||
-  !payload.role
-) {
-  return NextResponse.json(
-    {
-      success: false,
-      message: "Invalid token payload.",
-    },
-    {
-      status: 401,
-    }
-  );
-}
+        !payload ||
+        !payload.id ||
+        !payload.ngoId ||
+        !payload.role
+      ) {
+        return NextResponse.json(
+          {
+            success: false,
+            message: "Invalid token payload.",
+          },
+          {
+            status: 401,
+          }
+        );
+      }
     } catch (error) {
       return NextResponse.json(
         { success: false, message: "Unauthorized: Invalid or expired token." },
@@ -52,16 +52,16 @@ export async function GET(req: Request) {
     }
 
     // --- 3. Load User & Volunteer Profile ---
-   const user = await prisma.user.findFirst({
-  where: {
-    id: payload.id,
-    ngoId: payload.ngoId,
-    isDeleted: false,
-  },
-  include: {
-    volunteer: true,
-  },
-});
+    const user = await prisma.user.findFirst({
+      where: {
+        id: payload.id,
+        ngoId: payload.ngoId,
+        isDeleted: false,
+      },
+      include: {
+        volunteer: true,
+      },
+    });
 
     if (!user || user.isDeleted || !user.volunteer) {
       return NextResponse.json(
@@ -88,11 +88,11 @@ export async function GET(req: Request) {
       include: {
         program: {
           include: {
-            campaigns:{
-    where:{
-        isDeleted:false
-    }
-}
+            campaigns: {
+              where: {
+                isDeleted: false
+              }
+            }
           },
         },
       },
@@ -104,7 +104,7 @@ export async function GET(req: Request) {
     volunteerPrograms.forEach((vp) => {
       // Capture at least one active program name for the profile
       if (vp.program?.name) currentProgramName = vp.program.name;
-      
+
       vp.program?.campaigns?.forEach((c) => {
         campaignIds.add(c.id);
       });
@@ -113,12 +113,12 @@ export async function GET(req: Request) {
 
     // --- 7. Certificates ---
     // Note: Assuming a 'Certificate' table exists with a volunteerId relation
-   const certificates =
-await prisma.certificate.count({
-    where:{
-        volunteerId
-    }
-});
+    const certificates =
+      await prisma.certificate.count({
+        where: {
+          volunteerId
+        }
+      });
 
     // --- 8. Attendance % ---
     const totalAttendance = await prisma.attendance.count({
@@ -132,8 +132,8 @@ await prisma.certificate.count({
       },
     })
 
-    const attendancePercentage = totalAttendance === 0 
-      ? 0 
+    const attendancePercentage = totalAttendance === 0
+      ? 0
       : Math.round((presentAttendance / totalAttendance) * 100);
 
     // --- 9. Hours Worked ---
@@ -147,70 +147,64 @@ await prisma.certificate.count({
     const hoursWorked = attendanceHours.length;
 
     // --- 10. Completed & Pending Tasks ---
-  const completedTasks = await prisma.volunteerEvent.count({
-  where: {
-    volunteerId,
-    event: {
-      status: "COMPLETED",
-    },
-  },
-});
-
-const pendingTasks = await prisma.volunteerEvent.count({
-  where: {
-    volunteerId,
-    event: {
-      status: "UPCOMING",
-    },
-  },
-});
-    // --- 11. Messages ---
-    const unreadMessages = await prisma.message.count({
-  where: {
-    conversation: {
-      members: {
-        some: {
-          userId: payload.id,
-        },
-      },
-    },
-    senderId: {
-      not: payload.id,
-    },
-    isRead: false,
-  },
-});
-
-    // --- 12. Today's Schedule ---
-    const todayStart = new Date();
-    todayStart.setHours(0, 0, 0, 0);
-    const todayEnd = new Date();
-    todayEnd.setHours(23, 59, 59, 999);
-
-    const todayEventsRaw = await prisma.volunteerEvent.findMany({
+    const completedTasks = await prisma.volunteerEvent.count({
       where: {
         volunteerId,
-        event: {
-  isDeleted: false,
-  startDate: {
-    gte: todayStart,
-    lte: todayEnd,
-  },
-},
+        taskCompleted: true,
       },
-      include: {
-        event: true,
-      },
-    })
+    });
 
-    const todaySchedule = todayEventsRaw.map((ve) => ({
-      id: ve.event.id,
-      title: ve.event.title || "Unnamed Event",
-      location: ve.event.venue || "TBA",
-      startTime: ve.event.startDate ? new Date(ve.event.startDate).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }) : "TBA",
-      endTime: ve.event.endDate ? new Date(ve.event.endDate).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }) : "TBA",
-      status: ve.event.status || "UPCOMING",
-    }));
+    const pendingTasks = await prisma.volunteerEvent.count({
+      where: {
+        volunteerId,
+        taskCompleted: false,
+      },
+    });
+    const completedEventAssignments =
+      await prisma.volunteerEvent.findMany({
+        where: {
+          volunteerId,
+          taskCompleted: true,
+        },
+        orderBy: {
+          taskCompletedAt: "desc",
+        },
+        include: {
+          event: true,
+        },
+      });
+
+    const completedEvents = completedEventAssignments.map(
+      (assignment) => ({
+        id: assignment.event.id,
+        title: assignment.event.title || "Unnamed Event",
+        description: assignment.event.description || "",
+        location: assignment.event.venue || "Venue not available",
+        eventDate: assignment.event.startDate
+          ? assignment.event.startDate.toISOString()
+          : "",
+        completedAt: assignment.taskCompletedAt
+          ? assignment.taskCompletedAt.toISOString()
+          : "",
+      })
+    );
+    // --- 11. Messages ---
+    const unreadMessages = await prisma.message.count({
+      where: {
+        conversation: {
+          members: {
+            some: {
+              userId: payload.id,
+            },
+          },
+        },
+        senderId: {
+          not: payload.id,
+        },
+        isRead: false,
+      },
+    });
+
 
     // --- 13. Notifications ---
     const notifications: any[] = [];
@@ -239,7 +233,7 @@ const pendingTasks = await prisma.volunteerEvent.count({
             pendingTasks,
             unreadMessages,
           },
-          todaySchedule,
+          completedEvents,
           notifications,
         },
       },
@@ -248,22 +242,22 @@ const pendingTasks = await prisma.volunteerEvent.count({
 
   } catch (error: any) {
 
-  console.error("========== ERROR ==========");
-  console.error(error);
-  console.error("===========================");
+    console.error("========== ERROR ==========");
+    console.error(error);
+    console.error("===========================");
 
-  return NextResponse.json(
-    {
-      success: false,
-      message: error.message,
-      stack:
-        process.env.NODE_ENV === "development"
-          ? error.stack
-          : undefined,
-    },
-    {
-      status: 500,
-    }
-  );
-}
+    return NextResponse.json(
+      {
+        success: false,
+        message: error.message,
+        stack:
+          process.env.NODE_ENV === "development"
+            ? error.stack
+            : undefined,
+      },
+      {
+        status: 500,
+      }
+    );
+  }
 }

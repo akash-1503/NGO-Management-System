@@ -4,13 +4,14 @@ import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import type { Variants } from "framer-motion";
-import { 
-  Calendar, Target, Heart, Search, MapPin, 
-  Clock, Users, ArrowRight, X, Sparkles, 
-  ArrowLeft, Image as ImageIcon, CheckCircle2, 
+import {
+  Calendar, Target, Heart, Search, MapPin,
+  Clock, Users, ArrowRight, X, Sparkles,
+  ArrowLeft, Image as ImageIcon, CheckCircle2,
   Mail, Loader2, CheckSquare, Square
 } from "lucide-react";
 import Link from "next/link";
+import Image from "next/image";
 
 // ============================================================================
 // INTERFACES
@@ -48,11 +49,11 @@ interface CampaignItem {
   description: string;
   raisedAmount: number;
   targetAmount: number;
-  supporters: number;
-  status: "ACTIVE";
+  status: string;
   coverImage: string | null;
   startDate: string | null;
   endDate: string | null;
+  supporters: number;
   program: {
     id: string;
     name: string;
@@ -106,7 +107,7 @@ const formatTime = (startDate: string, endDate: string | null) => {
 export default function EventsCampaignsPage() {
   // --- STATE ---
   const [mounted, setMounted] = useState(false);
-  
+
   // Tab & Search State
   const [activeTab, setActiveTab] = useState<"EVENTS" | "CAMPAIGNS">("EVENTS");
   const [searchQuery, setSearchQuery] = useState("");
@@ -115,7 +116,7 @@ export default function EventsCampaignsPage() {
   const [events, setEvents] = useState<EventItem[]>([]);
   const [campaigns, setCampaigns] = useState<CampaignItem[]>([]);
   const [currentUser, setCurrentUser] = useState<CurrentUser | null>(null);
-  
+
   const [isLoading, setIsLoading] = useState(true);
   const [apiError, setApiError] = useState<string | null>(null);
 
@@ -151,16 +152,16 @@ export default function EventsCampaignsPage() {
       }
 
       if (!response.ok || !result.success) {
-  console.error("EVENT/CAMPAIGN API FAILED:", {
-    status: response.status,
-    statusText: response.statusText,
-    result,
-  });
+        console.error("EVENT/CAMPAIGN API FAILED:", {
+          status: response.status,
+          statusText: response.statusText,
+          result,
+        });
 
-  throw new Error(
-    result.message || "Failed to load events and campaigns."
-  );
-}
+        throw new Error(
+          result.message || "Failed to load events and campaigns."
+        );
+      }
 
       setCurrentUser(result.data.user);
       setEvents(result.data.events);
@@ -186,16 +187,19 @@ export default function EventsCampaignsPage() {
     try {
       setIsSubmitting(true);
 
-      const response = await fetch("/api/user/events-campaigns/register", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        credentials: "include",
-        body: JSON.stringify({
-          eventId: selectedEvent.id,
-        }),
-      });
+      const response = await fetch(
+        "/api/user/events-campaigns/register",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          credentials: "include",
+          body: JSON.stringify({
+            eventId: selectedEvent.id,
+          }),
+        }
+      );
 
       const text = await response.text();
       let result;
@@ -208,52 +212,57 @@ export default function EventsCampaignsPage() {
       }
 
       if (!response.ok || !result.success) {
-  console.error("API ERROR:", {
-    status: response.status,
-    result,
-  });
+        console.error("API ERROR:", {
+          status: response.status,
+          result,
+        });
 
-  throw new Error(
-    result.message || "Failed to register for the event."
-  );
-}
-
-      // Update selected event locally
-      setEvents((prevEvents) =>
-  prevEvents.map((event) =>
-    event.id === selectedEvent.id
-      ? {
-          ...event,
-          isRegistered: true,
-          canRegister: false,
-          participants: event.participants + 1,
-          registeredAt: result.data.registeredAt,
-        }
-      : event
-  )
-);
+        throw new Error(
+          result.message || "Failed to register for the event."
+        );
+      }
 
       // Update event list locally
-    setEvents((prevEvents) =>
-  prevEvents.map((event) =>
-    event.id === selectedEvent.id
-      ? {
-          ...event,
-          isRegistered: true,
-          canRegister: false,
-          participants: event.participants + 1,
-          registeredAt: result.data.registeredAt,
-        }
-      : event
-  )
-);
+      setEvents((prevEvents) =>
+        prevEvents.map((event) =>
+          event.id === selectedEvent.id
+            ? {
+              ...event,
+              isRegistered: true,
+              canRegister: false,
+              participants: event.participants + 1,
+              registeredAt: result.data.registeredAt,
+            }
+            : event
+        )
+      );
 
+      // Update currently opened event
+      setSelectedEvent((prev) =>
+        prev
+          ? {
+            ...prev,
+            isRegistered: true,
+            canRegister: false,
+            registeredAt: result.data.registeredAt,
+          }
+          : prev
+      );
+
+      // Refresh from database
       await fetchEventsCampaigns();
-setRegistrationStep("SUCCESS");
+
+      // Return to Event Details
+      setRegistrationStep("DETAILS");
 
     } catch (error) {
       console.error("Event registration failed:", error);
-      alert(error instanceof Error ? error.message : "Failed to register for the event.");
+
+      alert(
+        error instanceof Error
+          ? error.message
+          : "Failed to register for the event."
+      );
     } finally {
       setIsSubmitting(false);
     }
@@ -269,15 +278,15 @@ setRegistrationStep("SUCCESS");
   };
 
   // --- FILTER LOGIC ---
-  const filteredEvents = events.filter((ev) => 
-    ev.title.toLowerCase().includes(searchQuery.toLowerCase()) || 
+  const filteredEvents = events.filter((ev) =>
+    ev.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
     ev.description.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
   const filteredCampaigns = campaigns.filter((camp) =>
-  camp.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-  camp.description.toLowerCase().includes(searchQuery.toLowerCase())
-);
+    camp.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    camp.description.toLowerCase().includes(searchQuery.toLowerCase())
+  );
 
   // --- ANIMATIONS ---
   const containerVariants: Variants = { hidden: { opacity: 0 }, show: { opacity: 1, transition: { staggerChildren: 0.1 } } };
@@ -285,7 +294,7 @@ setRegistrationStep("SUCCESS");
 
   return (
     <div className="relative flex flex-col gap-8 min-h-screen pb-16 overflow-x-hidden w-full bg-[#f8fafc]">
-      
+
       {/* ==================================================== */}
       {/* --- BACKGROUND ANIMATIONS & GLASSMORPHISM --- */}
       {/* ==================================================== */}
@@ -323,7 +332,7 @@ setRegistrationStep("SUCCESS");
             <circle cx="50" cy="50" r="40" stroke="#1e3a8a" strokeWidth="2" strokeDasharray="4 4" />
             <path d="M 50 10 L 50 90 M 10 50 L 90 50" stroke="#1e3a8a" strokeWidth="2" strokeDasharray="2 4" />
           </svg>
-          
+
           <div className="relative z-10 max-w-xl">
             <h2 className="text-3xl md:text-4xl font-extrabold leading-tight mb-4 tracking-tight text-blue-950">
               Be Part of Something Meaningful
@@ -342,7 +351,7 @@ setRegistrationStep("SUCCESS");
           </div>
 
           <div className="relative z-10 hidden lg:flex items-center justify-center w-48 h-48 bg-white/50 backdrop-blur-md rounded-full border border-white/60 shadow-sm">
-             <Target className="w-20 h-20 text-blue-600 drop-shadow-sm" />
+            <Target className="w-20 h-20 text-blue-600 drop-shadow-sm" />
           </div>
         </motion.div>
       </motion.div>
@@ -356,9 +365,8 @@ setRegistrationStep("SUCCESS");
             <button
               key={tab}
               onClick={() => { setActiveTab(tab as any); setSearchQuery(""); }}
-              className={`relative flex-1 md:px-10 py-3 rounded-full text-[13px] font-extrabold tracking-widest transition-all z-10 ${
-                activeTab === tab ? (tab === "EVENTS" ? "text-blue-900" : "text-orange-900") : "text-gray-500 hover:text-gray-900"
-              }`}
+              className={`relative flex-1 md:px-10 py-3 rounded-full text-[13px] font-extrabold tracking-widest transition-all z-10 ${activeTab === tab ? (tab === "EVENTS" ? "text-blue-900" : "text-orange-900") : "text-gray-500 hover:text-gray-900"
+                }`}
             >
               {activeTab === tab && (
                 <motion.div
@@ -374,10 +382,10 @@ setRegistrationStep("SUCCESS");
 
         <div className="relative w-full md:w-96">
           <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" />
-          <input 
-            type="text" 
+          <input
+            type="text"
             placeholder={`Search ${activeTab.toLowerCase()}...`}
-            value={searchQuery} 
+            value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="w-full pl-11 pr-4 py-3.5 bg-white border border-gray-200 rounded-full text-[13px] font-bold text-gray-900 placeholder-gray-400 focus:ring-2 focus:ring-blue-500/20 outline-none shadow-sm transition-all"
           />
@@ -412,58 +420,119 @@ setRegistrationStep("SUCCESS");
         ) : (
           <motion.div layout className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
             <AnimatePresence mode="popLayout">
-              
+
               {/* --- EVENT CARDS --- */}
               {activeTab === "EVENTS" && filteredEvents.map((ev) => (
                 <motion.div key={ev.id} layout initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.95 }} transition={{ duration: 0.2 }}
-                  className={`bg-white rounded-[2rem] border shadow-sm flex flex-col overflow-hidden hover:shadow-md transition-all p-6 gap-5 h-full min-h-[340px] ${ev.isRegistered ? 'border-green-300 bg-green-50/30' : 'border-gray-200'}`}
+                  className={`bg-white rounded-[2rem] border shadow-sm flex flex-col overflow-hidden hover:shadow-md transition-all gap-5 h-full min-h-[340px] ${ev.isRegistered ? 'border-green-300 bg-green-50/30' : 'border-gray-200'}`}
                 >
-                  {/* Header: Icon & Badge */}
-                  <div className="flex justify-between items-start">
-                    <div className={`w-12 h-12 rounded-2xl flex items-center justify-center shadow-sm ${ev.isRegistered ? 'bg-green-100 border border-green-200 text-green-700' : 'bg-blue-50 border border-blue-100 text-blue-600'}`}>
-                      {ev.isRegistered ? <CheckCircle2 className="w-6 h-6" /> : <Calendar className="w-6 h-6" />}
+
+                  {/* Cover Image */}
+                  <div className="relative w-full h-48 bg-gradient-to-br from-blue-100 to-indigo-100 overflow-hidden">
+                    {ev.coverImage ? (
+                      <Image
+                        src={ev.coverImage}
+                        alt={ev.title}
+                        fill
+                        className="object-cover"
+                        sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                      />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center">
+                        <ImageIcon className="w-12 h-12 text-blue-400 opacity-60" />
+                      </div>
+                    )}
+
+                    {/* Status badge */}
+                    <div className="absolute top-4 left-4">
+                      <span
+                        className={`px-3 py-1.5 rounded-lg text-[10px] font-extrabold uppercase tracking-widest border shadow-sm ${ev.status === "UPCOMING"
+                            ? "bg-blue-50 text-blue-700 border-blue-200"
+                            : ev.status === "ACTIVE"
+                              ? "bg-green-50 text-green-700 border-green-200"
+                              : ev.status === "COMPLETED"
+                                ? "bg-gray-100 text-gray-600 border-gray-200"
+                                : "bg-red-50 text-red-700 border-red-200"
+                          }`}
+                      >
+                        {ev.status}
+                      </span>
                     </div>
-                    <span
-  className={`px-3 py-1.5 rounded-lg text-[10px] font-extrabold uppercase tracking-widest border shrink-0 ${
-    ev.status === "UPCOMING"
-      ? "bg-blue-50 text-blue-700 border-blue-200"
-      : ev.status === "ACTIVE"
-      ? "bg-green-50 text-green-700 border-green-200"
-      : ev.status === "COMPLETED"
-      ? "bg-gray-100 text-gray-600 border-gray-200"
-      : "bg-red-50 text-red-700 border-red-200"
-  }`}
->
-  {ev.status}
-</span>
+
+                    {/* Registered badge */}
+                    {ev.isRegistered && (
+                      <div className="absolute top-4 right-4">
+                        <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-green-600 text-white text-[10px] font-extrabold shadow-sm">
+                          <CheckCircle2 className="w-3.5 h-3.5" />
+                          REGISTERED
+                        </span>
+                      </div>
+                    )}
                   </div>
-                  
+
+                  {/* Header: Event Icon */}
+                  <div className="flex justify-between items-start px-6 pt-1">
+                    <div
+                      className={`w-12 h-12 rounded-2xl flex items-center justify-center shadow-sm ${ev.isRegistered
+                          ? "bg-green-100 border border-green-200 text-green-700"
+                          : "bg-blue-50 border border-blue-100 text-blue-600"
+                        }`}
+                    >
+                      {ev.isRegistered ? (
+                        <CheckCircle2 className="w-6 h-6" />
+                      ) : (
+                        <Calendar className="w-6 h-6" />
+                      )}
+                    </div>
+                  </div>
+
                   {/* Body: Title & Info */}
-                  <div className="flex-1 flex flex-col">
+                  <div className="flex-1 flex flex-col px-6">
                     <h3 className="text-[18px] font-extrabold text-gray-900 leading-tight mb-4">{ev.title}</h3>
                     <div className={`flex flex-col gap-3 text-[12px] font-bold p-4 rounded-2xl border flex-1 ${ev.isRegistered ? 'bg-white text-gray-700 border-green-100' : 'bg-gray-50 text-gray-600 border-gray-100'}`}>
-                      <span className="flex items-center gap-2"><Calendar className="w-4 h-4 text-blue-500"/> {formatDate(ev.startDate)}</span>
-                      <span className="flex items-center gap-2"><Clock className="w-4 h-4 text-blue-500"/> {formatTime(ev.startDate, ev.endDate)}</span>
-                      <span className="flex items-center gap-2"><MapPin className="w-4 h-4 text-blue-500"/> <span className="truncate">{ev.location}</span></span>
+                      <span className="flex items-center gap-2"><Calendar className="w-4 h-4 text-blue-500" /> {formatDate(ev.startDate)}</span>
+                      <span className="flex items-center gap-2"><Clock className="w-4 h-4 text-blue-500" /> {formatTime(ev.startDate, ev.endDate)}</span>
+                      <span className="flex items-center gap-2"><MapPin className="w-4 h-4 text-blue-500" /> <span className="truncate">{ev.location}</span></span>
                     </div>
                   </div>
-                  
+
                   {/* Action Buttons */}
-                  <div className="flex gap-3 pt-2">
-                    <button onClick={() => { setRegistrationStep(ev.isRegistered ? "SUCCESS" : "DETAILS"); setSelectedEvent(ev); }} className="flex-1 py-3.5 bg-gray-100 text-gray-800 border border-gray-200 rounded-xl text-[12px] font-extrabold hover:bg-gray-200 transition-colors shadow-sm text-center">
+                  <div className="flex gap-3 mt-4 px-6 pb-6">
+                    {/* View Details */}
+                    <button
+                      onClick={() => {
+                        setRegistrationStep("DETAILS");
+                        setSelectedEvent(ev);
+                      }}
+                      className="flex-1 py-3.5 bg-white border border-gray-300 text-gray-700 rounded-xl text-[12px] font-semibold hover:bg-gray-50 transition"
+                    >
                       View Details
                     </button>
-                    
+
+                    {/* Registration Status / Register */}
                     {ev.isRegistered ? (
-                      <button disabled className="flex-1 py-3.5 bg-green-100 text-green-800 border border-green-200 rounded-xl text-[12px] font-extrabold flex items-center justify-center gap-2 opacity-80 cursor-not-allowed">
-                        <CheckCircle2 className="w-4 h-4" /> Registered
+                      <button
+                        disabled
+                        className="flex-1 py-3.5 bg-green-50 text-green-700 border border-green-200 rounded-xl text-[12px] font-semibold flex items-center justify-center gap-2"
+                      >
+                        <CheckCircle2 className="w-4 h-4" />
+                        Registered
                       </button>
                     ) : ev.canRegister ? (
-                      <button onClick={() => { setRegistrationStep("DETAILS"); setSelectedEvent(ev); }} className="flex-1 py-3.5 bg-blue-200 text-blue-900 border border-blue-300 rounded-xl text-[12px] font-extrabold hover:bg-blue-300 transition-colors shadow-sm text-center">
+                      <button
+                        onClick={() => {
+                          setRegistrationStep("DETAILS");
+                          setSelectedEvent(ev);
+                        }}
+                        className="flex-1 py-3.5 bg-blue-600 text-white border border-blue-600 rounded-xl text-[12px] font-semibold hover:bg-blue-700 transition"
+                      >
                         Register
                       </button>
                     ) : (
-                      <button disabled className="flex-1 py-3.5 bg-gray-200 text-gray-500 border border-gray-300 rounded-xl text-[12px] font-extrabold opacity-80 cursor-not-allowed text-center">
+                      <button
+                        disabled
+                        className="flex-1 py-3.5 bg-gray-200 text-gray-500 border border-gray-300 rounded-xl text-[12px] font-semibold cursor-not-allowed"
+                      >
                         Registration Closed
                       </button>
                     )}
@@ -474,12 +543,47 @@ setRegistrationStep("SUCCESS");
               {/* --- CAMPAIGN CARDS --- */}
               {activeTab === "CAMPAIGNS" && filteredCampaigns.map((camp) => {
                 const progress = camp.targetAmount > 0 ? Math.min((camp.raisedAmount / camp.targetAmount) * 100, 100) : 0;
-                
+
                 return (
                   <motion.div key={camp.id} layout initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.95 }} transition={{ duration: 0.2 }}
-                    className="bg-white rounded-[2rem] border border-gray-200 shadow-sm flex flex-col overflow-hidden hover:shadow-md transition-all p-6 gap-5 h-full min-h-[340px]"
+                    className="bg-white rounded-[2rem] border border-gray-200 shadow-sm flex flex-col overflow-hidden hover:shadow-md transition-all gap-5 h-full min-h-[340px]"
                   >
-                    <div className="flex justify-between items-start">
+                    {/* Cover Image */}
+                    <div className="relative w-full h-48 bg-gradient-to-br from-orange-100 to-red-100 overflow-hidden">
+                      {camp.coverImage ? (
+                        <Image
+                          src={camp.coverImage}
+                          alt={camp.title}
+                          fill
+                          className="object-cover"
+                          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                        />
+                      ) : (
+                        <div className="w-full h-full flex items-center justify-center">
+                          <ImageIcon className="w-12 h-12 text-orange-400 opacity-60" />
+                        </div>
+                      )}
+
+                      {/* Campaign status */}
+                      <div className="absolute top-4 left-4">
+                        <span
+                          className={`px-3 py-1.5 rounded-lg text-[10px] font-extrabold uppercase tracking-widest border shadow-sm ${camp.status === "ACTIVE"
+                              ? "bg-green-50 text-green-700 border-green-200"
+                              : camp.status === "COMPLETED"
+                                ? "bg-gray-100 text-gray-600 border-gray-200"
+                                : "bg-orange-50 text-orange-800 border-orange-200"
+                            }`}
+                        >
+                          {camp.status}
+                        </span>
+                      </div>
+
+                      {/* Program */}
+                      <div className="absolute bottom-4 left-4 px-3 py-1.5 bg-white/90 backdrop-blur-md rounded-lg text-[10px] font-extrabold uppercase tracking-widest text-orange-900 shadow-sm border border-orange-200">
+                        {camp.program?.name || "CAMPAIGN"}
+                      </div>
+                    </div>
+                    <div className="flex justify-between items-start px-6 pt-1">
                       <div className="w-12 h-12 rounded-2xl bg-orange-50 border border-orange-100 flex items-center justify-center shadow-sm">
                         <Target className="w-6 h-6 text-orange-600" />
                       </div>
@@ -487,24 +591,24 @@ setRegistrationStep("SUCCESS");
                         {camp.program?.name || "CAMPAIGN"}
                       </span>
                     </div>
-                    
-                    <div className="flex-1 flex flex-col">
+
+                    <div className="flex-1 flex flex-col px-6">
                       <h3 className="text-[18px] font-extrabold text-gray-900 leading-tight mb-4">{camp.title}</h3>
                       <div className="bg-gray-50 p-5 rounded-2xl border border-gray-100 flex flex-col justify-center flex-1">
                         <div className="flex justify-between items-end mb-2 text-[12px] font-bold">
-                          <span className="text-green-800 text-[15px]">₹{(camp.raisedAmount/1000).toFixed(1)}k <span className="text-gray-500 text-[11px] font-medium">raised</span></span>
-                          <span className="text-gray-600">Goal: ₹{(camp.targetAmount/1000).toFixed(1)}k</span>
+                          <span className="text-green-800 text-[15px]">₹{(camp.raisedAmount / 1000).toFixed(1)}k <span className="text-gray-500 text-[11px] font-medium">raised</span></span>
+                          <span className="text-gray-600">Goal: ₹{(camp.targetAmount / 1000).toFixed(1)}k</span>
                         </div>
                         <div className="w-full bg-gray-200 rounded-full h-2.5 mb-4 overflow-hidden">
                           <div className="bg-green-500 h-2.5 rounded-full" style={{ width: `${progress}%` }}></div>
                         </div>
                         <p className="text-[12px] font-extrabold text-gray-600 flex items-center gap-2">
-                          <Users className="w-4 h-4 text-orange-500"/> {camp.supporters} Supporters
+                          <Users className="w-4 h-4 text-orange-500" /> {camp.supporters} Supporters
                         </p>
                       </div>
                     </div>
 
-                    <div className="flex gap-3 pt-2">
+                    <div className="flex gap-3 pt-2 px-6 pb-6">
                       <button onClick={() => setSelectedCampaign(camp)} className="flex-1 py-3.5 bg-gray-100 text-gray-800 border border-gray-200 rounded-xl text-[12px] font-extrabold hover:bg-gray-200 transition-colors shadow-sm text-center">
                         View Details
                       </button>
@@ -545,12 +649,12 @@ setRegistrationStep("SUCCESS");
           {selectedEvent && (
             <div className="fixed inset-0 flex items-center justify-center p-4 sm:p-6" style={{ zIndex: 999999 }}>
               <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={closeEventModal} className="absolute inset-0 bg-gray-900/60 backdrop-blur-sm" />
-              <motion.div 
+              <motion.div
                 initial={{ scale: 0.95, opacity: 0, y: 20 }} animate={{ scale: 1, opacity: 1, y: 0 }} exit={{ scale: 0.95, opacity: 0, y: 20 }} transition={{ type: "spring", damping: 30, stiffness: 300 }}
                 onClick={(e) => e.stopPropagation()}
                 className="relative z-10 w-full max-w-2xl bg-[#fafafa] shadow-2xl flex flex-col rounded-[2rem] overflow-hidden max-h-[90vh]"
               >
-                
+
                 {/* ------------------------------------------------------------------ */}
                 {/* STEP 1: EVENT DETAILS */}
                 {/* ------------------------------------------------------------------ */}
@@ -562,22 +666,60 @@ setRegistrationStep("SUCCESS");
                       </button>
                       <span className="text-[12px] font-extrabold text-gray-600 uppercase tracking-widest truncate max-w-[200px]">{selectedEvent.title}</span>
                     </div>
-                    
+
                     <div className="flex-1 overflow-y-auto custom-scrollbar">
                       <div className="h-40 w-full bg-gradient-to-br from-blue-100 to-indigo-100 relative flex items-center justify-center border-b border-gray-200">
-                         {selectedEvent.coverImage ? (
-                            <img src={selectedEvent.coverImage} alt={selectedEvent.title} className="w-full h-full object-cover" />
-                         ) : (
-                            <ImageIcon className="w-12 h-12 text-blue-400 opacity-60" />
-                         )}
+                        {selectedEvent.coverImage ? (
+                          <img src={selectedEvent.coverImage} alt={selectedEvent.title} className="w-full h-full object-cover" />
+                        ) : (
+                          <ImageIcon className="w-12 h-12 text-blue-400 opacity-60" />
+                        )}
                       </div>
                       <div className="p-6 md:p-8">
                         <h2 className="text-2xl font-extrabold text-gray-900 mb-4">{selectedEvent.title}</h2>
                         <div className="flex flex-wrap gap-4 text-[13px] font-bold text-gray-700 mb-6 bg-white p-5 rounded-xl border border-gray-200 shadow-sm">
-                          <span className="flex items-center gap-2"><Calendar className="w-4 h-4 text-blue-600"/> {formatDate(selectedEvent.startDate)}</span>
-                          <span className="flex items-center gap-2"><Clock className="w-4 h-4 text-blue-600"/> {formatTime(selectedEvent.startDate, selectedEvent.endDate)}</span>
-                          <span className="flex items-center gap-2"><MapPin className="w-4 h-4 text-blue-600"/> {selectedEvent.location}</span>
+                          <span className="flex items-center gap-2"><Calendar className="w-4 h-4 text-blue-600" /> {formatDate(selectedEvent.startDate)}</span>
+                          <span className="flex items-center gap-2"><Clock className="w-4 h-4 text-blue-600" /> {formatTime(selectedEvent.startDate, selectedEvent.endDate)}</span>
+                          <span className="flex items-center gap-2"><MapPin className="w-4 h-4 text-blue-600" /> {selectedEvent.location}</span>
                         </div>
+                        {selectedEvent.isRegistered && (
+                          <div className="mb-6 bg-green-50 border border-green-200 rounded-xl p-5 shadow-sm">
+                            <div className="flex items-start gap-4">
+                              <div className="w-11 h-11 rounded-full bg-green-100 border border-green-200 flex items-center justify-center shrink-0">
+                                <CheckCircle2 className="w-5 h-5 text-green-600" />
+                              </div>
+
+                              <div className="flex-1">
+                                <p className="text-[15px] font-extrabold text-green-800">
+                                  You are registered for this event
+                                </p>
+
+                                <p className="text-[12px] font-bold text-green-700 mt-1">
+                                  Your registration has been successfully confirmed.
+                                </p>
+
+                                {selectedEvent.registeredAt && (
+                                  <div className="mt-3 pt-3 border-t border-green-200">
+                                    <p className="text-[10px] font-extrabold text-green-600 uppercase tracking-widest">
+                                      Registered On
+                                    </p>
+
+                                    <p className="text-[13px] font-extrabold text-green-900 mt-1">
+                                      {new Date(selectedEvent.registeredAt).toLocaleDateString(
+                                        "en-IN",
+                                        {
+                                          day: "2-digit",
+                                          month: "long",
+                                          year: "numeric",
+                                        }
+                                      )}
+                                    </p>
+                                  </div>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+                        )}
 
                         <h4 className="text-[12px] font-extrabold text-gray-500 uppercase tracking-widest mb-3">About this event</h4>
                         <p className="text-[14px] font-medium text-gray-700 leading-relaxed mb-6 bg-white p-6 rounded-xl border border-gray-200 shadow-sm whitespace-pre-line">
@@ -632,7 +774,7 @@ setRegistrationStep("SUCCESS");
 
                     <div className="flex-1 overflow-y-auto custom-scrollbar p-6 md:p-8 bg-[#fafafa]">
                       <div className="max-w-xl mx-auto space-y-8">
-                        
+
                         <div className="text-center space-y-2">
                           <h2 className="text-2xl font-extrabold text-gray-900 tracking-tight">Confirm Registration</h2>
                           <p className="text-[14px] font-bold text-gray-500">You are registering for</p>
@@ -642,9 +784,9 @@ setRegistrationStep("SUCCESS");
                         <div className="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm text-center">
                           <h3 className="text-xl font-extrabold text-gray-900 mb-4 leading-tight">{selectedEvent.title}</h3>
                           <div className="flex flex-col gap-2 text-[13px] font-bold text-gray-600 items-center justify-center">
-                            <span className="flex items-center gap-2"><Calendar className="w-4 h-4 text-blue-500"/> {formatDate(selectedEvent.startDate)}</span>
-                            <span className="flex items-center gap-2"><Clock className="w-4 h-4 text-blue-500"/> {formatTime(selectedEvent.startDate, selectedEvent.endDate)}</span>
-                            <span className="flex items-center gap-2"><MapPin className="w-4 h-4 text-blue-500"/> {selectedEvent.location}</span>
+                            <span className="flex items-center gap-2"><Calendar className="w-4 h-4 text-blue-500" /> {formatDate(selectedEvent.startDate)}</span>
+                            <span className="flex items-center gap-2"><Clock className="w-4 h-4 text-blue-500" /> {formatTime(selectedEvent.startDate, selectedEvent.endDate)}</span>
+                            <span className="flex items-center gap-2"><MapPin className="w-4 h-4 text-blue-500" /> {selectedEvent.location}</span>
                           </div>
                         </div>
 
@@ -653,7 +795,7 @@ setRegistrationStep("SUCCESS");
                           <p className="text-[11px] font-extrabold text-gray-400 uppercase tracking-widest mb-4">Registering As</p>
                           <div className="flex items-center gap-4">
                             <div className="w-12 h-12 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center font-extrabold text-[15px] border border-blue-200">
-                              {currentUser?.name?.split(' ').map(n=>n[0]).join('').substring(0, 2).toUpperCase() || "U"}
+                              {currentUser?.name?.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase() || "U"}
                             </div>
                             <div className="flex flex-col">
                               <span className="text-[15px] font-extrabold text-gray-900">{currentUser?.name || "User"}</span>
@@ -665,9 +807,9 @@ setRegistrationStep("SUCCESS");
                         </div>
 
                         {/* Terms Checkbox */}
-                        <button 
+                        <button
                           disabled={isSubmitting}
-                          onClick={() => setAcceptedTerms(!acceptedTerms)} 
+                          onClick={() => setAcceptedTerms(!acceptedTerms)}
                           className="w-full flex items-center gap-3 p-4 bg-blue-50 border border-blue-100 rounded-xl hover:bg-blue-100/50 transition-colors text-left disabled:opacity-50"
                         >
                           {acceptedTerms ? (
@@ -683,8 +825,8 @@ setRegistrationStep("SUCCESS");
                     </div>
 
                     <div className="p-6 bg-white border-t border-gray-200 shrink-0">
-                      <button 
-                        onClick={handleRegisterConfirm} 
+                      <button
+                        onClick={handleRegisterConfirm}
                         disabled={!acceptedTerms || isSubmitting}
                         className="w-full py-4 rounded-xl font-extrabold text-[14px] transition-all shadow-md flex items-center justify-center gap-2 bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
                       >
@@ -708,26 +850,26 @@ setRegistrationStep("SUCCESS");
                         <CheckCircle2 className="w-12 h-12 text-green-500" />
                       </motion.div>
                     </div>
-                    
+
                     <h2 className="text-3xl font-extrabold text-gray-900 mb-2 tracking-tight">Registration Successful!</h2>
                     <p className="text-[15px] font-bold text-gray-500 mb-8 max-w-md">You have successfully registered for this event.</p>
-                    
+
                     <div className="bg-gray-50 border border-gray-200 p-6 rounded-2xl w-full max-w-md mb-8">
                       <h3 className="text-[16px] font-extrabold text-gray-900 mb-4">{selectedEvent.title}</h3>
                       <div className="flex flex-col gap-2 text-[13px] font-bold text-gray-600 items-center">
-                        <span className="flex items-center gap-2"><Calendar className="w-4 h-4 text-blue-500"/> {formatDate(selectedEvent.startDate)}</span>
-                        <span className="flex items-center gap-2"><Clock className="w-4 h-4 text-blue-500"/> {formatTime(selectedEvent.startDate, selectedEvent.endDate)}</span>
-                        <span className="flex items-center gap-2"><MapPin className="w-4 h-4 text-blue-500"/> {selectedEvent.location}</span>
+                        <span className="flex items-center gap-2"><Calendar className="w-4 h-4 text-blue-500" /> {formatDate(selectedEvent.startDate)}</span>
+                        <span className="flex items-center gap-2"><Clock className="w-4 h-4 text-blue-500" /> {formatTime(selectedEvent.startDate, selectedEvent.endDate)}</span>
+                        <span className="flex items-center gap-2"><MapPin className="w-4 h-4 text-blue-500" /> {selectedEvent.location}</span>
                       </div>
                       <div className="mt-6 pt-4 border-t border-gray-200">
                         <p className="text-[11px] font-extrabold text-gray-400 uppercase tracking-widest mb-1">Registered On</p>
                         <p className="text-[14px] font-extrabold text-gray-900">
                           {selectedEvent.registeredAt
                             ? new Date(selectedEvent.registeredAt).toLocaleDateString("en-IN", {
-                                day: "numeric",
-                                month: "long",
-                                year: "numeric",
-                              })
+                              day: "numeric",
+                              month: "long",
+                              year: "numeric",
+                            })
                             : "-"}
                         </p>
                       </div>
@@ -754,7 +896,7 @@ setRegistrationStep("SUCCESS");
           {selectedCampaign && (
             <div className="fixed inset-0 flex items-center justify-center p-4 sm:p-6" style={{ zIndex: 999999 }}>
               <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setSelectedCampaign(null)} className="absolute inset-0 bg-gray-900/60 backdrop-blur-sm" />
-              <motion.div 
+              <motion.div
                 initial={{ scale: 0.95, opacity: 0, y: 20 }} animate={{ scale: 1, opacity: 1, y: 0 }} exit={{ scale: 0.95, opacity: 0, y: 20 }} transition={{ type: "spring", damping: 30, stiffness: 300 }}
                 onClick={(e) => e.stopPropagation()}
                 className="relative z-10 w-full max-w-2xl max-h-[90vh] bg-[#f8fafc] shadow-2xl flex flex-col rounded-[2rem] overflow-hidden"
@@ -766,20 +908,20 @@ setRegistrationStep("SUCCESS");
                   </button>
                   <span className="text-[12px] font-extrabold text-gray-600 uppercase tracking-widest truncate max-w-[200px]">{selectedCampaign.title}</span>
                 </div>
-                
+
                 {/* Body */}
                 <div className="flex-1 overflow-y-auto custom-scrollbar">
                   <div className="h-40 w-full bg-gradient-to-br from-orange-100 to-red-100 relative flex items-center justify-center border-b border-gray-200 overflow-hidden">
-                     {selectedCampaign.coverImage ? (
-                        <img src={selectedCampaign.coverImage} alt={selectedCampaign.title} className="w-full h-full object-cover" />
-                     ) : (
-                        <ImageIcon className="w-12 h-12 text-orange-400 opacity-60" />
-                     )}
-                     <div className="absolute bottom-4 left-6 px-3 py-1 bg-white/90 backdrop-blur-md rounded-lg text-[11px] font-extrabold uppercase tracking-widest text-orange-900 shadow-sm border border-orange-200">
-                       {selectedCampaign.program?.name || "CAMPAIGN"}
-                     </div>
+                    {selectedCampaign.coverImage ? (
+                      <img src={selectedCampaign.coverImage} alt={selectedCampaign.title} className="w-full h-full object-cover" />
+                    ) : (
+                      <ImageIcon className="w-12 h-12 text-orange-400 opacity-60" />
+                    )}
+                    <div className="absolute bottom-4 left-6 px-3 py-1 bg-white/90 backdrop-blur-md rounded-lg text-[11px] font-extrabold uppercase tracking-widest text-orange-900 shadow-sm border border-orange-200">
+                      {selectedCampaign.program?.name || "CAMPAIGN"}
+                    </div>
                   </div>
-                  
+
                   <div className="p-6 md:p-8 space-y-6">
                     <h2 className="text-2xl font-extrabold text-gray-900">{selectedCampaign.title}</h2>
                     <div>
@@ -792,14 +934,14 @@ setRegistrationStep("SUCCESS");
                     <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
                       <h4 className="text-[12px] font-extrabold text-gray-500 uppercase tracking-widest mb-4">Fundraising Progress</h4>
                       <div className="flex justify-between items-end mb-2 text-[13px] font-bold">
-                        <span className="text-[20px] font-extrabold text-green-800">₹{(selectedCampaign.raisedAmount/1000).toLocaleString()}k <span className="text-gray-500 text-[12px] font-medium">raised</span></span>
-                        <span className="text-gray-600">Goal: ₹{(selectedCampaign.targetAmount/1000).toLocaleString()}k</span>
+                        <span className="text-[20px] font-extrabold text-green-800">₹{(selectedCampaign.raisedAmount / 1000).toLocaleString()}k <span className="text-gray-500 text-[12px] font-medium">raised</span></span>
+                        <span className="text-gray-600">Goal: ₹{(selectedCampaign.targetAmount / 1000).toLocaleString()}k</span>
                       </div>
                       <div className="w-full bg-gray-200 rounded-full h-3 mb-4 overflow-hidden">
                         <div className="bg-green-500 h-3 rounded-full" style={{ width: `${selectedCampaign.targetAmount > 0 ? Math.min((selectedCampaign.raisedAmount / selectedCampaign.targetAmount) * 100, 100) : 0}%` }}></div>
                       </div>
                       <p className="text-[13px] font-extrabold text-gray-600 flex items-center gap-1.5">
-                        <Users className="w-4 h-4 text-orange-500"/> {selectedCampaign.supporters} supporters have contributed
+                        <Users className="w-4 h-4 text-orange-500" /> {selectedCampaign.supporters} supporters have contributed
                       </p>
                     </div>
                   </div>

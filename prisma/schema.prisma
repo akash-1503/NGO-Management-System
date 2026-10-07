@@ -420,20 +420,21 @@ model VolunteerEvent {
   id String @id @default(cuid())
 
   volunteerId String
-
-  volunteer Volunteer @relation(fields: [volunteerId], references: [id], onDelete: Cascade)
+  volunteer   Volunteer @relation(fields: [volunteerId], references: [id], onDelete: Cascade)
 
   eventId String
-
-  event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  event   Event  @relation(fields: [eventId], references: [id], onDelete: Cascade)
 
   assignedBy String
-
   assignedAt DateTime @default(now())
 
   attendanceMarked Boolean @default(false)
 
+  taskCompleted   Boolean   @default(false)
+  taskCompletedAt DateTime?
+
   @@unique([volunteerId, eventId])
+  @@index([volunteerId, taskCompleted])
 }
 
 //////////////////////////////////////////////////////////
@@ -873,6 +874,8 @@ model Conversation {
   members ConversationMember[]
 
   messages Message[]
+
+  @@index([updatedAt])
 }
 
 //////////////////////////////////////////////////////////
@@ -887,11 +890,14 @@ model ConversationMember {
   conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
 
   userId String
-  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   joinedAt DateTime @default(now())
 
   @@unique([conversationId, userId])
+  @@index([userId])
+  @@index([conversationId])
 }
 
 //////////////////////////////////////////////////////////
@@ -945,6 +951,9 @@ model Message {
   createdAt DateTime @default(now())
 
   attachments Attachment[]
+
+  @@index([conversationId, createdAt])
+  @@index([senderId])
 }
 
 //////////////////////////////////////////////////////////
@@ -967,6 +976,8 @@ model Attachment {
   fileSize Int
 
   createdAt DateTime @default(now())
+
+  @@index([messageId])
 }
 
 //////////////////////////////////////////////////////////
