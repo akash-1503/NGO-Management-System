@@ -24,7 +24,6 @@ interface Volunteer {
   skills: string[];
   availability?: string;
   emergencyContact?: string;
-  attendancePercentage: number;
   rating?: number;
   status?: string;
   programs: Program[];
@@ -283,7 +282,6 @@ export default function VolunteersPage() {
               <tr className="border-b border-gray-100 bg-gray-50/50">
                 <th className="py-5 px-6 text-[11px] font-extrabold text-gray-400 uppercase tracking-widest">Volunteer Details</th>
                 <th className="py-5 px-6 text-[11px] font-extrabold text-gray-400 uppercase tracking-widest">Program</th>
-                <th className="py-5 px-6 text-[11px] font-extrabold text-gray-400 uppercase tracking-widest">Attendance</th>
                 <th className="py-5 px-6 text-[11px] font-extrabold text-gray-400 uppercase tracking-widest">Status</th>
                 <th className="py-5 px-6 text-[11px] font-extrabold text-gray-400 uppercase tracking-widest text-right">Actions</th>
               </tr>
@@ -335,11 +333,6 @@ export default function VolunteersPage() {
                           )}
                         </span>
                       </div>
-                    </td>
-
-                    {/* Column 3: Attendance */}
-                    <td className="py-4 px-6">
-                      <span className="text-[14px] font-extrabold text-gray-900">{vol.attendancePercentage}</span>
                     </td>
 
                     {/* Column 4: Status */}

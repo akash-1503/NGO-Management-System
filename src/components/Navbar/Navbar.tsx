@@ -31,54 +31,54 @@ export default function Navbar({ user: initialUser = null }: { user?: any }) {
   const pathname = usePathname();
 
   useEffect(() => {
-  const fetchCurrentUser = async () => {
-    try {
-      const res = await fetch("/api/auth/me", {
-        method: "GET",
-        credentials: "include",
-        cache: "no-store",
-      });
+    const fetchCurrentUser = async () => {
+      try {
+        const res = await fetch("/api/auth/me", {
+          method: "GET",
+          credentials: "include",
+          cache: "no-store",
+        });
 
-      if (res.ok) {
-        const data = await res.json();
-        setUser(data.user);
-      } else {
+        if (res.ok) {
+          const data = await res.json();
+          setUser(data.user);
+        } else {
+          setUser(null);
+        }
+      } catch (error) {
+        console.error("Failed to fetch current user:", error);
         setUser(null);
       }
-    } catch (error) {
-      console.error("Failed to fetch current user:", error);
+    };
+
+    // If DashboardLayout already supplied the user,
+    // keep it, but still verify authentication on public pages.
+    fetchCurrentUser();
+  }, [pathname]);
+
+  const handleLogout = async () => {
+    try {
+      const res = await fetch("/api/auth/logout", {
+        method: "POST",
+        credentials: "include",
+      });
+
+      if (!res.ok) {
+        throw new Error("Logout failed");
+      }
+
+      // Immediately remove the user from Navbar state
       setUser(null);
+      setIsProfileOpen(false);
+
+      // Go to home page
+      router.replace("/");
+      router.refresh();
+    } catch (error) {
+      console.error("Logout Error:", error);
+      alert("Unable to logout. Please try again.");
     }
   };
-
-  // If DashboardLayout already supplied the user,
-  // keep it, but still verify authentication on public pages.
-  fetchCurrentUser();
-}, [pathname]);
-
-const handleLogout = async () => {
-  try {
-    const res = await fetch("/api/auth/logout", {
-      method: "POST",
-      credentials: "include",
-    });
-
-    if (!res.ok) {
-      throw new Error("Logout failed");
-    }
-
-    // Immediately remove the user from Navbar state
-    setUser(null);
-    setIsProfileOpen(false);
-
-    // Go to home page
-    router.replace("/");
-    router.refresh();
-  } catch (error) {
-    console.error("Logout Error:", error);
-    alert("Unable to logout. Please try again.");
-  }
-};
 
   // Determine if on a page that uses the transparent reference style
   const isReferencePage = ['/', '/about', '/gallery', '/contact'].includes(pathname);
@@ -97,8 +97,8 @@ const handleLogout = async () => {
             href={link.href}
             onClick={() => setActiveTab(link.name)}
             className={`relative z-10 flex items-center gap-1 px-5 py-2.5 rounded-full text-[14px] font-bold transition-colors duration-300 ${activeTab === link.name
-                ? "text-green-700"
-                : "text-gray-500 hover:text-gray-900"
+              ? "text-green-700"
+              : "text-gray-500 hover:text-gray-900"
               }`}
           >
             {link.name}
@@ -233,14 +233,15 @@ const handleLogout = async () => {
         </Link>
       )}
 
-      <motion.button
-        whileHover={{ scale: 1.05 }}
-        whileTap={{ scale: 0.95 }}
-        className="bg-[#f97316] hover:bg-[#ea580c] flex items-center gap-2 px-7 py-3 rounded-full font-bold text-sm text-white shadow-[0_8px_20px_rgba(249,115,22,0.3)] transition-all"
+
+      <Link
+        href="/donate"
+        className="bg-[#f97316] hover:bg-[#ea580c] flex items-center gap-2 px-7 py-3 rounded-full font-bold text-sm text-white shadow-[0_8px_20px_rgba(249,115,22,0.3)] transition-all hover:scale-105 active:scale-95"
       >
         <Heart className="w-4 h-4 fill-current" />
         Donate
-      </motion.button>
+      </Link>
+
     </div>
   );
 
@@ -251,8 +252,8 @@ const handleLogout = async () => {
         animate={{ y: 0, opacity: 1 }}
         transition={{ duration: 0.6, ease: "easeOut" }}
         className={`transition-all duration-300 z-[60] ${mobileMenuOpen ? 'fixed top-0' : 'sticky top-0'} w-full left-0 px-6 py-4 lg:px-10 ${isReferencePage
-            ? 'bg-transparent' // Transparent wrapper for reference pages
-            : 'bg-white/95 backdrop-blur-md border-b border-gray-200 shadow-sm' // Standard background for other pages
+          ? 'bg-transparent' // Transparent wrapper for reference pages
+          : 'bg-white/95 backdrop-blur-md border-b border-gray-200 shadow-sm' // Standard background for other pages
           }`}
       >
         <div className="max-w-[1600px] mx-auto flex items-center justify-between relative">
@@ -270,8 +271,8 @@ const handleLogout = async () => {
           {/* --- CENTERED PILL FOR NAV LINKS --- */}
           <div className="absolute left-1/2 -translate-x-1/2 hidden lg:flex items-center z-20">
             <div className={`rounded-full px-2 py-1.5 flex items-center gap-1 relative ${isReferencePage
-                ? 'bg-white shadow-md' // Solid white pill on transparent background
-                : 'bg-gray-50/80 border border-gray-100 shadow-inner' // Standard nested pill style
+              ? 'bg-white shadow-md' // Solid white pill on transparent background
+              : 'bg-gray-50/80 border border-gray-100 shadow-inner' // Standard nested pill style
               }`}>
               {desktopLinks}
             </div>
@@ -414,10 +415,16 @@ const handleLogout = async () => {
                     </Link>
                   )}
                 </div>
-                <button className="bg-[#f97316] w-full flex items-center justify-center gap-2 py-4 rounded-full font-bold shadow-[0_8px_20px_rgba(249,115,22,0.25)] text-white hover:bg-[#ea580c] transition-colors">
+
+                <Link
+                  href="/donate"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="bg-[#f97316] w-full flex items-center justify-center gap-2 py-4 rounded-full font-bold shadow-[0_8px_20px_rgba(249,115,22,0.25)] text-white hover:bg-[#ea580c] transition-colors"
+                >
                   <Heart className="w-5 h-5 fill-current" />
                   Donate Now
-                </button>
+                </Link>
+
               </div>
             </motion.div>
           </>

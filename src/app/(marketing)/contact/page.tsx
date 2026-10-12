@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { motion, type Variants } from "framer-motion";
+import { Turnstile } from "@marsidev/react-turnstile";
 import {
   Mail,
   MapPin,
@@ -18,16 +19,61 @@ import {
 export default function ContactPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [turnstileToken, setTurnstileToken] = useState("");
+  const [formData, setFormData] = useState({
+    name: "",
+    email: "",
+    subject: "",
+    message: "",
+  });
+
+  const [submitError, setSubmitError] = useState("");
 
   // Form submission handler
-  const handleSubmit = async (e: React.FormEvent) => {
+
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+
+    if (isSubmitting) return;
+
     setIsSubmitting(true);
-    setTimeout(() => {
-      setIsSubmitting(false);
+    setSubmitError("");
+
+    try {
+      const response = await fetch("/api/contact", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(formData),
+      });
+
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        throw new Error(
+          result.message || "Unable to send your message.",
+        );
+      }
+
       setIsSubmitted(true);
-    }, 1500);
+      setFormData({
+        name: "",
+        email: "",
+        subject: "",
+        message: "",
+      });
+    } catch (error) {
+      setSubmitError(
+        error instanceof Error
+          ? error.message
+          : "Unable to send your message. Please try again.",
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
+
 
   // Animation variants
   const containerVariants: Variants = {
@@ -49,7 +95,7 @@ export default function ContactPage() {
 
   return (
     <div className="w-full min-h-[100dvh] bg-[#f8fafc] flex flex-col relative overflow-x-hidden font-sans text-gray-800">
-      
+
       {/* --- BACKGROUND GRAPHICS --- */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden z-0 flex items-center justify-center">
         {/* Subtle Ambient Orbs */}
@@ -105,14 +151,14 @@ export default function ContactPage() {
 
       {/* CONTAINER CONTENT */}
       <motion.div
-  className="relative z-10 mx-auto w-full max-w-6xl px-4 pt-6 pb-10 sm:px-6 lg:px-8"
-  variants={containerVariants}
-  initial="hidden"
-  animate="visible"
->
+        className="relative z-10 mx-auto w-full max-w-6xl px-4 pt-6 pb-10 sm:px-6 lg:px-8"
+        variants={containerVariants}
+        initial="hidden"
+        animate="visible"
+      >
         {/* HEADER SECTION - COMPACT */}
         <motion.div variants={itemVariants} className="text-center max-w-3xl mx-auto mb-6 lg:mb-8">
-          
+
           <h1 className="text-3xl font-black tracking-tight text-gray-900 sm:text-4xl lg:text-5xl mb-3">
             We'd love to <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#16A34A] to-green-600">hear from you</span>
           </h1>
@@ -123,7 +169,7 @@ export default function ContactPage() {
 
         {/* TWO COLUMN GRID LAYOUT - CENTERED AND COMPACT */}
         <div className="grid grid-cols-1 lg:grid-cols-5 gap-6 lg:gap-8 items-center">
-          
+
           {/* LEFT COLUMN: GET IN TOUCH */}
           <motion.div variants={itemVariants} className="lg:col-span-2 space-y-3">
             <div className="mb-2 hidden lg:block">
@@ -140,8 +186,8 @@ export default function ContactPage() {
                 <div>
                   <h3 className="text-sm font-bold text-gray-900 mb-0.5">📍 Address</h3>
                   <p className="text-xs font-medium text-gray-600 leading-snug">
-                    123 Hope Avenue, Impact District<br />
-                    Chikhli, Maharashtra 443201
+                    Shivnagar shegaon road, Telhara<br />
+                    444108 Akola Maharashtra
                   </p>
                 </div>
               </div>
@@ -170,8 +216,9 @@ export default function ContactPage() {
                 </div>
                 <div>
                   <h3 className="text-sm font-bold text-gray-900 mb-0.5">📞 Phone</h3>
-                  <a href="tel:+919876543210" className="text-xs font-bold text-gray-600 hover:text-blue-600 transition-colors">
-                    +91 98765 43210
+                  <a href="tel:+91951126535" className="text-xs font-bold text-gray-600 hover:text-blue-600 transition-colors">
+                    +91 9511 26535 <br />
+                    +91 80106 05039
                   </a>
                 </div>
               </div>
@@ -195,7 +242,7 @@ export default function ContactPage() {
           {/* RIGHT COLUMN: SEND US A MESSAGE FORM */}
           <motion.div variants={itemVariants} className="lg:col-span-3">
             <div className="bg-white/90 backdrop-blur-2xl rounded-3xl border border-gray-200/80 p-6 sm:p-8 shadow-[0_15px_40px_rgb(0,0,0,0.04)]">
-              
+
               {isSubmitted ? (
                 /* SUCCESS SUBMISSION STATE */
                 <motion.div
@@ -233,7 +280,14 @@ export default function ContactPage() {
                         <User className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 group-focus-within:text-[#16A34A] transition-colors" />
                         <input
                           type="text"
+                          name="name"
+                          value={formData.name}
+                          onChange={(e) =>
+                            setFormData({ ...formData, name: e.target.value })
+                          }
                           required
+                          maxLength={120}
+                          autoComplete="name"
                           placeholder="Your Name"
                           className="w-full bg-gray-50/80 border border-gray-200 rounded-xl py-2.5 pl-10 pr-4 text-sm text-gray-900 font-medium focus:outline-none focus:ring-2 focus:ring-[#16A34A]/20 focus:border-[#16A34A] focus:bg-white transition-all"
                         />
@@ -247,7 +301,14 @@ export default function ContactPage() {
                         <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 group-focus-within:text-[#16A34A] transition-colors" />
                         <input
                           type="email"
+                          name="email"
+                          value={formData.email}
+                          onChange={(e) =>
+                            setFormData({ ...formData, email: e.target.value })
+                          }
                           required
+                          maxLength={254}
+                          autoComplete="email"
                           placeholder="name@example.com"
                           className="w-full bg-gray-50/80 border border-gray-200 rounded-xl py-2.5 pl-10 pr-4 text-sm text-gray-900 font-medium focus:outline-none focus:ring-2 focus:ring-[#16A34A]/20 focus:border-[#16A34A] focus:bg-white transition-all"
                         />
@@ -262,8 +323,14 @@ export default function ContactPage() {
                       <MessageSquare className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 group-focus-within:text-[#16A34A] transition-colors" />
                       <input
                         type="text"
+                        name="subject"
+                        value={formData.subject}
+                        onChange={(e) =>
+                          setFormData({ ...formData, subject: e.target.value })
+                        }
                         required
-                        placeholder="Volunteer query, Donation..."
+                        maxLength={200}
+                        placeholder="Briefly describe your inquiry"
                         className="w-full bg-gray-50/80 border border-gray-200 rounded-xl py-2.5 pl-10 pr-4 text-sm text-gray-900 font-medium focus:outline-none focus:ring-2 focus:ring-[#16A34A]/20 focus:border-[#16A34A] focus:bg-white transition-all"
                       />
                     </div>
@@ -273,18 +340,40 @@ export default function ContactPage() {
                   <div className="space-y-1.5">
                     <label className="text-xs font-bold text-gray-700">Message</label>
                     <textarea
+                      name="message"
+                      value={formData.message}
+                      onChange={(e) =>
+                        setFormData({ ...formData, message: e.target.value })
+                      }
                       required
+                      minLength={1}
+                      maxLength={5000}
                       rows={3}
                       placeholder="Write your message here..."
                       className="w-full bg-gray-50/80 border border-gray-200 rounded-xl p-3.5 text-sm text-gray-900 font-medium focus:outline-none focus:ring-2 focus:ring-[#16A34A]/20 focus:border-[#16A34A] focus:bg-white transition-all resize-none"
-                    ></textarea>
+                    />
                   </div>
 
+<Turnstile
+  siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY!}
+  onSuccess={(token) => setTurnstileToken(token)}
+  onExpire={() => setTurnstileToken("")}
+  onError={() => setTurnstileToken("")}
+/>
+
                   {/* Submit Button */}
+                  {submitError && (
+                    <p
+                      role="alert"
+                      className="text-sm font-medium text-red-600"
+                    >
+                      {submitError}
+                    </p>
+                  )}
                   <motion.button
                     whileHover={{ scale: 1.01 }}
                     whileTap={{ scale: 0.98 }}
-                    disabled={isSubmitting}
+                    disabled={isSubmitting || !turnstileToken}
                     className="w-full mt-1 bg-[#16A34A] hover:bg-[#15803d] text-white font-bold py-3 rounded-xl shadow-[0_4px_12px_rgba(22,163,74,0.2)] transition-all flex items-center justify-center gap-2 text-sm disabled:opacity-70 disabled:cursor-not-allowed group"
                   >
                     {isSubmitting ? (
@@ -306,7 +395,7 @@ export default function ContactPage() {
 
         </div>
       </motion.div>
-    
+
     </div>
   );
 }

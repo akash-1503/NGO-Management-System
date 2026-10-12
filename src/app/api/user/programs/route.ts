@@ -82,13 +82,12 @@ export async function GET(req: NextRequest) {
         events: {
           where: {
             isDeleted: false,
-            status: {
-              in: ["UPCOMING", "ACTIVE"],
-            },
           },
           select: {
             id: true,
             title: true,
+            status: true,
+            programId: true,
             startDate: true,
             venue: true,
             city: true,
@@ -169,6 +168,7 @@ export async function GET(req: NextRequest) {
         })),
       };
     });
+
 
     // ============================================
     // 5. SUCCESS RESPONSE

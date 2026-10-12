@@ -23,7 +23,7 @@ export async function syncEventCampaignStatuses() {
         lt: now,
       },
       status: {
-        not: "CANCELED",
+       not: "CANCELLED",
       },
     },
     data: {
@@ -42,7 +42,7 @@ export async function syncEventCampaignStatuses() {
         lt: now,
       },
       status: {
-        not: "CANCELLED",
+      not: "CLOSED",
       },
     },
     data: {

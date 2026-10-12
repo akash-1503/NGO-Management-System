@@ -150,7 +150,7 @@ const getRoleConfig = (pathname: string) => {
           href: "/volunteer/certificates",
           icon: Gift,
         },
-  
+
       ]
     };
   } else if (pathname?.startsWith("/user")) {
@@ -206,11 +206,7 @@ const getRoleConfig = (pathname: string) => {
           icon: Award,
         },
 
-        {
-          name: "Donations",
-          href: "/user/donations",
-          icon: CreditCard,
-        },
+       
       ],
     };
   } else {
@@ -249,12 +245,12 @@ export default function DashboardLayout({
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
   const [user, setUser] = useState<{
-  id?: string;
-  name: string;
-  email: string;
-  role: string;
-  image?: string | null;
-} | null>(null);
+    id?: string;
+    name: string;
+    email: string;
+    role: string;
+    image?: string | null;
+  } | null>(null);
 
   useEffect(() => {
     const fetchUser = async () => {
@@ -299,144 +295,133 @@ export default function DashboardLayout({
 
       <div className="flex-1 flex overflow-hidden relative">
         {/* --- MOBILE OVERLAY --- */}
-       <AnimatePresence>
-  {!isProfilePage && isMobileSidebarOpen && (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      onClick={() => setIsMobileSidebarOpen(false)}
-      className="md:hidden absolute inset-0 bg-black/40 backdrop-blur-sm z-[70]"
-    />
-  )}
-</AnimatePresence>
-{!isProfilePage && (
-  /* --- SIDEBAR --- */
-        <motion.aside
-          initial={{ width: 280 }}
-          animate={{ width: isSidebarOpen ? 280 : 88 }}
-          transition={{ type: "spring", stiffness: 300, damping: 30 }}
-          className={`flex flex-col bg-white border-r border-gray-100 h-full shadow-[20px_0_40px_rgba(0,0,0,0.1)] md:shadow-[4px_0_24px_rgba(0,0,0,0.02)] flex-shrink-0 absolute md:relative z-[80] md:z-40 transition-transform duration-300 md:transition-none md:translate-x-0 ${isMobileSidebarOpen ? 'translate-x-0' : '-translate-x-full'} [&_span]:md:inline-block`}
-          style={{ width: '280px !important' }}
-        >
-          {/* Collapse Toggle Button (Desktop Only) */}
-          <button
-            onClick={() => setIsSidebarOpen(!isSidebarOpen)}
-            className={`hidden md:flex absolute -right-3.5 top-8 bg-white border border-gray-200 shadow-sm w-7 h-7 rounded-full items-center justify-center text-gray-500 transition-colors z-50 hover:bg-gray-50 ${config.accentTextHover}`}
+        <AnimatePresence>
+          {!isProfilePage && isMobileSidebarOpen && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setIsMobileSidebarOpen(false)}
+              className="md:hidden absolute inset-0 bg-black/40 backdrop-blur-sm z-[70]"
+            />
+          )}
+        </AnimatePresence>
+        {!isProfilePage && (
+          /* --- SIDEBAR --- */
+          <motion.aside
+            initial={{ width: 280 }}
+            animate={{ width: isSidebarOpen ? 280 : 88 }}
+            transition={{ type: "spring", stiffness: 300, damping: 30 }}
+            className={`flex flex-col bg-white border-r border-gray-100 h-full shadow-[20px_0_40px_rgba(0,0,0,0.1)] md:shadow-[4px_0_24px_rgba(0,0,0,0.02)] flex-shrink-0 absolute md:relative z-[80] md:z-40 transition-transform duration-300 md:transition-none md:translate-x-0 ${isMobileSidebarOpen ? 'translate-x-0' : '-translate-x-full'} [&_span]:md:inline-block`}
+            style={{ width: '280px !important' }}
           >
-            {isSidebarOpen ? <ChevronLeft className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
-          </button>
-          
-          {/* Close Button (Mobile Only) */}
-          <button
-            onClick={() => setIsMobileSidebarOpen(false)}
-            className="md:hidden absolute right-4 top-4 bg-white border border-gray-200 shadow-sm w-8 h-8 rounded-full flex items-center justify-center text-gray-500 hover:bg-gray-50 z-50"
-          >
-            <X className="w-4 h-4" />
-          </button>
+            {/* Collapse Toggle Button (Desktop Only) */}
+            <button
+              onClick={() => setIsSidebarOpen(!isSidebarOpen)}
+              className={`hidden md:flex absolute -right-3.5 top-8 bg-white border border-gray-200 shadow-sm w-7 h-7 rounded-full items-center justify-center text-gray-500 transition-colors z-50 hover:bg-gray-50 ${config.accentTextHover}`}
+            >
+              {isSidebarOpen ? <ChevronLeft className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
+            </button>
 
-          {/* User Role Badge */}
-          <div className={`px-4 mb-6 mt-8 shrink-0 transition-all ${isSidebarOpen ? 'px-4' : 'px-3'}`}>
-            <div className={`flex items-center ${config.accentBg} rounded-[1.5rem] border ${config.badgeBorder} transition-all ${isSidebarOpen ? 'p-3 gap-3' : 'p-2 justify-center'}`}>
-              <div className="relative">
-                <Icon className="w-9 h-9 p-2 bg-white rounded-full shadow-sm" style={{ color: config.accentColor }} />
-                <div className={`absolute bottom-0 right-0 w-2.5 h-2.5 border-2 border-white rounded-full ${config.indicatorColor}`}></div>
-              </div>
-              {isSidebarOpen && (
-                <div className="flex flex-col overflow-hidden">
-                  <span className="text-[13px] font-extrabold text-gray-900 truncate tracking-tight">{config.badgeTitle}</span>
-                  <span className="text-[11px] font-bold text-gray-500 truncate">{config.badgeSubtitle}</span>
+            {/* Close Button (Mobile Only) */}
+            <button
+              onClick={() => setIsMobileSidebarOpen(false)}
+              className="md:hidden absolute right-4 top-4 bg-white border border-gray-200 shadow-sm w-8 h-8 rounded-full flex items-center justify-center text-gray-500 hover:bg-gray-50 z-50"
+            >
+              <X className="w-4 h-4" />
+            </button>
+
+            {/* User Role Badge */}
+            <div className={`px-4 mb-6 mt-8 shrink-0 transition-all ${isSidebarOpen ? 'px-4' : 'px-3'}`}>
+              <div className={`flex items-center ${config.accentBg} rounded-[1.5rem] border ${config.badgeBorder} transition-all ${isSidebarOpen ? 'p-3 gap-3' : 'p-2 justify-center'}`}>
+                <div className="relative">
+                  <Icon className="w-9 h-9 p-2 bg-white rounded-full shadow-sm" style={{ color: config.accentColor }} />
+                  <div className={`absolute bottom-0 right-0 w-2.5 h-2.5 border-2 border-white rounded-full ${config.indicatorColor}`}></div>
                 </div>
-              )}
-            </div>
-          </div>
-
-          {/* Navigation */}
-          <nav className="flex-1 px-4 space-y-1.5 overflow-y-auto custom-scrollbar pb-6">
-            {config.links.map((link) => {
-
-              // Exact match for the base route, loose match for sub-routes
-              const isBaseRoute = [
-                '/superadmin',
-                '/admin',
-                '/volunteer',
-                '/user',
-              ].includes(link.href);
-              const isActive = isBaseRoute
-                ? pathname === link.href
-                : pathname === link.href || pathname?.startsWith(`${link.href}/`);
-
-              return (
-                <Link key={link.name} href={link.href}>
-                  <div className={`flex items-center gap-3 rounded-xl transition-all group relative ${isSidebarOpen ? 'px-3 py-3' : 'justify-center p-3'
-                    } ${isActive
-                      ? `${config.accentBgActive} text-white shadow-md ${config.buttonShadow}`
-                      : "text-gray-500 hover:bg-gray-50 hover:text-gray-900 font-bold"
-                    }`}>
-                    <link.icon className={`w-5 h-5 min-w-[20px] shrink-0 ${isActive ? 'text-white' : 'text-gray-400 group-hover:text-gray-600'}`} />
-
-                    {isSidebarOpen && (
-                      <span className={`text-[13px] font-bold truncate ${isActive ? 'text-white' : 'text-gray-600 group-hover:text-gray-900'}`}>
-                        {link.name}
-                      </span>
-                    )}
-
-                    {/* Tooltip for collapsed state */}
-                    {!isSidebarOpen && (
-                      <div className="absolute left-16 bg-gray-900 text-white text-[11px] font-bold px-2.5 py-1.5 rounded-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all whitespace-nowrap z-50 shadow-xl border border-gray-700">
-                        {link.name}
-                      </div>
-                    )}
+                {isSidebarOpen && (
+                  <div className="flex flex-col overflow-hidden">
+                    <span className="text-[13px] font-extrabold text-gray-900 truncate tracking-tight">{config.badgeTitle}</span>
+                    <span className="text-[11px] font-bold text-gray-500 truncate">{config.badgeSubtitle}</span>
                   </div>
-                </Link>
-              );
-            })}
-          </nav>
+                )}
+              </div>
+            </div>
 
-          {/* Footer Sidebar (Settings & Logout) */}
-          <div className="p-4 border-t border-gray-50 shrink-0 flex flex-col gap-2">
-            <Link
-              href={
-                [
+            {/* Navigation */}
+            <nav className="flex-1 px-4 space-y-1.5 overflow-y-auto custom-scrollbar pb-6">
+              {config.links.map((link) => {
+
+                // Exact match for the base route, loose match for sub-routes
+                const isBaseRoute = [
                   '/superadmin',
                   '/admin',
                   '/volunteer',
                   '/user',
+                ].includes(link.href);
+                const isActive = isBaseRoute
+                  ? pathname === link.href
+                  : pathname === link.href || pathname?.startsWith(`${link.href}/`);
 
-                ].find(p => pathname?.startsWith(p))
-                  ? `${[
-                    '/superadmin',
-                    '/admin',
-                    '/volunteer',
-                    '/user',
+                return (
+                  <Link key={link.name} href={link.href}>
+                    <div className={`flex items-center gap-3 rounded-xl transition-all group relative ${isSidebarOpen ? 'px-3 py-3' : 'justify-center p-3'
+                      } ${isActive
+                        ? `${config.accentBgActive} text-white shadow-md ${config.buttonShadow}`
+                        : "text-gray-500 hover:bg-gray-50 hover:text-gray-900 font-bold"
+                      }`}>
+                      <link.icon className={`w-5 h-5 min-w-[20px] shrink-0 ${isActive ? 'text-white' : 'text-gray-400 group-hover:text-gray-600'}`} />
 
-                  ].find(p => pathname?.startsWith(p))
-                  }/settings`
-                  : "/settings"
-              }
-            >
+                      {isSidebarOpen && (
+                        <span className={`text-[13px] font-bold truncate ${isActive ? 'text-white' : 'text-gray-600 group-hover:text-gray-900'}`}>
+                          {link.name}
+                        </span>
+                      )}
+
+                      {/* Tooltip for collapsed state */}
+                      {!isSidebarOpen && (
+                        <div className="absolute left-16 bg-gray-900 text-white text-[11px] font-bold px-2.5 py-1.5 rounded-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all whitespace-nowrap z-50 shadow-xl border border-gray-700">
+                          {link.name}
+                        </div>
+                      )}
+                    </div>
+                  </Link>
+                );
+              })}
+            </nav>
+
+            {/* Footer Sidebar (Settings & Logout) */}
+            <div className="p-4 border-t border-gray-50 shrink-0 flex flex-col gap-2">
+              {(pathname.startsWith("/user") ||
+                pathname.startsWith("/volunteer")) && (
+                  <Link href="/features/settings">
+                    <button
+                      className={`w-full flex items-center rounded-xl transition-all duration-200 text-gray-600 hover:bg-gray-50 hover:text-gray-900 ${isSidebarOpen
+                          ? "px-3 py-3 gap-3"
+                          : "justify-center p-3"
+                        }`}
+                    >
+                      <Settings className="w-5 h-5 shrink-0" />
+
+                      {isSidebarOpen && (
+                        <span className="text-[13px] font-bold">
+                          Settings
+                        </span>
+                      )}
+                    </button>
+                  </Link>
+                )}
               <button
-                className={`w-full flex items-center rounded-xl transition-all duration-200 text-gray-600 hover:bg-gray-50 hover:text-gray-900 ${isSidebarOpen ? "px-3 py-3 gap-3" : "justify-center p-3"
+                onClick={handleLogout}
+                className={`w-full flex items-center rounded-xl transition-all duration-200 text-red-500 hover:bg-red-50 hover:text-red-600 ${isSidebarOpen ? "px-3 py-3 gap-3" : "justify-center p-3"
                   }`}
               >
-                <Settings className="w-5 h-5 shrink-0" />
+                <LogOut className="w-5 h-5 shrink-0" />
                 {isSidebarOpen && (
-                  <span className="text-[13px] font-bold">Settings</span>
+                  <span className="text-[13px] font-bold">Logout</span>
                 )}
               </button>
-            </Link>
-            <button
-              onClick={handleLogout}
-              className={`w-full flex items-center rounded-xl transition-all duration-200 text-red-500 hover:bg-red-50 hover:text-red-600 ${isSidebarOpen ? "px-3 py-3 gap-3" : "justify-center p-3"
-                }`}
-            >
-              <LogOut className="w-5 h-5 shrink-0" />
-              {isSidebarOpen && (
-                <span className="text-[13px] font-bold">Logout</span>
-              )}
-            </button>
-          </div>
-        </motion.aside>
+            </div>
+          </motion.aside>
         )}
 
         {/* --- SCROLLABLE CONTENT WITH THEME MOTIF --- */}

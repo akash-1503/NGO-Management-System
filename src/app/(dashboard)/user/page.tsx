@@ -243,7 +243,7 @@ export default function UserDashboardPage() {
         <motion.div variants={itemVariants}>
           <Link href="/user/donate">
             <button className="flex items-center gap-2 px-8 py-3.5 rounded-full font-bold text-[13px] transition-all transform hover:-translate-y-0.5 bg-[#f97316] text-white shadow-[0_8px_20px_rgba(249,115,22,0.25)] hover:bg-[#ea580c]">
-              <Heart className="w-4 h-4 fill-white" /> Make a Donation
+              <Heart className="w-4 h-4 fill-white" /> Donate Now
             </button>
           </Link>
         </motion.div>

@@ -265,12 +265,34 @@ model User {
 
   eventRegistrations EventRegistration[]
 
+  userSettings UserSettings?
+
   /////////////////////////////////////////////////////
 
   @@index([email])
   @@index([role])
   @@index([status])
   @@index([ngoId])
+}
+
+//////////////////////////////////////////////////////////
+// USER SETTINGS
+//////////////////////////////////////////////////////////
+
+model UserSettings {
+  id String @id @default(cuid())
+
+  userId String @unique
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  theme String @default("light")
+
+  language String @default("en")
+
+  createdAt DateTime @default(now())
+
+  updatedAt DateTime @updatedAt
 }
 
 //////////////////////////////////////////////////////////
