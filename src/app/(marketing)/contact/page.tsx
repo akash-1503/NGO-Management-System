@@ -40,13 +40,16 @@ export default function ContactPage() {
     setSubmitError("");
 
     try {
-      const response = await fetch("/api/contact", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(formData),
-      });
+ const response = await fetch("/api/contact", {
+  method: "POST",
+  headers: {
+    "Content-Type": "application/json",
+  },
+  body: JSON.stringify({
+    ...formData,
+    turnstileToken,
+  }),
+});
 
       const result = await response.json();
 
@@ -354,12 +357,32 @@ export default function ContactPage() {
                     />
                   </div>
 
-<Turnstile
-  siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY!}
-  onSuccess={(token) => setTurnstileToken(token)}
-  onExpire={() => setTurnstileToken("")}
-  onError={() => setTurnstileToken("")}
-/>
+                <div className="space-y-2">
+  <Turnstile
+    key={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY}
+    siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY!}
+    onSuccess={(token) => {
+      setTurnstileToken(token);
+      setSubmitError("");
+    }}
+    onExpire={() => {
+      setTurnstileToken("");
+      setSubmitError("Security check expired. Please verify again.");
+    }}
+    onError={() => {
+      setTurnstileToken("");
+      setSubmitError(
+        "Security check failed to load. Please refresh and try again."
+      );
+    }}
+  />
+
+  {!turnstileToken && (
+    <p className="text-xs text-gray-500">
+      Please complete the security check before sending your message.
+    </p>
+  )}
+</div>
 
                   {/* Submit Button */}
                   {submitError && (

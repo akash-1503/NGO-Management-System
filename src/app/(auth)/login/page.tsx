@@ -255,7 +255,7 @@ export default function LoginPage() {
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.8, duration: 0.4 }}
-          className="grid grid-cols-2 gap-4"
+        className="flex justify-center"
         >
           <motion.button
             type="button"
@@ -265,7 +265,7 @@ export default function LoginPage() {
             }}
             whileHover={{ scale: 1.02, y: -2 }}
             whileTap={{ scale: 0.98 }}
-            className="flex items-center justify-center gap-2 py-3.5 border border-gray-200 rounded-2xl bg-white/80 hover:bg-white transition-colors shadow-sm font-semibold text-gray-700"
+         className="w-full max-w-xs flex items-center justify-center gap-2 py-3.5 border border-gray-200 rounded-2xl bg-white/80 hover:bg-white transition-colors shadow-sm font-semibold text-gray-700"
           >
             <svg className="w-5 h-5" viewBox="0 0 24 24">
               <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4" />
@@ -275,19 +275,7 @@ export default function LoginPage() {
             </svg>
             Google
           </motion.button>
-          <motion.button
-            whileHover={{ scale: 1.02, y: -2 }}
-            whileTap={{ scale: 0.98 }}
-            className="flex items-center justify-center gap-2 py-3.5 border border-gray-200 rounded-2xl bg-white/80 hover:bg-white transition-colors shadow-sm font-semibold text-gray-700"
-          >
-            <svg className="w-5 h-5" viewBox="0 0 21 21">
-              <path d="M10 0H0v10h10V0z" fill="#f25022" />
-              <path d="M21 0H11v10h10V0z" fill="#7fba00" />
-              <path d="M10 11H0v10h10V11z" fill="#00a4ef" />
-              <path d="M21 11H11v10h10V11z" fill="#ffb900" />
-            </svg>
-            Microsoft
-          </motion.button>
+      
         </motion.div>
 
         {/* Register Link */}

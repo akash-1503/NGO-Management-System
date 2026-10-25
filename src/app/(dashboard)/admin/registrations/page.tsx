@@ -3,23 +3,37 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import type { Variants } from "framer-motion";
-import { 
-  Search, Calendar, Users, MapPin, Clock, 
-  Download, LayoutGrid, Ticket, Mail
+import {
+  Search,
+  Calendar,
+  Users,
+  MapPin,
+  Clock,
+  Download,
+  LayoutGrid,
+  Ticket,
+  Mail,
+  CheckCircle2,
+  XCircle,
+  LoaderCircle,
 } from "lucide-react";
 
 // ============================================================================
 // INTERFACES
 // ============================================================================
 
+
 interface Registration {
   id: string;
+  eventId: string;
   userName: string;
   userEmail: string;
   eventName: string;
   eventDate: string;
   eventLocation: string;
   registeredAt: string;
+  eventStatus: "UPCOMING" | "ACTIVE" | "COMPLETED" | "CANCELLED";
+  attendanceStatus: "NOT_MARKED" | "PRESENT" | "ABSENT" | "LATE";
 }
 
 // ============================================================================
@@ -58,9 +72,18 @@ export default function AdminRegistrationsPage() {
     upcomingEvents: 0,
     latestRegistration: null as string | null,
   });
-  
+
   const [searchQuery, setSearchQuery] = useState("");
   const [loading, setLoading] = useState(true);
+  const [updatingRegistrationId, setUpdatingRegistrationId] =
+    useState<string | null>(null);
+
+const [issuingRegistrationId, setIssuingRegistrationId] =
+  useState<string | null>(null);
+
+const [certificateMessage, setCertificateMessage] = useState("");
+
+  const [attendanceMessage, setAttendanceMessage] = useState("");
 
   useEffect(() => {
     setMounted(true);
@@ -99,8 +122,104 @@ export default function AdminRegistrationsPage() {
     fetchRegistrations();
   }, []);
 
+  const markAttendance = async (
+    registrationId: string,
+    status: "PRESENT" | "ABSENT"
+  ) => {
+    try {
+      setUpdatingRegistrationId(registrationId);
+      setAttendanceMessage("");
+
+      const response = await fetch(
+        "/api/admin/registrations/attendance",
+        {
+          method: "POST",
+          credentials: "include",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            registrationId,
+            status,
+          }),
+        }
+      );
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(
+          result.error ||
+          result.message ||
+          "Failed to update attendance."
+        );
+      }
+
+      // Update the displayed status after the server confirms success.
+      setRegistrations((currentRegistrations) =>
+        currentRegistrations.map((registration) =>
+          registration.id === registrationId
+            ? { ...registration, attendanceStatus: status }
+            : registration
+        )
+      );
+
+      setAttendanceMessage(
+        `Attendance marked ${status === "PRESENT" ? "Present" : "Absent"}.`
+      );
+    } catch (error) {
+      console.error("Failed to mark attendance:", error);
+
+      setAttendanceMessage(
+        error instanceof Error
+          ? error.message
+          : "Failed to update attendance."
+      );
+    } finally {
+      setUpdatingRegistrationId(null);
+    }
+  };
+
+const issueCertificate = async (registrationId: string) => {
+  try {
+    setIssuingRegistrationId(registrationId);
+    setCertificateMessage("");
+
+    const response = await fetch("/api/admin/certificates", {
+      method: "POST",
+      credentials: "include",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ registrationId }),
+    });
+
+    const result = await response.json();
+
+    if (!response.ok || !result.success) {
+      throw new Error(
+        result.message || "Failed to issue the certificate."
+      );
+    }
+
+    setCertificateMessage(
+      `Certificate issued successfully. Number: ${result.data.certificateNumber}`
+    );
+  } catch (error) {
+    console.error("Failed to issue certificate:", error);
+
+    setCertificateMessage(
+      error instanceof Error
+        ? error.message
+        : "Failed to issue the certificate."
+    );
+  } finally {
+    setIssuingRegistrationId(null);
+  }
+};
+
   // --- FILTERING ---
-  const filteredRegistrations = registrations.filter(reg => 
+  const filteredRegistrations = registrations.filter(reg =>
     reg.userName.toLowerCase().includes(searchQuery.toLowerCase()) ||
     reg.eventName.toLowerCase().includes(searchQuery.toLowerCase()) ||
     reg.userEmail.toLowerCase().includes(searchQuery.toLowerCase())
@@ -123,7 +242,7 @@ export default function AdminRegistrationsPage() {
 
   return (
     <div className="relative flex flex-col gap-8 min-h-screen pb-24 overflow-x-hidden w-full bg-[#fafafa]">
-      
+
       {/* ==================================================== */}
       {/* --- BACKGROUND ELEMENTS (CLEAN/WHITE THEME) --- */}
       {/* ==================================================== */}
@@ -175,11 +294,11 @@ export default function AdminRegistrationsPage() {
           <div>
             <p className="text-[11px] font-extrabold text-gray-500 uppercase tracking-widest mb-1">Upcoming Events</p>
             <h3 className="text-3xl font-extrabold text-gray-900">
-               {stats.upcomingEvents}
+              {stats.upcomingEvents}
             </h3>
           </div>
         </motion.div>
-        
+
         <motion.div variants={itemVariants} className="bg-white rounded-[1.5rem] p-6 border border-gray-200 shadow-sm flex items-center gap-5">
           <div className="w-14 h-14 rounded-2xl bg-orange-50 border border-orange-100 flex items-center justify-center">
             <Ticket className="w-7 h-7 text-orange-600" />
@@ -187,7 +306,7 @@ export default function AdminRegistrationsPage() {
           <div>
             <p className="text-[11px] font-extrabold text-gray-500 uppercase tracking-widest mb-1">Latest Registration</p>
             <h3 className="text-[15px] font-extrabold text-gray-900 leading-tight mt-1">
-               {stats.latestRegistration ? formatDateTime(stats.latestRegistration) : "-"}
+              {stats.latestRegistration ? formatDateTime(stats.latestRegistration) : "-"}
             </h3>
           </div>
         </motion.div>
@@ -199,61 +318,89 @@ export default function AdminRegistrationsPage() {
       <div className="relative z-10 px-4 md:px-8 flex flex-col md:flex-row items-center justify-between gap-6">
         <div className="relative w-full md:w-96">
           <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-          <input 
-            type="text" 
+          <input
+            type="text"
             placeholder="Search by user or event name..."
-            value={searchQuery} 
+            value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="w-full pl-11 pr-4 py-3.5 bg-white border border-gray-300 rounded-full text-[13px] font-bold text-gray-900 placeholder-gray-400 focus:ring-2 focus:ring-blue-500/20 outline-none shadow-sm transition-all"
           />
         </div>
       </div>
 
+      {attendanceMessage && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="relative z-10 mx-4 rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm font-bold text-gray-700 md:mx-8"
+        >
+          {attendanceMessage}
+        </div>
+      )}
+
+      
+{certificateMessage && (
+  <div
+    role="status"
+    aria-live="polite"
+    className="relative z-10 mx-4 rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm font-bold text-gray-700 md:mx-8"
+  >
+    {certificateMessage}
+  </div>
+)}
+
+
       {/* ==================================================== */}
       {/* --- 4. REGISTRATIONS DATA TABLE --- */}
       {/* ==================================================== */}
       <div className="relative z-10 px-4 md:px-8">
-        
+
         {loading ? (
-           // LOADING STATE SKELETON
-           <div className="bg-white rounded-[2rem] border border-gray-200 shadow-sm p-6 overflow-hidden">
-             <div className="flex gap-4 mb-6">
-               <div className="w-full h-12 bg-gray-100 animate-pulse rounded-xl"></div>
-             </div>
-             {[1, 2, 3, 4, 5].map(i => (
-               <div key={i} className="flex items-center gap-6 py-4 border-t border-gray-50">
-                 <div className="w-12 h-12 rounded-full bg-gray-100 animate-pulse"></div>
-                 <div className="flex-1 space-y-2">
-                   <div className="h-4 bg-gray-100 rounded-full w-1/4 animate-pulse"></div>
-                   <div className="h-3 bg-gray-100 rounded-full w-1/3 animate-pulse"></div>
-                 </div>
-                 <div className="w-32 h-4 bg-gray-100 rounded-full animate-pulse"></div>
-                 <div className="w-24 h-4 bg-gray-100 rounded-full animate-pulse"></div>
-               </div>
-             ))}
-           </div>
+          // LOADING STATE SKELETON
+          <div className="bg-white rounded-[2rem] border border-gray-200 shadow-sm p-6 overflow-hidden">
+            <div className="flex gap-4 mb-6">
+              <div className="w-full h-12 bg-gray-100 animate-pulse rounded-xl"></div>
+            </div>
+            {[1, 2, 3, 4, 5].map(i => (
+              <div key={i} className="flex items-center gap-6 py-4 border-t border-gray-50">
+                <div className="w-12 h-12 rounded-full bg-gray-100 animate-pulse"></div>
+                <div className="flex-1 space-y-2">
+                  <div className="h-4 bg-gray-100 rounded-full w-1/4 animate-pulse"></div>
+                  <div className="h-3 bg-gray-100 rounded-full w-1/3 animate-pulse"></div>
+                </div>
+                <div className="w-32 h-4 bg-gray-100 rounded-full animate-pulse"></div>
+                <div className="w-24 h-4 bg-gray-100 rounded-full animate-pulse"></div>
+              </div>
+            ))}
+          </div>
         ) : (
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="bg-white rounded-[2rem] border border-gray-200 shadow-sm overflow-hidden">
-            
+
             <div className="overflow-x-auto custom-scrollbar w-full">
-              <table className="w-full text-left border-collapse whitespace-nowrap min-w-[800px]">
+             <table className="w-full text-left border-collapse whitespace-nowrap min-w-[1000px]">
                 <thead>
                   <tr className="bg-gray-50 border-b border-gray-200">
                     <th className="py-4 px-6 text-[10px] font-extrabold text-gray-500 uppercase tracking-widest">User Details</th>
                     <th className="py-4 px-6 text-[10px] font-extrabold text-gray-500 uppercase tracking-widest">Event Name</th>
                     <th className="py-4 px-6 text-[10px] font-extrabold text-gray-500 uppercase tracking-widest">Event Date</th>
                     <th className="py-4 px-6 text-[10px] font-extrabold text-gray-500 uppercase tracking-widest text-right">Registered At</th>
+                    <th className="py-4 px-6 text-[10px] font-extrabold text-gray-500 uppercase tracking-widest text-center">
+                      Attendance
+                    </th>
+                    <th className="py-4 px-6 text-center text-[10px] font-extrabold text-gray-500 uppercase tracking-widest">
+  Certificate
+</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-100">
                   <AnimatePresence>
                     {filteredRegistrations.map((reg) => (
-                      <motion.tr 
-                        key={reg.id} 
-                        layout 
-                        initial={{ opacity: 0 }} 
-                        animate={{ opacity: 1 }} 
-                        exit={{ opacity: 0 }} 
+                      <motion.tr
+                        key={reg.id}
+                        layout
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
                         className="hover:bg-gray-50 transition-colors group"
                       >
                         {/* COLUMN 1: User */}
@@ -265,7 +412,7 @@ export default function AdminRegistrationsPage() {
                             <div className="flex flex-col">
                               <span className="font-extrabold text-gray-900 text-[14px]">{reg.userName}</span>
                               <span className="font-bold text-gray-500 text-[11px] flex items-center gap-1.5 mt-0.5">
-                                <Mail className="w-3 h-3"/> {reg.userEmail}
+                                <Mail className="w-3 h-3" /> {reg.userEmail}
                               </span>
                             </div>
                           </div>
@@ -296,12 +443,93 @@ export default function AdminRegistrationsPage() {
                             <span className="font-extrabold text-gray-700 text-[12px]">{formatDateTime(reg.registeredAt)}</span>
                           </div>
                         </td>
+                        <td className="py-4 px-6">
+                          <div className="flex flex-col items-center gap-2">
+                            <span
+                              className={`text-xs font-extrabold ${reg.attendanceStatus === "PRESENT"
+                                  ? "text-green-700"
+                                  : reg.attendanceStatus === "ABSENT"
+                                    ? "text-red-700"
+                                    : reg.attendanceStatus === "LATE"
+                                      ? "text-orange-700"
+                                      : "text-gray-500"
+                                }`}
+                            >
+                              {reg.attendanceStatus === "NOT_MARKED"
+                                ? "Not marked"
+                                : reg.attendanceStatus === "PRESENT"
+                                  ? "Present"
+                                  : reg.attendanceStatus === "ABSENT"
+                                    ? "Absent"
+                                    : "Late"}
+                            </span>
+
+                            <div className="flex items-center gap-2">
+                              <button
+                                type="button"
+                                onClick={() => markAttendance(reg.id, "PRESENT")}
+                                disabled={updatingRegistrationId !== null}
+                                title="Mark participant present"
+                                className="inline-flex items-center gap-1 rounded-lg border border-green-200 bg-green-50 px-2.5 py-2 text-xs font-bold text-green-700 transition hover:bg-green-100 disabled:cursor-not-allowed disabled:opacity-50"
+                              >
+                                {updatingRegistrationId === reg.id ? (
+                                  <LoaderCircle className="h-3.5 w-3.5 animate-spin" />
+                                ) : (
+                                  <CheckCircle2 className="h-3.5 w-3.5" />
+                                )}
+                                Present
+                              </button>
+
+                              <button
+                                type="button"
+                                onClick={() => markAttendance(reg.id, "ABSENT")}
+                                disabled={updatingRegistrationId !== null}
+                                title="Mark participant absent"
+                                className="inline-flex items-center gap-1 rounded-lg border border-red-200 bg-red-50 px-2.5 py-2 text-xs font-bold text-red-700 transition hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-50"
+                              >
+                                {updatingRegistrationId === reg.id ? (
+                                  <LoaderCircle className="h-3.5 w-3.5 animate-spin" />
+                                ) : (
+                                  <XCircle className="h-3.5 w-3.5" />
+                                )}
+                                Absent
+                              </button>
+                            </div>
+                          </div>
+                        </td>
+                        
+                        {/* COLUMN: Certificate */}
+                        <td className="py-4 px-6 text-center">
+                          {reg.eventStatus === "COMPLETED" &&
+                          reg.attendanceStatus === "PRESENT" ? (
+                            <button
+                              type="button"
+                              onClick={() => issueCertificate(reg.id)}
+                              disabled={issuingRegistrationId !== null}
+                              className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-3 py-2 text-xs font-bold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+                            >
+                              {issuingRegistrationId === reg.id ? (
+                                <LoaderCircle className="h-4 w-4 animate-spin" />
+                              ) : (
+                                <CheckCircle2 className="h-4 w-4" />
+                              )}
+                              Issue Certificate
+                            </button>
+                          ) : (
+                            <span className="text-xs font-medium text-gray-400">
+                              {reg.eventStatus !== "COMPLETED"
+                                ? "Event not completed"
+                                : "Attendance required"}
+                            </span>
+                          )}
+                        </td>
+
                       </motion.tr>
                     ))}
                   </AnimatePresence>
                 </tbody>
               </table>
-              
+
               {filteredRegistrations.length === 0 && (
                 <div className="py-24 flex flex-col items-center justify-center text-center">
                   <div className="w-16 h-16 bg-gray-50 border border-gray-200 rounded-full flex items-center justify-center mb-4 shadow-sm">

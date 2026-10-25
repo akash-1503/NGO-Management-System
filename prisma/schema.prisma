@@ -99,6 +99,11 @@ enum AttendanceStatus {
   LATE
 }
 
+enum RegistrationSource {
+  ONLINE
+  OFFLINE
+}
+
 enum CertificateType {
   PROGRAM
   CAMPAIGN
@@ -264,6 +269,10 @@ model User {
   conversationMembers ConversationMember[]
 
   eventRegistrations EventRegistration[]
+
+  participantAttendances ParticipantAttendance[]
+
+  certificates Certificate[]
 
   userSettings UserSettings?
 
@@ -490,11 +499,17 @@ model Attendance {
 //////////////////////////////////////////////////////////
 // CERTIFICATE
 //////////////////////////////////////////////////////////
+
 model Certificate {
   id String @id @default(cuid())
 
-  volunteerId String
-  volunteer   Volunteer @relation(fields: [volunteerId], references: [id], onDelete: Cascade)
+  // Volunteer certificates: preserve existing records.
+  volunteerId String?
+  volunteer   Volunteer? @relation(fields: [volunteerId], references: [id], onDelete: Cascade)
+
+  // Certificates issued to regular event participants.
+  userId String?
+  user   User?   @relation(fields: [userId], references: [id], onDelete: SetNull)
 
   title String
 
@@ -526,6 +541,8 @@ model Certificate {
   updatedAt DateTime @updatedAt
 
   @@index([volunteerId])
+  @@index([userId])
+  @@index([eventId])
   @@index([status])
   @@index([type])
 }
@@ -713,11 +730,12 @@ model Event {
   isDeleted Boolean   @default(false)
   deletedAt DateTime?
 
-  volunteers         VolunteerEvent[]
-  attendance         Attendance[]
-  certificates       Certificate[]
-  eventRegistrations EventRegistration[]
-  galleryPosts       GalleryPost[]
+  volunteers             VolunteerEvent[]
+  attendance             Attendance[]
+  certificates           Certificate[]
+  eventRegistrations     EventRegistration[]
+  participantAttendances ParticipantAttendance[]
+  galleryPosts           GalleryPost[]
 
   @@index([ngoId])
   @@index([status])
@@ -937,16 +955,42 @@ model EventRegistration {
   eventId String
   event   Event  @relation(fields: [eventId], references: [id], onDelete: Cascade)
 
-  // Date and time when registration was created
-  registeredAt DateTime @default(now())
+  // Registration timestamp and source
+  registeredAt DateTime           @default(now())
+  source       RegistrationSource @default(ONLINE)
 
-  // Prevent the same user from registering
-  // for the same event more than once
+  // Prevent duplicate registrations
   @@unique([userId, eventId])
-  // Useful indexes for API queries
   @@index([userId])
   @@index([eventId])
   @@index([registeredAt])
+  @@index([source])
+}
+
+//////////////////////////////////////////////////////////
+// ParticipantAttendance
+//////////////////////////////////////////////////////////
+
+model ParticipantAttendance {
+  id String @id @default(cuid())
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  eventId String
+  event   Event  @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  status     AttendanceStatus
+  markedById String?
+  checkIn    DateTime?
+  remarks    String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, eventId])
+  @@index([eventId, status])
+  @@index([userId])
 }
 
 //////////////////////////////////////////////////////////

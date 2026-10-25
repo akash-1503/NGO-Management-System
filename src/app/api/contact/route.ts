@@ -107,7 +107,7 @@ export async function POST(request: NextRequest) {
     }
 
     const verificationResponse = await fetch(
-      "https://challenges.cloudflare.com/turnstile/v0/siteverify",
+    "https://challenges.cloudflare.com/turnstile/v0/siteverify",
       {
         method: "POST",
         headers: {
@@ -134,15 +134,20 @@ export async function POST(request: NextRequest) {
 
     const verification = await verificationResponse.json();
 
-    if (!verification.success) {
-      return NextResponse.json(
-        {
-          success: false,
-          message: "Security verification failed. Please try again.",
-        },
-        { status: 400 },
-      );
-    }
+if (!verification.success) {
+  console.error(
+    "Turnstile verification failed:",
+    verification["error-codes"],
+  );
+
+  return NextResponse.json(
+    {
+      success: false,
+      message: "Security verification failed. Please try again.",
+    },
+    { status: 400 },
+  );
+}
 
     // 5. Apply rate limiting before sending email.
     try {

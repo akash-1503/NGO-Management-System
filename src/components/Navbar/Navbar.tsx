@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import { Search, Heart, Menu, X, ChevronDown, User, LayoutDashboard, LogOut } from "lucide-react";
 import { useRouter, usePathname } from "next/navigation";
@@ -15,7 +16,7 @@ type NavLink = {
 const navLinks: NavLink[] = [
   { name: "Home", href: "/" },
   { name: "About", href: "/about" },
-  { name: "Gallery", href: "/gallery" },
+  { name: "Gallery", href: "/gallary" },
   { name: "Contact", href: "/contact" },
 ];
 
@@ -258,15 +259,33 @@ export default function Navbar({ user: initialUser = null }: { user?: any }) {
       >
         <div className="max-w-[1600px] mx-auto flex items-center justify-between relative">
 
-          {/* --- LOGO --- */}
-          <Link href="/" onClick={() => setActiveTab("Home")} className="flex items-center gap-3 group z-20 pl-2">
-            <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-[#16a34a] to-green-400 flex items-center justify-center text-white font-extrabold text-base shadow-lg shadow-green-500/30 group-hover:rotate-12 transition-transform">
-              N
-            </div>
-            <span className={`font-extrabold text-xl tracking-tight drop-shadow-sm ${isReferencePage ? 'text-white' : 'text-gray-900'}`}>
-              Nishkam<span className="text-[#f97316]">NGO</span>
-            </span>
-          </Link>
+       
+{/* --- LOGO --- */}
+<Link
+  href="/"
+  onClick={() => setActiveTab("Home")}
+  className="flex items-center gap-3 group z-20 pl-2"
+>
+  <div className="relative w-10 h-10 rounded-full overflow-hidden bg-white border border-green-100 shadow-lg shadow-green-500/20 group-hover:scale-105 transition-transform shrink-0">
+    <Image
+      src="/ngo-logo.png"
+      alt="Nishkam Samarpan Foundation logo"
+      fill
+      sizes="40px"
+      className="object-contain p-0.5"
+      priority
+    />
+  </div>
+
+  <span
+    className={`font-extrabold text-xl tracking-tight drop-shadow-sm ${
+      isReferencePage ? "text-white" : "text-gray-900"
+    }`}
+  >
+    Nishkam<span className="text-[#f97316]">NGO</span>
+  </span>
+</Link>
+
 
           {/* --- CENTERED PILL FOR NAV LINKS --- */}
           <div className="absolute left-1/2 -translate-x-1/2 hidden lg:flex items-center z-20">

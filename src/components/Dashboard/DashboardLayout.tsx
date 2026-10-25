@@ -145,11 +145,6 @@ const getRoleConfig = (pathname: string) => {
           href: "/volunteer/activities",
           icon: Calendar,
         },
-        {
-          name: "Certificates",
-          href: "/volunteer/certificates",
-          icon: Gift,
-        },
 
       ]
     };

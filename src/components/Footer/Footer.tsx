@@ -7,17 +7,17 @@ import { Send, Mail, Phone, MapPin, Globe, MessageCircle, ChevronRight } from "l
 export default function Footer() {
   return (
     <footer className="bg-[#fafafa] border-t border-gray-100 pt-24 pb-8 relative overflow-hidden text-gray-800">
-      
+
       {/* --- BACKGROUND THEME ELEMENTS (Craft & Dotted Line) --- */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden z-0 flex items-center justify-center">
         {/* Sweeping Green Dotted Trail */}
         <svg className="absolute w-full h-full opacity-30 top-0 left-0" viewBox="0 0 1200 400" preserveAspectRatio="none">
-          <path 
-            d="M -100 350 C 200 400, 400 50, 800 150 C 1000 200, 1100 50, 1300 100" 
-            fill="none" 
-            stroke="#16a34a" 
-            strokeWidth="2" 
-            strokeDasharray="6 8" 
+          <path
+            d="M -100 350 C 200 400, 400 50, 800 150 C 1000 200, 1100 50, 1300 100"
+            fill="none"
+            stroke="#16a34a"
+            strokeWidth="2"
+            strokeDasharray="6 8"
             strokeLinecap="round"
           />
         </svg>
@@ -29,8 +29,8 @@ export default function Footer() {
           className="absolute bottom-[20%] left-[5%] opacity-60"
         >
           <svg width="32" height="32" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="transform -rotate-12">
-            <path d="M22 2L11 13" stroke="#16a34a" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round"/>
-            <path d="M22 2L15 22L11 13L2 9L22 2Z" fill="#22c55e" stroke="#16a34a" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round"/>
+            <path d="M22 2L11 13" stroke="#16a34a" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round" />
+            <path d="M22 2L15 22L11 13L2 9L22 2Z" fill="#22c55e" stroke="#16a34a" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         </motion.div>
 
@@ -45,9 +45,9 @@ export default function Footer() {
           className="absolute top-[15%] right-[8%] opacity-80"
         >
           <svg width="40" height="40" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="drop-shadow-lg transform rotate-12">
-            <path d="M21.5 2.5L2 10.5L9.5 13.5L21.5 2.5Z" fill="#fb923c" stroke="#ea580c" strokeWidth="0.5"/>
-            <path d="M21.5 2.5L14.5 22L9.5 13.5L21.5 2.5Z" fill="#f97316" stroke="#ea580c" strokeWidth="0.5"/>
-            <path d="M21.5 2.5L9.5 13.5L9.5 19L12 16Z" fill="#c2410c"/>
+            <path d="M21.5 2.5L2 10.5L9.5 13.5L21.5 2.5Z" fill="#fb923c" stroke="#ea580c" strokeWidth="0.5" />
+            <path d="M21.5 2.5L14.5 22L9.5 13.5L21.5 2.5Z" fill="#f97316" stroke="#ea580c" strokeWidth="0.5" />
+            <path d="M21.5 2.5L9.5 13.5L9.5 19L12 16Z" fill="#c2410c" />
           </svg>
         </motion.div>
       </div>
@@ -55,7 +55,7 @@ export default function Footer() {
       {/* --- FOOTER CONTENT --- */}
       <div className="container mx-auto px-4 md:px-6 lg:px-8 relative z-10 max-w-7xl">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 lg:gap-8 mb-16">
-          
+
           {/* Brand & Desc */}
           <div className="flex flex-col gap-6 lg:pr-6">
             <Link href="/" className="flex items-center gap-2.5 group">
@@ -84,15 +84,14 @@ export default function Footer() {
             <h4 className="text-lg font-extrabold text-gray-900 mb-6">Quick Links</h4>
             <ul className="flex flex-col gap-4">
               {[
-                { name: "About Us", href: "#about" },
-                { name: "Our Programs", href: "#programs" },
-                { name: "Get Involved", href: "#involved" },
-                { name: "News & Media", href: "#media" },
-                { name: "Contact Us", href: "#contact" }
+                { name: "Home", href: "/" },
+                { name: "About", href: "/about" },
+                { name: "Gallery", href: "/gallery" },
+                { name: "Contact", href: "/contact" },
               ].map((link, i) => (
                 <li key={i}>
-                  <Link 
-                    href={link.href} 
+                  <Link
+                    href={link.href}
                     className="text-sm font-bold text-gray-500 hover:text-[#f97316] transition-colors flex items-center gap-2 group"
                   >
                     <ChevronRight className="w-3.5 h-3.5 text-gray-300 group-hover:text-[#f97316] group-hover:translate-x-1 transition-all" />
@@ -112,20 +111,20 @@ export default function Footer() {
                   <MapPin className="w-4 h-4" />
                 </div>
                 <span className="text-sm font-bold text-gray-500 leading-relaxed mt-1.5">
-                  123 NGO Street, Cityville,<br /> State 12345, Country
+                  Shivnagar shegaon road, Telhara,<br /> 444108 Akola Maharashtra
                 </span>
               </li>
               <li className="flex items-center gap-3">
                 <div className="w-8 h-8 rounded-full bg-green-50 flex items-center justify-center shrink-0 text-[#16a34a]">
                   <Phone className="w-4 h-4" />
                 </div>
-                <span className="text-sm font-bold text-gray-500">+1 234 567 8900</span>
+                <span className="text-sm font-bold text-gray-500">+91 9511 26535 <br />+91 80106 05039</span>
               </li>
               <li className="flex items-center gap-3">
                 <div className="w-8 h-8 rounded-full bg-green-50 flex items-center justify-center shrink-0 text-[#16a34a]">
                   <Mail className="w-4 h-4" />
                 </div>
-                <span className="text-sm font-bold text-gray-500">info@nishkamngo.org</span>
+                <span className="text-sm font-bold text-gray-500">nishkamsamarpan@gmail.com</span>
               </li>
             </ul>
           </div>
@@ -145,16 +144,16 @@ export default function Footer() {
                   className="w-full bg-white border border-gray-200 rounded-[1.2rem] py-3.5 px-5 text-sm font-medium text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#16A34A]/20 focus:border-[#16A34A] transition-all shadow-sm hover:bg-gray-50/50"
                 />
               </div>
-              <motion.button 
+              <motion.button
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
                 className="bg-[#f97316] hover:bg-[#ea580c] text-white flex items-center justify-center gap-2 py-3.5 rounded-[1.2rem] font-bold shadow-[0_8px_20px_rgba(249,115,22,0.25)] transition-all text-sm"
               >
-                Subscribe <Send className="w-4 h-4" />
+                Contact us <Send className="w-4 h-4" />
               </motion.button>
             </form>
           </div>
-          
+
         </div>
 
         {/* Bottom Bar */}
@@ -167,7 +166,7 @@ export default function Footer() {
             <Link href="#" className="hover:text-[#16a34a] transition-colors">Terms of Service</Link>
           </div>
         </div>
-      </div>  
+      </div>
     </footer>
   );
 }

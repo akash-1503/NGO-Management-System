@@ -100,67 +100,104 @@ export async function POST(request: Request) {
     const volunteerId =
       userWithVolunteer.volunteer.id;
 
-    const volunteerEvent =
-      await prisma.volunteerEvent.findUnique({
-        where: {
-          volunteerId_eventId: {
-            volunteerId,
-            eventId,
-          },
-        },
-        include: {
-          event: true,
-        },
-      });
 
-    if (!volunteerEvent) {
+    // 1. Find the event and verify its NGO ownership.
+    const event = await prisma.event.findFirst({
+      where: {
+        id: eventId,
+        ngoId: payload.ngoId,
+        isDeleted: false,
+      },
+    });
+
+    if (!event) {
+      return NextResponse.json(
+        { success: false, message: "Event not found or inactive." },
+        { status: 404 }
+      );
+    }
+
+    // 2. Check direct event assignment.
+    const volunteerEvent = await prisma.volunteerEvent.findUnique({
+      where: {
+        volunteerId_eventId: { volunteerId, eventId },
+      },
+    });
+
+    // 3. Check assignment to the event's program.
+    let hasProgramAssignment = false;
+
+    if (event.programId) {
+      const programAssignment =
+        await prisma.volunteerProgram.findFirst({
+          where: {
+            volunteerId,
+            programId: event.programId,
+            program: {
+              ngoId: payload.ngoId,
+              isDeleted: false,
+            },
+          },
+        });
+
+      hasProgramAssignment = Boolean(programAssignment);
+    }
+
+    // 4. Require at least one valid assignment.
+    if (!volunteerEvent && !hasProgramAssignment) {
       return NextResponse.json(
         {
           success: false,
           message:
-            "This event is not assigned to you.",
+            "This event is not assigned to you through an event or program.",
         },
         { status: 403 }
       );
     }
 
-    if (volunteerEvent.taskCompleted) {
+    // 5. Avoid completing the same direct assignment twice.
+    if (volunteerEvent?.taskCompleted) {
       return NextResponse.json({
         success: true,
         message: "Event task is already completed.",
         data: {
           taskCompleted: true,
-          taskCompletedAt:
-            volunteerEvent.taskCompletedAt,
-          event: volunteerEvent.event,
+          taskCompletedAt: volunteerEvent.taskCompletedAt,
+          event,
         },
       });
     }
 
-    const updatedVolunteerEvent =
-      await prisma.volunteerEvent.update({
-        where: {
-          id: volunteerEvent.id,
-        },
+    // 6. Save completion against the existing assignment,
+    // or create a record if authorization came through the program.
+    const completedAt = new Date();
+
+    const updatedVolunteerEvent = volunteerEvent
+      ? await prisma.volunteerEvent.update({
+        where: { id: volunteerEvent.id },
         data: {
           taskCompleted: true,
-          taskCompletedAt: new Date(),
+          taskCompletedAt: completedAt,
         },
-        include: {
-          event: true,
+      })
+      : await prisma.volunteerEvent.create({
+        data: {
+          volunteerId,
+          eventId,
+          assignedBy: payload.id,
+          taskCompleted: true,
+          taskCompletedAt: completedAt,
         },
       });
 
+    // 7. Return the updated completion status.
     return NextResponse.json({
       success: true,
-      message:
-        "Event task completed successfully.",
+      message: "Event task completed successfully.",
       data: {
-        taskCompleted:
-          updatedVolunteerEvent.taskCompleted,
-        taskCompletedAt:
-          updatedVolunteerEvent.taskCompletedAt,
-        event: updatedVolunteerEvent.event,
+        taskCompleted: updatedVolunteerEvent.taskCompleted,
+        taskCompletedAt: updatedVolunteerEvent.taskCompletedAt,
+        event,
       },
     });
   } catch (error) {

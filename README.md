@@ -13,6 +13,10 @@ npm install bcryptjs
 npm install -D @types/bcryptjs
 npm install next-auth@beta
 npm install next-intl
+npm install pdf-lib qrcode
+npm install -D @types/qrcode
+npm install @react-pdf/renderer qrcode
+
 
 ```
 

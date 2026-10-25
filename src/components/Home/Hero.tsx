@@ -1,7 +1,8 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Play, Heart, Users, Share2, BookOpen, Activity, Leaf } from "lucide-react";
+import { Play, Heart, Users, BookOpen, Activity, Leaf } from "lucide-react";
+import Link from "next/link";
 import Image from "next/image";
 
 export default function Hero() {
@@ -67,9 +68,15 @@ export default function Hero() {
               transition={{ duration: 0.6, delay: 0.3 }}
               className="flex flex-wrap items-center gap-4 mt-4"
             >
-              <button className="bg-[#f97316] text-white flex items-center gap-2 px-8 py-4 rounded-full font-bold text-lg shadow-lg shadow-orange-500/40 hover:-translate-y-1 transition-transform">
-                Donate Now <Heart className="w-5 h-5 fill-current" />
-              </button>
+      
+<Link
+  href="/donate"
+  className="bg-[#f97316] text-white inline-flex items-center gap-2 px-8 py-4 rounded-full font-bold text-lg shadow-lg shadow-orange-500/40 hover:-translate-y-1 transition-transform"
+>
+  Donate Now
+  <Heart className="w-5 h-5 fill-current" />
+</Link>
+
 
               <button className="flex items-center gap-3 px-8 py-4 rounded-full font-semibold text-white bg-white/10 backdrop-blur-md border border-white/20 shadow-sm hover:bg-white/20 transition-all">
                 <div className="bg-white text-green-700 p-2 rounded-full flex items-center justify-center">
