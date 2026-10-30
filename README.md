@@ -16,6 +16,7 @@ npm install next-intl
 npm install pdf-lib qrcode
 npm install -D @types/qrcode
 npm install @react-pdf/renderer qrcode
+npm install pdf-lib
 
 
 ```

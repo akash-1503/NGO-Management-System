@@ -641,11 +641,125 @@ export async function PATCH(req: NextRequest) {
         headers: { "Cache-Control": "no-store" },
       }
     );
+
   } catch (error) {
     console.error("PATCH /api/admin/certificates ERROR:", error);
 
     return NextResponse.json(
       { success: false, message: "Failed to revoke certificate." },
+      { status: 500 }
+    );
+  }
+}
+
+// DELETE handler starts here
+export async function DELETE(req: NextRequest) {
+
+  try {
+    const token = req.cookies.get("token")?.value;
+
+    if (!token) {
+      return NextResponse.json(
+        { success: false, message: "Authentication required." },
+        { status: 401 }
+      );
+    }
+
+    const payload = await verifyToken(token);
+
+    if (
+      !payload?.id ||
+      !["ADMIN", "SUPER_ADMIN"].includes(payload.role)
+    ) {
+      return NextResponse.json(
+        { success: false, message: "Unauthorized access." },
+        { status: 403 }
+      );
+    }
+
+    if (!payload.ngoId) {
+      return NextResponse.json(
+        { success: false, message: "NGO association is required." },
+        { status: 403 }
+      );
+    }
+
+    const admin = await prisma.user.findFirst({
+      where: {
+        id: payload.id,
+        ngoId: payload.ngoId,
+        role: { in: ["ADMIN", "SUPER_ADMIN"] },
+        isDeleted: false,
+        status: "ACTIVE",
+      },
+      select: {
+        id: true,
+        ngoId: true,
+      },
+    });
+
+    if (!admin?.ngoId) {
+      return NextResponse.json(
+        { success: false, message: "Active admin not found." },
+        { status: 403 }
+      );
+    }
+
+    const body = await req.json().catch(() => null);
+    const certificateId =
+      typeof body?.certificateId === "string"
+        ? body.certificateId.trim()
+        : "";
+
+    if (!certificateId) {
+      return NextResponse.json(
+        { success: false, message: "Valid certificate ID is required." },
+        { status: 400 }
+      );
+    }
+
+    // Verify the certificate belongs to this NGO.
+    const certificate = await prisma.certificate.findFirst({
+      where: {
+        id: certificateId,
+        type: "EVENT",
+        event: {
+          ngoId: admin.ngoId,
+        },
+      },
+      select: {
+        id: true,
+        certificateNumber: true,
+      },
+    });
+
+    if (!certificate) {
+      return NextResponse.json(
+        { success: false, message: "Certificate not found." },
+        { status: 404 }
+      );
+    }
+
+    // Permanently delete the certificate database record.
+    await prisma.certificate.delete({
+      where: { id: certificate.id },
+    });
+
+    return NextResponse.json(
+      {
+        success: true,
+        message: `Certificate ${certificate.certificateNumber} permanently deleted.`,
+      },
+      {
+        status: 200,
+        headers: { "Cache-Control": "no-store" },
+      }
+    );
+  } catch (error) {
+    console.error("DELETE /api/admin/certificates ERROR:", error);
+
+    return NextResponse.json(
+      { success: false, message: "Failed to delete certificate." },
       { status: 500 }
     );
   }

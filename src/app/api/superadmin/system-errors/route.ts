@@ -138,143 +138,104 @@ export async function GET(req: NextRequest) {
     /* =====================================================
        DATABASE QUERIES
     ===================================================== */
+const [
+  errors,
+  total,
+  openCount,
+  criticalCount,
+  errorCount,
+  resolvedCount,
+] = await Promise.all([
+  prisma.systemError.findMany({
+    where,
+    orderBy: { createdAt: "desc" },
+    skip,
+    take: limit,
+   
+select: {
+  id: true,
+  ngoId: true,
+  userId: true,
+  method: true,
+  endpoint: true,
+  statusCode: true,
+  errorType: true,
+  message: true,
+  stack: true,
+  requestId: true,
+  metadata: true,
+  severity: true,
+  resolved: true,
+  resolvedAt: true,
+  resolvedById: true,
+  createdAt: true,
 
-    const [
-      errors,
-      total,
-      openCount,
-      criticalCount,
-      errorCount,
-      resolvedCount,
-    ] = await Promise.all([
-      /* ===================================================
-         ERROR LIST
-      =================================================== */
+  ngo: {
+    select: {
+      id: true,
+      name: true,
+    },
+  },
 
-      prisma.systemError.findMany({
+  user: {
+    select: {
+      id: true,
+      name: true,
+      email: true,
+      role: true,
+    },
+  },
+
+  resolvedBy: {
+    select: {
+      id: true,
+      name: true,
+      email: true,
+      role: true,
+    },
+  },
+},
+
+  }),
+
+  prisma.systemError.count({ where }),
+
+  prisma.systemError.count({
+    where: {
+      AND: [where, { resolved: false }],
+    },
+  }),
+
+  prisma.systemError.count({
+    where: {
+      AND: [
         where,
-
-        orderBy: {
-          createdAt: "desc",
-        },
-
-        skip,
-        take: limit,
-
-        select: {
-          id: true,
-
-          ngoId: true,
-          userId: true,
-
-          method: true,
-          endpoint: true,
-          statusCode: true,
-
-          errorType: true,
-          message: true,
-          stack: true,
-
-          requestId: true,
-          metadata: true,
-
-          severity: true,
-
-          resolved: true,
-          resolvedAt: true,
-          resolvedById: true,
-
-          createdAt: true,
-
-          /* -----------------------------------------------
-             NGO
-          ----------------------------------------------- */
-
-          ngo: {
-            select: {
-              id: true,
-              name: true,
-            },
-          },
-
-          /* -----------------------------------------------
-             USER
-          ----------------------------------------------- */
-
-          user: {
-            select: {
-              id: true,
-              name: true,
-              email: true,
-              role: true,
-            },
-          },
-
-          /* -----------------------------------------------
-             RESOLVED BY
-          ----------------------------------------------- */
-
-          resolvedBy: {
-            select: {
-              id: true,
-              name: true,
-              email: true,
-              role: true,
-            },
-          },
-        },
-      }),
-
-      /* ===================================================
-         TOTAL FILTERED ERRORS
-      =================================================== */
-
-      prisma.systemError.count({
-        where,
-      }),
-
-      /* ===================================================
-         TOTAL OPEN ERRORS
-      =================================================== */
-
-      prisma.systemError.count({
-        where: {
-          resolved: false,
-        },
-      }),
-
-      /* ===================================================
-         TOTAL OPEN CRITICAL ERRORS
-      =================================================== */
-
-      prisma.systemError.count({
-        where: {
+        {
           severity: ErrorSeverity.CRITICAL,
           resolved: false,
         },
-      }),
+      ],
+    },
+  }),
 
-      /* ===================================================
-         TOTAL OPEN ERROR-SEVERITY ERRORS
-      =================================================== */
-
-      prisma.systemError.count({
-        where: {
+  prisma.systemError.count({
+    where: {
+      AND: [
+        where,
+        {
           severity: ErrorSeverity.ERROR,
           resolved: false,
         },
-      }),
+      ],
+    },
+  }),
 
-      /* ===================================================
-         TOTAL RESOLVED ERRORS
-      =================================================== */
-
-      prisma.systemError.count({
-        where: {
-          resolved: true,
-        },
-      }),
-    ]);
+  prisma.systemError.count({
+    where: {
+      AND: [where, { resolved: true }],
+    },
+  }),
+]);
 
     /* =====================================================
        RESPONSE
@@ -321,18 +282,12 @@ export async function GET(req: NextRequest) {
     console.error(error);
 
     return NextResponse.json(
-      {
-        success: false,
-
-        message:
-          error instanceof Error
-            ? error.message
-            : "Failed to load system errors.",
-      },
-      {
-        status: 500,
-      }
-    );
+  {
+    success: false,
+    message: "An internal server error occurred.",
+  },
+  { status: 500 }
+);
   }
 }
 

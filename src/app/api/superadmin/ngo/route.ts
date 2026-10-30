@@ -417,11 +417,12 @@ export async function GET(req: NextRequest) {
       ngos.map(async (ngo) => {
         const [
           users,
-          admins,
+          adminCount,
           programs,
           campaigns,
           events,
           donations,
+          attachedAdmins,
         ] = await Promise.all([
           prisma.user.count({
             where: {
@@ -442,36 +443,47 @@ export async function GET(req: NextRequest) {
           }),
 
           prisma.program.count({
-            where: {
-              ngoId: ngo.id,
-            },
+            where: { ngoId: ngo.id },
           }),
 
           prisma.campaign.count({
-            where: {
-              ngoId: ngo.id,
-            },
+            where: { ngoId: ngo.id },
           }),
 
           prisma.event.count({
-            where: {
-              ngoId: ngo.id,
-            },
+            where: { ngoId: ngo.id },
           }),
 
           prisma.donation.count({
+            where: { ngoId: ngo.id },
+          }),
+
+          prisma.user.findMany({
             where: {
               ngoId: ngo.id,
+              role: Role.ADMIN,
+              isDeleted: false,
+            },
+            orderBy: {
+              createdAt: "desc",
+            },
+            select: {
+              id: true,
+              name: true,
+              email: true,
+              role: true,
+              ngoId: true,
+              createdAt: true,
             },
           }),
         ]);
 
         return {
           ...ngo,
-
+          admins: attachedAdmins,
           statistics: {
             users,
-            admins,
+            admins: adminCount,
             programs,
             campaigns,
             events,
@@ -816,10 +828,10 @@ export async function PATCH(req: NextRequest) {
 
           ...(cleanEmail
             ? [
-                {
-                  email: cleanEmail,
-                },
-              ]
+              {
+                email: cleanEmail,
+              },
+            ]
             : []),
         ],
       },

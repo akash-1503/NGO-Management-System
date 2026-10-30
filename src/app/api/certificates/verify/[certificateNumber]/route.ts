@@ -1,16 +1,23 @@
 
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
+import { randomUUID } from "node:crypto";
+import { ErrorSeverity } from "@prisma/client";
+
 import { prisma } from "../../../../../lib/prisma";
+import { logSystemError } from "../../../../../lib/system-error";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function GET(
-  _request: Request,
+  request: NextRequest,
   context: {
     params: Promise<{ certificateNumber: string }>;
   }
 ) {
+  const requestId = randomUUID();
+  const endpoint = new URL(request.url).pathname;
+
   try {
     const { certificateNumber } = await context.params;
     const number = certificateNumber.trim();
@@ -37,14 +44,18 @@ export async function GET(
         status: true,
         type: true,
         user: {
-          select: { name: true },
+          select: {
+            name: true,
+          },
         },
         event: {
           select: {
             title: true,
             startDate: true,
             ngo: {
-              select: { name: true },
+              select: {
+                name: true,
+              },
             },
           },
         },
@@ -68,7 +79,9 @@ export async function GET(
         },
         {
           status: 404,
-          headers: { "Cache-Control": "no-store" },
+          headers: {
+            "Cache-Control": "no-store",
+          },
         }
       );
     }
@@ -100,11 +113,37 @@ export async function GET(
       },
       {
         status: 200,
-        headers: { "Cache-Control": "no-store" },
+        headers: {
+          "Cache-Control": "no-store",
+        },
       }
     );
   } catch (error) {
-    console.error("Public certificate verification error:", error);
+    const errorType =
+      error instanceof Error ? error.name : "UNKNOWN_ERROR";
+
+    await logSystemError({
+      error,
+      message:
+        "Unexpected server failure during public certificate verification.",
+      errorType,
+      endpoint,
+      method: "GET",
+      statusCode: 500,
+      ngoId: null,
+      userId: null,
+      severity: ErrorSeverity.ERROR,
+      requestId,
+      metadata: {
+        source: "api",
+        operation: "public_certificate_verification",
+      },
+    });
+
+    console.error("PUBLIC CERTIFICATE VERIFICATION FAILED:", {
+      requestId,
+      errorType,
+    });
 
     return NextResponse.json(
       {
@@ -113,7 +152,9 @@ export async function GET(
       },
       {
         status: 500,
-        headers: { "Cache-Control": "no-store" },
+        headers: {
+          "Cache-Control": "no-store",
+        },
       }
     );
   }

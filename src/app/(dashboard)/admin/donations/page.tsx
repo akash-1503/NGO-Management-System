@@ -292,6 +292,64 @@ export default function DonationsPage() {
     setIsDeleteModalOpen(true);
   };
 
+
+  const handleDownloadReceipt = async (donation: Donation) => {
+    if (donation.status !== "SUCCESS") {
+      setError("A receipt is available only for successful donations.");
+      return;
+    }
+
+    try {
+      setError("");
+
+      const response = await fetch(
+        `/api/donations/${encodeURIComponent(donation.id)}/receipt`,
+        {
+          method: "GET",
+          cache: "no-store",
+        }
+      );
+
+      if (!response.ok) {
+        const contentType = response.headers.get("content-type") || "";
+
+        if (contentType.includes("application/json")) {
+          const result = await response.json();
+          throw new Error(result.message || "Unable to download receipt.");
+        }
+
+        throw new Error("Unable to download receipt. Please try again.");
+      }
+
+      const blob = await response.blob();
+
+      if (blob.type !== "application/pdf") {
+        throw new Error("The server did not return a valid PDF receipt.");
+      }
+
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+
+      link.href = url;
+      link.download = `donation-receipt-${donation.receiptNumber || donation.id}.pdf`;
+
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+
+      URL.revokeObjectURL(url);
+    } catch (error) {
+      console.error("Download receipt error:", error);
+
+      setError(
+        error instanceof Error
+          ? error.message
+          : "Unable to download receipt."
+      );
+    }
+  };
+
+
   // NOTE: this only removes the row from local state — there is no
   // DELETE /api/admin/donations/[id] route yet. Wire this up to a real
   // endpoint before relying on it to remove records from PostgreSQL.
@@ -543,8 +601,8 @@ export default function DonationsPage() {
           onClick={() => setActiveTab("ONLINE")}
           whileHover={{ y: -2 }}
           className={`text-left p-6 rounded-[2rem] border transition-all ${activeTab === "ONLINE"
-              ? "bg-green-50 border-[#16a34a] shadow-[0_8px_30px_rgba(22,163,74,0.12)]"
-              : "bg-white/80 border-white/60 shadow-sm hover:border-green-200"
+            ? "bg-green-50 border-[#16a34a] shadow-[0_8px_30px_rgba(22,163,74,0.12)]"
+            : "bg-white/80 border-white/60 shadow-sm hover:border-green-200"
             }`}
         >
           <div className="flex items-center justify-between">
@@ -587,8 +645,8 @@ export default function DonationsPage() {
           onClick={() => setActiveTab("OFFLINE")}
           whileHover={{ y: -2 }}
           className={`text-left p-6 rounded-[2rem] border transition-all ${activeTab === "OFFLINE"
-              ? "bg-orange-50 border-[#f97316] shadow-[0_8px_30px_rgba(249,115,22,0.12)]"
-              : "bg-white/80 border-white/60 shadow-sm hover:border-orange-200"
+            ? "bg-orange-50 border-[#f97316] shadow-[0_8px_30px_rgba(249,115,22,0.12)]"
+            : "bg-white/80 border-white/60 shadow-sm hover:border-orange-200"
             }`}
         >
           <div className="flex items-center justify-between">
@@ -688,9 +746,22 @@ export default function DonationsPage() {
                             <button onClick={() => openDrawer(d)} className="p-2 text-gray-400 hover:text-[#16a34a] hover:bg-green-50 rounded-full transition-all" title="View Details">
                               <Eye className="w-4 h-4" />
                             </button>
-                            <button className="p-2 text-gray-400 hover:text-blue-500 hover:bg-blue-50 rounded-full transition-all" title="Download Receipt">
+
+                            <button
+                              type="button"
+                              onClick={() => handleDownloadReceipt(d)}
+                              disabled={d.status !== "SUCCESS"}
+                              className="p-2 text-gray-400 hover:text-blue-500 hover:bg-blue-50 rounded-full transition-all disabled:opacity-30 disabled:cursor-not-allowed"
+                              title={
+                                d.status === "SUCCESS"
+                                  ? "Download PDF Receipt"
+                                  : "Receipt available after successful payment"
+                              }
+                              aria-label={`Download receipt for ${d.donorName}`}
+                            >
                               <Receipt className="w-4 h-4" />
                             </button>
+
                             {d.donationMode === "OFFLINE" && (
                               <button onClick={() => openEditModal(d)} className="p-2 text-gray-400 hover:text-[#f97316] hover:bg-orange-50 rounded-full transition-all" title="Edit">
                                 <Edit3 className="w-4 h-4" />
@@ -1136,17 +1207,19 @@ export default function DonationsPage() {
                 {/* 3. Receipt Actions */}
                 <h3 className="text-[10px] font-extrabold text-gray-400 uppercase tracking-widest mb-4">Receipt Actions</h3>
                 <div className="flex flex-col gap-3 mb-8">
-                  <button className="w-full flex items-center justify-center gap-2 py-3.5 bg-white border border-gray-200 rounded-full font-bold text-[13px] text-gray-700 shadow-sm hover:border-[#16a34a] hover:text-[#16a34a] transition-all">
-                    <Download className="w-4 h-4" /> Download PDF Receipt
+
+                  <button
+                    type="button"
+                    onClick={() => handleDownloadReceipt(selectedDonation)}
+                    disabled={selectedDonation.status !== "SUCCESS"}
+                    className="w-full flex items-center justify-center gap-2 py-3.5 bg-white border border-gray-200 rounded-full font-bold text-[13px] text-gray-700 shadow-sm hover:border-[#16a34a] hover:text-[#16a34a] transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+                  >
+                    <Download className="w-4 h-4" />
+                    {selectedDonation.status === "SUCCESS"
+                      ? "Download PDF Receipt"
+                      : "Receipt Unavailable"}
                   </button>
-                  <div className="flex gap-3">
-                    <button className="flex-1 flex items-center justify-center gap-2 py-3.5 bg-white border border-gray-200 rounded-full font-bold text-[13px] text-gray-700 shadow-sm hover:bg-gray-50 transition-all">
-                      <Printer className="w-4 h-4" /> Print
-                    </button>
-                    <button className="flex-1 flex items-center justify-center gap-2 py-3.5 bg-green-50 border border-green-100 rounded-full font-bold text-[13px] text-[#16a34a] shadow-sm hover:bg-green-100 transition-all">
-                      <Mail className="w-4 h-4" /> Email Receipt
-                    </button>
-                  </div>
+
                 </div>
 
                 {/* 4. Timeline */}

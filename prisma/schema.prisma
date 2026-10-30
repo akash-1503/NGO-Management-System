@@ -238,6 +238,8 @@ model User {
 
   deletedAt DateTime?
 
+  isRegisteredAccount Boolean @default(true)
+
   /////////////////////////////////////////////////////
 
   volunteer Volunteer?

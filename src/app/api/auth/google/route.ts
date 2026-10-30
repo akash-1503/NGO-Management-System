@@ -1,100 +1,101 @@
+
 import { NextRequest, NextResponse } from "next/server";
-import crypto from "crypto";
+import { randomBytes, randomUUID } from "node:crypto";
+import { ErrorSeverity } from "@prisma/client";
+
+import { logSystemError } from "../../../../lib/system-error";
 
 export async function GET(req: NextRequest) {
+  const requestId = randomUUID();
+  const endpoint = new URL(req.url).pathname;
+
   try {
     const clientId = process.env.GOOGLE_CLIENT_ID;
     const redirectUri = process.env.GOOGLE_REDIRECT_URI;
 
-    if (!clientId) {
+    if (!clientId || !redirectUri) {
+      const missingConfig = !clientId
+        ? "GOOGLE_CLIENT_ID"
+        : "GOOGLE_REDIRECT_URI";
+
+      await logSystemError({
+        error: new Error(`${missingConfig} is not configured.`),
+        message: `Google OAuth configuration is missing: ${missingConfig}.`,
+        errorType: "OAUTH_CONFIGURATION_ERROR",
+        endpoint,
+        method: "GET",
+        statusCode: 500,
+        ngoId: null,
+        userId: null,
+        severity: ErrorSeverity.CRITICAL,
+        requestId,
+        metadata: {
+          source: "api",
+          operation: "google_oauth_start",
+          missingConfiguration: missingConfig,
+        },
+      });
+
       return NextResponse.json(
         {
           success: false,
-          message: "GOOGLE_CLIENT_ID is not configured.",
+          message: "Google authentication is not configured.",
         },
         { status: 500 }
       );
     }
 
-    if (!redirectUri) {
-      return NextResponse.json(
-        {
-          success: false,
-          message: "GOOGLE_REDIRECT_URI is not configured.",
-        },
-        { status: 500 }
-      );
-    }
-
-    /*
-     * State protects the OAuth flow against CSRF.
-     */
-    const state = crypto.randomBytes(32).toString("hex");
+    // Generate a cryptographically secure OAuth state.
+    const state = randomBytes(32).toString("hex");
 
     const googleUrl = new URL(
       "https://accounts.google.com/o/oauth2/v2/auth"
     );
 
     googleUrl.searchParams.set("client_id", clientId);
+    googleUrl.searchParams.set("redirect_uri", redirectUri);
+    googleUrl.searchParams.set("response_type", "code");
+    googleUrl.searchParams.set("scope", "openid email profile");
+    googleUrl.searchParams.set("access_type", "online");
+    googleUrl.searchParams.set("prompt", "select_account");
+    googleUrl.searchParams.set("state", state);
 
-    googleUrl.searchParams.set(
-      "redirect_uri",
-      redirectUri
-    );
+    const response = NextResponse.redirect(googleUrl.toString());
 
-    googleUrl.searchParams.set(
-      "response_type",
-      "code"
-    );
-
-    /*
-     * We only need basic identity information.
-     */
-    googleUrl.searchParams.set(
-      "scope",
-      "openid email profile"
-    );
-
-    googleUrl.searchParams.set(
-      "access_type",
-      "online"
-    );
-
-    googleUrl.searchParams.set(
-      "prompt",
-      "select_account"
-    );
-
-    googleUrl.searchParams.set(
-      "state",
-      state
-    );
-
-    const response = NextResponse.redirect(
-      googleUrl.toString()
-    );
-
-    /*
-     * Store OAuth state in an HTTP-only cookie.
-     */
-    response.cookies.set(
-      "google_oauth_state",
-      state,
-      {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
-        sameSite: "lax",
-        path: "/",
-        maxAge: 10 * 60,
-      }
-    );
+    response.cookies.set("google_oauth_state", state, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      path: "/",
+      maxAge: 10 * 60,
+    });
 
     return response;
   } catch (error) {
-    console.error(
-      "GOOGLE OAUTH START ERROR:",
-      error
-    );
+    const errorType =
+      error instanceof Error ? error.name : "UNKNOWN_ERROR";
+
+    await logSystemError({
+      error,
+      message: "Unexpected failure while starting Google OAuth authentication.",
+      errorType,
+      endpoint,
+      method: "GET",
+      statusCode: 500,
+      ngoId: null,
+      userId: null,
+      severity: ErrorSeverity.ERROR,
+      requestId,
+      metadata: {
+        source: "api",
+        operation: "google_oauth_start",
+      },
+    });
+
+    console.error("GOOGLE OAUTH START FAILED:", {
+      requestId,
+      errorType,
+    });
 
     return NextResponse.json(
       {

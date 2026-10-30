@@ -67,6 +67,11 @@ export default function DonatePage() {
   const [success, setSuccess] = useState("");
   const [paymentLoading, setPaymentLoading] = useState(false);
 
+  const [successfulDonationId, setSuccessfulDonationId] =
+    useState<string | null>(null);
+
+  const [receiptLoading, setReceiptLoading] = useState(false);
+
   useEffect(() => {
     let cancelled = false;
 
@@ -94,16 +99,16 @@ export default function DonatePage() {
           );
         }
 
-      
-const availableCampaigns: Campaign[] = Array.isArray(
-  result.data?.campaigns
-)
-  ? result.data.campaigns
-  : [];
 
-if (!cancelled) {
-  setCampaigns(availableCampaigns);
-}
+        const availableCampaigns: Campaign[] = Array.isArray(
+          result.data?.campaigns
+        )
+          ? result.data.campaigns
+          : [];
+
+        if (!cancelled) {
+          setCampaigns(availableCampaigns);
+        }
       } catch (err) {
         if (!cancelled) {
           setCampaignsError(
@@ -296,6 +301,8 @@ if (!cancelled) {
               );
             }
 
+            setSuccessfulDonationId(order.donationId);
+
             setSuccess(
               "Donation successful! Thank you for your contribution."
             );
@@ -339,6 +346,68 @@ if (!cancelled) {
 
       setPaymentLoading(false);
       setLoading(false);
+    }
+  };
+
+  const handleDownloadReceipt = async () => {
+    if (!successfulDonationId) {
+      setError("Donation receipt is not available yet.");
+      return;
+    }
+
+    try {
+      setReceiptLoading(true);
+      setError("");
+
+      const response = await fetch(
+        `/api/donations/${encodeURIComponent(successfulDonationId)}/receipt`,
+        {
+          method: "GET",
+          credentials: "include",
+          cache: "no-store",
+        }
+      );
+
+      if (!response.ok) {
+        const contentType = response.headers.get("content-type") || "";
+
+        if (contentType.includes("application/json")) {
+          const result = await response.json();
+          throw new Error(
+            result.message || "Unable to download receipt."
+          );
+        }
+
+        throw new Error("Unable to download receipt.");
+      }
+
+      const blob = await response.blob();
+
+      if (blob.type !== "application/pdf") {
+        throw new Error("The server did not return a valid PDF.");
+      }
+
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+
+      link.href = url;
+      link.download = `donation-receipt-${successfulDonationId}.pdf`;
+
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+
+      URL.revokeObjectURL(url);
+    } catch (error) {
+      console.error("Receipt download error:", error);
+
+      setError(
+        error instanceof Error
+          ? error.message
+          : "Unable to download receipt."
+      );
+    } finally {
+      setReceiptLoading(false);
     }
   };
 
@@ -578,12 +647,27 @@ if (!cancelled) {
                 </div>
               )}
 
+
               {/* Success */}
               {success && (
-                <div className="rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm font-bold text-green-700">
-                  {success}
+                <div className="rounded-xl border border-green-200 bg-green-50 px-4 py-4 text-sm font-bold text-green-700">
+                  <p>{success}</p>
+
+                  {successfulDonationId && (
+                    <button
+                      type="button"
+                      onClick={handleDownloadReceipt}
+                      disabled={receiptLoading}
+                      className="mt-3 inline-flex items-center gap-2 rounded-lg bg-[#16a34a] px-4 py-2.5 text-sm font-bold text-white transition hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-60"
+                    >
+                      {receiptLoading
+                        ? "Preparing Receipt..."
+                        : "Download PDF Receipt"}
+                    </button>
+                  )}
                 </div>
               )}
+
 
               {/* Security */}
               <div className="flex items-start gap-3 rounded-xl border border-green-100 bg-green-50/60 p-4">

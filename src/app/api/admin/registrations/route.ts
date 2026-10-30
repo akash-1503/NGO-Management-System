@@ -48,62 +48,62 @@ export async function GET(req: NextRequest) {
     }
 
     // 3. Fetch registrations belonging to this NGO
-   const registrations = await prisma.eventRegistration.findMany({
-  where: {
-    source: "ONLINE",
+    const registrations = await prisma.eventRegistration.findMany({
+      where: {
+        source: "ONLINE",
 
-    event: {
-      ngoId: payload.ngoId,
-      isDeleted: false,
-    },
-  },
-
-  orderBy: {
-    registeredAt: "desc",
-  },
-
-  select: {
-    id: true,
-    userId: true,
-    eventId: true,
-    registeredAt: true,
-    source: true,
-
-    user: {
-      select: {
-        name: true,
-        email: true,
+        event: {
+          ngoId: payload.ngoId,
+          isDeleted: false,
+        },
       },
-    },
 
-    event: {
+      orderBy: {
+        registeredAt: "desc",
+      },
+
+      select: {
+        id: true,
+        userId: true,
+        eventId: true,
+        registeredAt: true,
+        source: true,
+
+        user: {
+          select: {
+            name: true,
+            email: true,
+          },
+        },
+
+        event: {
+          select: {
+            id: true,
+            title: true,
+            status: true,
+            startDate: true,
+            venue: true,
+            address: true,
+            city: true,
+          },
+        },
+      },
+    });
+
+    const availableEvents = await prisma.event.findMany({
+      where: {
+        ngoId: payload.ngoId,
+        isDeleted: false,
+        status: { in: ["UPCOMING", "ACTIVE"] },
+      },
+      orderBy: { startDate: "asc" },
       select: {
         id: true,
         title: true,
         status: true,
         startDate: true,
-        venue: true,
-        address: true,
-        city: true,
       },
-    },
-  },
-});
-
-const availableEvents = await prisma.event.findMany({
-  where: {
-    ngoId: payload.ngoId,
-    isDeleted: false,
-    status: { in: ["UPCOMING", "ACTIVE"] },
-  },
-  orderBy: { startDate: "asc" },
-  select: {
-    id: true,
-    title: true,
-    status: true,
-    startDate: true,
-  },
-});
+    });
     // 4. Fetch attendance records for the registered participants
     const userIds = [...new Set(registrations.map((r) => r.userId))];
     const eventIds = [...new Set(registrations.map((r) => r.eventId))];
@@ -111,20 +111,20 @@ const availableEvents = await prisma.event.findMany({
     const attendanceRecords =
       registrations.length > 0
         ? await prisma.participantAttendance.findMany({
-            where: {
-              userId: { in: userIds },
-              eventId: { in: eventIds },
-              event: {
-                ngoId: payload.ngoId,
-                isDeleted: false,
-              },
+          where: {
+            userId: { in: userIds },
+            eventId: { in: eventIds },
+            event: {
+              ngoId: payload.ngoId,
+              isDeleted: false,
             },
-            select: {
-              userId: true,
-              eventId: true,
-              status: true,
-            },
-          })
+          },
+          select: {
+            userId: true,
+            eventId: true,
+            status: true,
+          },
+        })
         : [];
 
     const attendanceMap = new Map(
@@ -398,27 +398,32 @@ export async function POST(req: NextRequest) {
     const result = await prisma.$transaction(async (tx) => {
       const participant = existingUser
         ? await tx.user.findFirst({
-            where: {
-              id: existingUser.id,
-              email,
-              ngoId: admin.ngoId,
-              role: "USER",
-              status: "ACTIVE",
-              isDeleted: false,
-            },
-            select: { id: true, name: true, email: true },
-          })
+          where: {
+            id: existingUser.id,
+            email,
+            ngoId: admin.ngoId,
+            role: "USER",
+            status: "ACTIVE",
+            isDeleted: false,
+          },
+          select: { id: true, name: true, email: true },
+        })
         : await tx.user.create({
-            data: {
-              name,
-              email,
-              ngoId: admin.ngoId,
-              role: "USER",
-              status: "ACTIVE",
-              password: null,
-            },
-            select: { id: true, name: true, email: true },
-          });
+          data: {
+            name,
+            email,
+            ngoId: admin.ngoId,
+            role: "USER",
+            status: "ACTIVE",
+            password: null,
+            isRegisteredAccount: false,
+          },
+          select: {
+            id: true,
+            name: true,
+            email: true,
+          },
+        });
 
       if (!participant) {
         throw new Error("PARTICIPANT_ACCOUNT_CHANGED");

@@ -102,26 +102,26 @@ export async function GET(req: NextRequest) {
         },
       }),
 
-      prisma.user.count({
-        where: {
-          role: Role.USER,
-          isDeleted: false,
-        },
-      }),
+   prisma.user.count({
+  where: {
+    isDeleted: false,
+    role: {
+      not: Role.SUPER_ADMIN,
+    },
+  },
+}),
 
-      prisma.event.count({
-        where: {
-          status: "ACTIVE",
-          isDeleted: false,
-        },
-      }),
+     prisma.event.count({
+  where: {
+    isDeleted: false,
+  },
+}),
 
-      prisma.campaign.count({
-        where: {
-          status: "ACTIVE",
-          isDeleted: false,
-        },
-      }),
+   prisma.campaign.count({
+  where: {
+    isDeleted: false,
+  },
+}),
 
       prisma.systemError.count({
         where: {

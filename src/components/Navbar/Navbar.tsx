@@ -82,7 +82,12 @@ export default function Navbar({ user: initialUser = null }: { user?: any }) {
   };
 
   // Determine if on a page that uses the transparent reference style
-  const isReferencePage = ['/', '/about', '/gallery', '/contact'].includes(pathname);
+const isReferencePage = [
+  "/",
+  "/about",
+  "/gallary",
+  "/contact",
+].includes(pathname);
 
   // --- Common Components (for placement) ---
   const desktopLinks = (

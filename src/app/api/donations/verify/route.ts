@@ -2,12 +2,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import crypto from "node:crypto";
-import { DonationStatus, Role } from "@prisma/client";
+import { DonationStatus, Role, ErrorSeverity } from "@prisma/client";
 
 import { prisma } from "../../../../lib/prisma";
 import { verifyToken } from "../../../../lib/jwt";
 import { razorpay } from "../../../../lib/razorpay";
 import { verifyGuestDonationToken } from "../../../../lib/guest-donation-token";
+import { logSystemError } from "../../../../lib/system-error";
 
 function errorResponse(message: string, status: number) {
   return NextResponse.json(
@@ -17,6 +18,11 @@ function errorResponse(message: string, status: number) {
 }
 
 export async function POST(request: NextRequest) {
+  const requestId = crypto.randomUUID();
+
+  let logUserId: string | null = null;
+  let logNgoId: string | null = null;
+
   try {
     // 1. Parse and validate the request.
     let body: unknown;
@@ -96,6 +102,8 @@ export async function POST(request: NextRequest) {
       if (!authenticatedUser) {
         return errorResponse("User account not found.", 404);
       }
+      logUserId = authenticatedUser.id;
+logNgoId = authenticatedUser.ngoId;
 
       if (authenticatedUser.status !== "ACTIVE") {
         return errorResponse("Your account is not active.", 403);
@@ -150,6 +158,7 @@ export async function POST(request: NextRequest) {
     if (!donation) {
       return errorResponse("Donation record not found.", 404);
     }
+    logNgoId = donation.ngoId;
 
     // 4. Confirm the order matches the database record.
     if (
@@ -166,10 +175,26 @@ export async function POST(request: NextRequest) {
     // This uses the API key secret, not the webhook secret.
     const razorpaySecret = process.env.RAZORPAY_KEY_SECRET;
 
-    if (!razorpaySecret) {
-      console.error("RAZORPAY_KEY_SECRET is not configured.");
-      return errorResponse("Payment configuration error.", 500);
-    }
+   if (!razorpaySecret) {
+  await logSystemError({
+    error: new Error("RAZORPAY_KEY_SECRET is not configured."),
+    errorType: "PAYMENT_CONFIGURATION_ERROR",
+    message: "Razorpay payment verification configuration is missing.",
+    endpoint: "/api/donations/verify",
+    method: "POST",
+    statusCode: 500,
+    ngoId: logNgoId,
+    userId: logUserId,
+    severity: ErrorSeverity.CRITICAL,
+    requestId,
+    metadata: {
+      source: "api",
+      operation: "verify_donation_payment",
+    },
+  });
+
+  return errorResponse("Payment configuration error.", 500);
+}
 
     const expectedSignature = crypto
       .createHmac("sha256", razorpaySecret)
@@ -334,8 +359,33 @@ export async function POST(request: NextRequest) {
       },
     });
   } catch (error) {
-    console.error("DONATION PAYMENT VERIFICATION ERROR:", error);
+  const errorType =
+    error instanceof Error
+      ? error.name
+      : "UNKNOWN_ERROR";
 
-    return errorResponse("Unable to verify payment.", 500);
-  }
+  await logSystemError({
+    error,
+    message: "Unexpected failure during Razorpay donation payment verification.",
+    errorType,
+    endpoint: "/api/donations/verify",
+    method: "POST",
+    statusCode: 500,
+    ngoId: logNgoId,
+    userId: logUserId,
+    severity: ErrorSeverity.ERROR,
+    requestId,
+    metadata: {
+      source: "api",
+      operation: "verify_donation_payment",
+    },
+  });
+
+  console.error("DONATION PAYMENT VERIFICATION FAILED:", {
+    requestId,
+    errorType,
+  });
+
+  return errorResponse("Unable to verify payment.", 500);
+}
 }

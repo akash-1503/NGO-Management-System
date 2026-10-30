@@ -1,7 +1,15 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { cookies } from "next/headers";
-import { Role, DonationMode, DonationStatus } from "@prisma/client";
+import { randomUUID } from "node:crypto";
+import {
+  Role,
+  DonationMode,
+  DonationStatus,
+  ErrorSeverity,
+} from "@prisma/client";
+
+import { logSystemError } from "../../../../lib/system-error";
 
 import { prisma } from "../../../../lib/prisma";
 import { verifyToken } from "../../../../lib/jwt";
@@ -76,6 +84,11 @@ function validateDonorDetails(
 }
 
 export async function POST(request: NextRequest) {
+  const requestId = randomUUID();
+
+  let logUserId: string | null = null;
+  let logNgoId: string | null = null;
+
   try {
     // 1. Parse and validate the request body.
     let body: unknown;
@@ -195,6 +208,7 @@ export async function POST(request: NextRequest) {
       if (!user) {
         return errorResponse("User account not found.", 404);
       }
+      logUserId = user.id;
 
       if (user.status !== "ACTIVE") {
         return errorResponse("Your account is not active.", 403);
@@ -305,7 +319,7 @@ export async function POST(request: NextRequest) {
 
       ngoId = ngos[0].id;
     }
-
+    logNgoId = ngoId;
     // 5. Validate the selected campaign against this NGO.
     let campaign: {
       id: string;
@@ -398,17 +412,43 @@ export async function POST(request: NextRequest) {
         ...(guestVerificationToken
           ? { guestVerificationToken }
           : {}),
+        requestId,
       },
     });
   } catch (error) {
-    console.error("CREATE RAZORPAY ORDER ERROR:", error);
+  const errorType =
+    error instanceof Error
+      ? error.name
+      : "UNKNOWN_ERROR";
 
-    return NextResponse.json(
-      {
-        success: false,
-        message: "Unable to create payment order.",
-      },
-      { status: 500 },
-    );
-  }
+  await logSystemError({
+    error,
+    message: "Unexpected failure while creating a Razorpay donation order.",
+    errorType,
+    endpoint: "/api/donations/create-order",
+    method: "POST",
+    statusCode: 500,
+    ngoId: logNgoId,
+    userId: logUserId,
+    severity: ErrorSeverity.ERROR,
+    requestId,
+    metadata: {
+      source: "api",
+      operation: "create_razorpay_order",
+    },
+  });
+
+  console.error("CREATE RAZORPAY ORDER FAILED:", {
+    requestId,
+    errorType,
+  });
+
+  return NextResponse.json(
+    {
+      success: false,
+      message: "Unable to create payment order.",
+    },
+    { status: 500 },
+  );
+}
 }

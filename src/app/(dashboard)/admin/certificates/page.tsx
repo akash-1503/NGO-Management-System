@@ -91,6 +91,31 @@ function formatDate(value: string) {
   }).format(date);
 }
 
+
+function getParticipantDisplayName(certificate: Certificate): string {
+  const name = certificate.user?.name?.trim();
+
+  if (name) {
+    return name;
+  }
+
+  // Older certificates may retain the participant name in their description.
+  const description = certificate.description?.trim();
+
+  if (description) {
+    const match = description.match(
+      /^Awarded to (.+?) for participating in .+\.?$/i
+    );
+
+    if (match?.[1]?.trim()) {
+      return match[1].trim();
+    }
+  }
+
+  return "Unknown User";
+}
+
+
 function StatusBadge({ status }: { status: string }) {
   const styles: Record<string, string> = {
     VERIFIED: "bg-green-100 text-green-700",
@@ -338,6 +363,52 @@ export default function AdminCertificatesPage() {
       setBusyId(null);
     }
   }
+  
+async function deleteCertificate(certificate: Certificate) {
+  const confirmed = window.confirm(
+    `Permanently delete certificate ${certificate.certificateNumber}?\n\n` +
+      "This action cannot be undone. The certificate record will be removed from the database."
+  );
+
+  if (!confirmed) return;
+
+  setBusyId(certificate.id);
+  setError("");
+  setMessage("");
+
+  try {
+    const response = await fetch("/api/admin/certificates", {
+      method: "DELETE",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        certificateId: certificate.id,
+      }),
+    });
+
+    const result = (await response.json()) as ApiResponse<unknown>;
+
+    if (!response.ok || !result.success) {
+      throw new Error(result.message || "Failed to delete certificate.");
+    }
+
+    setMessage(
+      result.message || "Certificate permanently deleted."
+    );
+
+    await loadData(false);
+  } catch (err) {
+    setError(
+      err instanceof Error
+        ? err.message
+        : "Failed to delete certificate."
+    );
+  } finally {
+    setBusyId(null);
+  }
+}
+
 
   function openRegistrationDialog() {
     setParticipantName("");
@@ -560,8 +631,8 @@ export default function AdminCertificatesPage() {
                 type="button"
                 onClick={() => setActiveTab("eligible")}
                 className={`rounded-xl px-4 py-2 text-sm font-semibold ${activeTab === "eligible"
-                    ? "bg-green-700 text-white"
-                    : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                  ? "bg-green-700 text-white"
+                  : "bg-gray-100 text-gray-700 hover:bg-gray-200"
                   }`}
               >
                 Eligible Participants ({data.eligibleParticipants.length})
@@ -571,8 +642,8 @@ export default function AdminCertificatesPage() {
                 type="button"
                 onClick={() => setActiveTab("issued")}
                 className={`rounded-xl px-4 py-2 text-sm font-semibold ${activeTab === "issued"
-                    ? "bg-green-700 text-white"
-                    : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                  ? "bg-green-700 text-white"
+                  : "bg-gray-100 text-gray-700 hover:bg-gray-200"
                   }`}
               >
                 Issued Certificates ({data.certificates.length})
@@ -643,8 +714,7 @@ export default function AdminCertificatesPage() {
                     No eligible participants found
                   </p>
                   <p className="mt-2 text-sm text-gray-500">
-                    Participants must be registered, marked PRESENT, and
-                    associated with a completed event.
+                    Participants can be seen here once the event is completed.
                   </p>
                 </div>
               ) : (
@@ -760,7 +830,7 @@ export default function AdminCertificatesPage() {
                           <tr key={certificate.id} className="hover:bg-gray-50">
                             <td className="px-3 py-4">
                               <p className="font-semibold text-gray-900">
-                                {certificate.user?.name ?? "Unknown User"}
+                              {getParticipantDisplayName(certificate)}
                               </p>
                               <p className="mt-1 text-xs text-gray-500">
                                 {certificate.user?.email ?? "—"}
@@ -822,6 +892,17 @@ export default function AdminCertificatesPage() {
                                       : "Revoke"}
                                   </button>
                                 )}
+
+                                
+<button
+  type="button"
+  onClick={() => void deleteCertificate(certificate)}
+  disabled={busyId !== null || bulkBusy}
+  className="rounded-lg border border-red-300 px-3 py-2 text-xs font-semibold text-red-700 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
+>
+  {busyId === certificate.id ? "Processing..." : "Delete"}
+</button>
+
                               </div>
                             </td>
                           </tr>
@@ -844,7 +925,7 @@ export default function AdminCertificatesPage() {
       {/* Offline registration dialog */}
       {registrationOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/50 p-4"
+          className="fixed inset-0 z-[9999] flex items-start justify-center overflow-y-auto bg-black/60 px-4 py-6 sm:py-8"
           onMouseDown={(event) => {
             if (event.target === event.currentTarget && !registrationBusy) {
               setRegistrationOpen(false);
@@ -855,7 +936,7 @@ export default function AdminCertificatesPage() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="offline-registration-title"
-            className="my-auto w-full max-w-lg rounded-2xl bg-white shadow-2xl"
+            className="relative my-auto max-h-[calc(100dvh-3rem)] w-full max-w-lg overflow-y-auto overscroll-contain rounded-2xl bg-white shadow-2xl"
           >
             <div className="flex items-start justify-between border-b border-gray-200 p-5 sm:p-6">
               <div>

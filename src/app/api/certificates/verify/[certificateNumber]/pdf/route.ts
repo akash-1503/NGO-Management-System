@@ -17,6 +17,9 @@ import { prisma } from "../../../../../../lib/prisma";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+import { randomUUID } from "node:crypto";
+import { ErrorSeverity } from "@prisma/client";
+import { logSystemError } from "../../../../../../lib/system-error";
 
 const NGO_REGISTRATION_NUMBER = "F21887 (Maharashtra)";
 const NGO_NAME = "Nishkam Samarpan Foundation, Akola";
@@ -359,11 +362,13 @@ participant: {
 });
 
 export async function GET(
-  _request: Request,
+  request: Request,
   context: {
     params: Promise<{ certificateNumber: string }>;
   }
 ) {
+    const requestId = randomUUID();
+  const endpoint = new URL(request.url).pathname;
   try {
     const { certificateNumber } = await context.params;
     const normalizedNumber = certificateNumber.trim();
@@ -610,15 +615,44 @@ createElement(
         "X-Content-Type-Options": "nosniff",
       },
     });
-  } catch (error) {
-    console.error("Public certificate PDF generation error:", error);
+} catch (error) {
+  const errorType =
+    error instanceof Error ? error.name : "UNKNOWN_ERROR";
 
-    return NextResponse.json(
-      {
-        success: false,
-        message: "Failed to generate certificate PDF.",
+  await logSystemError({
+    error,
+    message:
+      "Unexpected server failure during public certificate PDF generation.",
+    errorType,
+    endpoint,
+    method: "GET",
+    statusCode: 500,
+    ngoId: null,
+    userId: null,
+    severity: ErrorSeverity.ERROR,
+    requestId,
+    metadata: {
+      source: "api",
+      operation: "public_certificate_pdf_generation",
+    },
+  });
+
+  console.error("PUBLIC CERTIFICATE PDF GENERATION FAILED:", {
+    requestId,
+    errorType,
+  });
+
+  return NextResponse.json(
+    {
+      success: false,
+      message: "Failed to generate certificate PDF.",
+    },
+    {
+      status: 500,
+      headers: {
+        "Cache-Control": "no-store",
       },
-      { status: 500, headers: { "Cache-Control": "no-store" } }
-    );
-  }
+    }
+  );
+}
 }

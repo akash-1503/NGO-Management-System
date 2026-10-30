@@ -53,18 +53,20 @@ export async function GET() {
     }
 
     // Step 5: Find Users (Same NGO, Role in USER/VOLUNTEER, isDeleted = false)
-    const users = await prisma.user.findMany({
-      where: {
-        ngoId: auth.admin.ngoId,
-        role: {
-    in: [Role.USER, Role.VOLUNTEER],
-},
-        isDeleted: false,
-      },
-        orderBy: {
-        createdAt: "desc",
+const users = await prisma.user.findMany({
+  where: {
+    ngoId: auth.admin.ngoId,
+    role: {
+      in: [Role.USER, Role.VOLUNTEER],
     },
-     select: {
+    isDeleted: false,
+    status: "ACTIVE",
+    isRegisteredAccount: true,
+  },
+  orderBy: {
+    createdAt: "desc",
+  },
+  select: {
     id: true,
     name: true,
     email: true,
@@ -73,8 +75,8 @@ export async function GET() {
     role: true,
     status: true,
     createdAt: true,
-},
-    });
+  },
+});
 
     // Step 6: Return
    return NextResponse.json(
@@ -314,56 +316,125 @@ if (action === "MAKE_VOLUNTEER") {
 }
 
 // ============================================================================
-// DELETE API Workflow: Soft Delete User
+// DELETE API Workflow
 // ============================================================================
+
+
 export async function DELETE(req: Request) {
   try {
-    // Read JWT & Verify Admin
     const auth = await authenticateAdmin();
+
     if ("error" in auth) {
-      return NextResponse.json({ success: false, message: auth.error }, { status: auth.status });
+      return NextResponse.json(
+        { success: false, message: auth.error },
+        { status: auth.status }
+      );
     }
 
     const { searchParams } = new URL(req.url);
     const userId = searchParams.get("id");
 
     if (!userId) {
-      return NextResponse.json({ success: false, message: "User ID is required" }, { status: 400 });
+      return NextResponse.json(
+        { success: false, message: "User ID is required." },
+        { status: 400 }
+      );
     }
 
-    // Find User
     const targetUser = await prisma.user.findFirst({
-      where: { id: userId },
-    });
-
-    if (!targetUser || targetUser.isDeleted) {
-      return NextResponse.json({ success: false, message: "User not found" }, { status: 404 });
-    }
-
-    // Same NGO?
-    if (targetUser.ngoId !== auth.admin.ngoId) {
-      return NextResponse.json({ success: false, message: "Access Denied: Different NGO" }, { status: 403 });
-    }
-
-    // Protect Admin Roles
-    if (targetUser.role === Role.ADMIN || targetUser.role === Role.SUPER_ADMIN) {
-      return NextResponse.json({ success: false, message: "Cannot delete Admin accounts" }, { status: 403 });
-    }
-
-    // Soft Delete: isDeleted = true
-    await prisma.user.update({
-      where: { id: userId },
-      data: { 
-        isDeleted: true,
-        deletedAt: new Date(), 
+      where: {
+        id: userId,
+        ngoId: auth.admin.ngoId,
       },
     });
 
-    // Return Success
-    return NextResponse.json({ success: true, message: "User removed successfully" }, { status: 200 });
+    if (!targetUser) {
+      return NextResponse.json(
+        { success: false, message: "User not found." },
+        { status: 404 }
+      );
+    }
 
+    if (
+      targetUser.role === Role.ADMIN ||
+      targetUser.role === Role.SUPER_ADMIN
+    ) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Admin accounts cannot be permanently deleted here.",
+        },
+        { status: 403 }
+      );
+    }
+
+    // Check whether related records reference this user.
+    // Preserve registrations, certificates, and other history.
+    const [
+      registrations,
+      certificates,
+      donations,
+      volunteer,
+      attendance,
+    ] = await Promise.all([
+      prisma.eventRegistration.count({
+        where: { userId },
+      }),
+      prisma.certificate.count({
+        where: { userId },
+      }),
+      prisma.donation.count({
+        where: { userId },
+      }),
+      prisma.volunteer.findUnique({
+        where: { userId },
+        select: { id: true },
+      }),
+      prisma.participantAttendance.count({
+        where: { userId },
+      }),
+    ]);
+
+    if (
+      registrations > 0 ||
+      certificates > 0 ||
+      donations > 0 ||
+      volunteer ||
+      attendance > 0
+    ) {
+      return NextResponse.json(
+        {
+          success: false,
+          message:
+            "This user has related records. Permanent deletion is blocked to preserve registrations, certificates, donations, and attendance history.",
+        },
+        { status: 409 }
+      );
+    }
+
+    // Hard delete: permanently remove the user record.
+    await prisma.user.delete({
+      where: { id: userId },
+    });
+
+    return NextResponse.json(
+      {
+        success: true,
+        message: "User permanently deleted.",
+      },
+      { status: 200 }
+    );
   } catch (error) {
-    console.error("[DELETE_USERS_ERROR]", error);
-    return NextResponse.json({ success: false, message: "Internal Server Error" }, { status: 500 });
+    console.error("[HARD_DELETE_USER_ERROR]", error);
+
+    return NextResponse.json(
+      {
+        success: false,
+        message:
+          "Could not permanently delete this user. Check related database records and foreign-key constraints.",
+      },
+      { status: 500 }
+    );
   }
 }
+

@@ -31,6 +31,7 @@ import {
   Activity,
   Menu,
   X,
+  IndianRupee,
 } from "lucide-react";
 import React, { useState, useEffect } from "react";
 import Navbar from "../Navbar/Navbar";
@@ -199,6 +200,11 @@ const getRoleConfig = (pathname: string) => {
           name: "Certificates",
           href: "/user/certificates",
           icon: Award,
+        },
+          {
+          name: "Donations",
+          href: "/user/donations",
+          icon: IndianRupee,
         },
 
        

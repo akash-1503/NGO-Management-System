@@ -166,7 +166,7 @@ export default function NGOManagementPage() {
         if (!response.ok || !result.success) {
           throw new Error(
             result.message ||
-              `Failed to load NGOs. API status: ${response.status}`
+            `Failed to load NGOs. API status: ${response.status}`
           );
         }
 
@@ -278,7 +278,7 @@ export default function NGOManagementPage() {
       if (!response.ok || !result.success) {
         throw new Error(
           result.message ||
-            "Failed to create NGO."
+          "Failed to create NGO."
         );
       }
 
@@ -342,7 +342,7 @@ export default function NGOManagementPage() {
       if (!response.ok || !result.success) {
         throw new Error(
           result.message ||
-            "Failed to delete NGO."
+          "Failed to delete NGO."
         );
       }
 
@@ -677,14 +677,30 @@ export default function NGOManagementPage() {
                         {/* ADMINS */}
 
                         <td className="px-5 py-4">
+                          <div className="space-y-2">
+                            <span className="inline-flex rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-700">
+                              {adminCount} {adminCount === 1 ? "admin" : "admins"}
+                            </span>
 
-                          <span className="inline-flex rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-700">
-                            {adminCount}{" "}
-                            {adminCount === 1
-                              ? "admin"
-                              : "admins"}
-                          </span>
-
+                            {ngo.admins && ngo.admins.length > 0 ? (
+                              <div className="space-y-1">
+                                {ngo.admins.map((admin) => (
+                                  <div key={admin.id}>
+                                    <p className="text-sm font-medium text-slate-800">
+                                      {admin.name}
+                                    </p>
+                                    <p className="text-xs text-slate-500">
+                                      {admin.email}
+                                    </p>
+                                  </div>
+                                ))}
+                              </div>
+                            ) : (
+                              <p className="text-xs text-slate-400">
+                                No admin attached
+                              </p>
+                            )}
+                          </div>
                         </td>
 
                         {/* USERS */}
@@ -694,7 +710,7 @@ export default function NGOManagementPage() {
                           <span className="inline-flex rounded-full bg-blue-100 px-3 py-1 text-xs font-semibold text-blue-700">
                             {statistics.users}{" "}
                             {statistics.users ===
-                            1
+                              1
                               ? "user"
                               : "users"}
                           </span>
@@ -739,7 +755,7 @@ export default function NGOManagementPage() {
                               className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-600 hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-50"
                             >
                               {deletingId ===
-                              ngo.id
+                                ngo.id
                                 ? "Deleting..."
                                 : "Delete"}
                             </button>
@@ -1348,7 +1364,7 @@ function NGODetailsModal({
             </div>
 
             {!ngo.admins ||
-            ngo.admins.length === 0 ? (
+              ngo.admins.length === 0 ? (
               <div className="rounded-2xl border border-dashed bg-slate-50 p-6 text-center">
 
                 <p className="font-medium text-slate-700">

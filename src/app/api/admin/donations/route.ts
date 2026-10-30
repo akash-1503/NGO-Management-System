@@ -8,6 +8,7 @@ import { cookies } from "next/headers";
 
 import { prisma } from "../../../../lib/prisma";
 import { verifyToken } from "../../../../lib/jwt";
+import crypto from "node:crypto";
 
 async function getAdminUser() {
   const cookieStore = await cookies();
@@ -321,15 +322,15 @@ export async function POST(request: NextRequest) {
       donationDate = parsedDate;
     }
 
-    const donation = await prisma.donation.create({
-      data: {
-        ngoId: user.ngoId!,
+const donation = await prisma.donation.create({
+  data: {
+    ngoId: user.ngoId!,
+    userId: null,
+    campaignId: campaign?.id ?? null,
 
-        userId: null,
+    receiptNumber: `DON-${crypto.randomUUID()}`,
 
-        campaignId: campaign?.id ?? null,
-
-        donorName: donorName.trim(),
+    donorName: donorName.trim(),
 
         donorEmail:
           typeof donorEmail === "string"

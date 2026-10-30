@@ -86,7 +86,7 @@ export default function Footer() {
               {[
                 { name: "Home", href: "/" },
                 { name: "About", href: "/about" },
-                { name: "Gallery", href: "/gallery" },
+                { name: "Gallery", href: "/gallary" },
                 { name: "Contact", href: "/contact" },
               ].map((link, i) => (
                 <li key={i}>
