@@ -6,8 +6,12 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "db:seed": "prisma db seed"
   },
+  "prisma": {
+  "seed": "node prisma/seed.js"
+},
   "dependencies": {
     "@marsidev/react-turnstile": "^1.6.2",
     "@prisma/client": "^6.10.1",

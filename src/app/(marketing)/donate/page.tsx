@@ -15,6 +15,7 @@ import {
   ArrowLeft,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
+import DeveloperCredit from "@/src/components/DeveloperCredit";
 
 type CreateOrderResponse = {
   success: boolean;
@@ -493,6 +494,7 @@ export default function PublicDonatePage() {
               </button>
             </form>
           </motion.div>
+            <DeveloperCredit />
         </div>
       </main>
     </>

@@ -34,14 +34,13 @@ interface UserDashboardData {
     fullName: string;
     memberSince: string;
     totalDonated: number;
-    impactScore: number;
   };
-  stats: {
-    activePrograms: number;
-    upcomingEvents: number;
-    liveCampaigns: number;
-    certificatesEarned: number;
-  };
+ stats: {
+  totalPrograms: number;
+  totalEvents: number;
+  totalCampaigns: number;
+  certificatesEarned: number;
+};
   recentDonations: Donation[];
   registeredEvents: RegisteredEvent[];
 }
@@ -52,73 +51,54 @@ export default function UserDashboardPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  // --- FETCH DATA (Workflow: JWT -> Route -> Service -> JSON) ---
+ 
+  // --- FETCH REAL DASHBOARD DATA ---
   useEffect(() => {
+    const controller = new AbortController();
+
     const loadDashboard = async () => {
-      setLoading(true);
+      try {
+        setLoading(true);
+        setError("");
 
-      // Temporary frontend data
-      const mockData: UserDashboardData = {
-        user: {
-          fullName: "User",
-          memberSince: "Jan 2024",
-          totalDonated: 1500,
-          impactScore: 82,
-        },
+        const response = await fetch("/api/user/dashboard", {
+          method: "GET",
+          credentials: "include",
+          cache: "no-store",
+          signal: controller.signal,
+        });
 
-        stats: {
-          activePrograms: 3,
-          upcomingEvents: 5,
-          liveCampaigns: 4,
-          certificatesEarned: 2,
-        },
+        const result = await response.json();
 
-        recentDonations: [
-          {
-            id: "1",
-            amount: 1000,
-            campaignTitle: "Education Support",
-            date: "10 Aug 2026",
-            status: "Completed",
-          },
-          {
-            id: "2",
-            amount: 500,
-            campaignTitle: "Food Distribution",
-            date: "05 Aug 2026",
-            status: "Completed",
-          },
-        ],
+        if (!response.ok || !result.success) {
+          throw new Error(
+            result.message || "Unable to load dashboard"
+          );
+        }
 
-        registeredEvents: [
-          {
-            id: "1",
-            title: "Community Education Drive",
-            date: "15 Aug 2026",
-            time: "10:00 AM",
-            location: "Community Hall",
-            status: "Upcoming",
-          },
-          {
-            id: "2",
-            title: "Tree Plantation Campaign",
-            date: "20 Aug 2026",
-            time: "08:30 AM",
-            location: "City Garden",
-            status: "Upcoming",
-          },
-        ],
-      };
+        setData(result.data);
+      } catch (err) {
+        if (err instanceof Error && err.name === "AbortError") {
+          return;
+        }
 
-      // Simulate loading
-      await new Promise((resolve) => setTimeout(resolve, 500));
-
-      setData(mockData);
-      setLoading(false);
+        setError(
+          err instanceof Error
+            ? err.message
+            : "Something went wrong while loading dashboard"
+        );
+      } finally {
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
+      }
     };
 
     loadDashboard();
+
+    return () => controller.abort();
   }, []);
+
 
   // --- HELPERS ---
   const getGreeting = () => {
@@ -148,7 +128,7 @@ export default function UserDashboardPage() {
     return (
       <div className="flex flex-col gap-8 min-h-screen pb-10 p-4 animate-pulse">
         <div className="h-24 bg-white/50 rounded-[2rem] w-full max-w-2xl"></div>
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {[1, 2, 3, 4].map(i => <div key={i} className="h-32 bg-white/50 rounded-[2rem]"></div>)}
         </div>
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -235,7 +215,14 @@ export default function UserDashboardPage() {
               <ShieldCheck className="w-3.5 h-3.5" /> Community Supporter
             </span>
             <span className="text-[12px] font-bold text-gray-400">
-              Member Since: <strong className="text-gray-700">{data.user.memberSince}</strong>
+         Member Since:{" "}
+<strong className="text-gray-700">
+  {new Date(data.user.memberSince).toLocaleDateString("en-IN", {
+    month: "short",
+    year: "numeric",
+    timeZone: "Asia/Kolkata",
+  })}
+</strong>
             </span>
           </motion.div>
         </div>
@@ -252,19 +239,87 @@ export default function UserDashboardPage() {
       {/* ==================================================== */}
       {/* --- STATS OVERVIEW (ROW 1) --- */}
       {/* ==================================================== */}
-      <motion.div variants={containerVariants} initial="hidden" animate="show" className="relative z-10 grid grid-cols-2 lg:grid-cols-4 gap-6">
-        {[
-          { label: "Total Impact", value: `₹${(data.user.totalDonated / 1000).toFixed(1)}k`, icon: Heart, color: "text-[#f97316]", bg: "bg-orange-50" },
-          { label: "Active Programs", value: data.stats.activePrograms, icon: Target, color: "text-blue-500", bg: "bg-blue-50" },
-          { label: "Upcoming Events", value: data.stats.upcomingEvents, icon: Calendar, color: "text-[#16a34a]", bg: "bg-green-50" },
-          { label: "Certificates", value: data.stats.certificatesEarned, icon: Award, color: "text-purple-500", bg: "bg-purple-50" },
+     <motion.div
+  variants={containerVariants}
+  initial="hidden"
+  animate="show"
+  className="relative z-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 w-full"
+>
+ 
+{[
+  {
+    label: "Total Donations",
+    value: new Intl.NumberFormat("en-IN", {
+      style: "currency",
+      currency: "INR",
+      maximumFractionDigits: 0,
+    }).format(data.user.totalDonated ?? 0),
+    icon: Heart,
+    color: "text-[#f97316]",
+    bg: "bg-orange-50",
+  },
+  {
+    label: "Total Programs",
+    value: data.stats.totalPrograms ?? 0,
+    icon: Target,
+    color: "text-blue-500",
+    bg: "bg-blue-50",
+  },
+  {
+    label: "Events & Campaigns",
+    value: null,
+    icon: Calendar,
+    color: "text-[#16a34a]",
+    bg: "bg-green-50",
+  },
+  {
+    label: "Certificates",
+    value: data.stats.certificatesEarned ?? 0,
+    icon: Award,
+    color: "text-purple-500",
+    bg: "bg-purple-50",
+  },
+
+        
         ].map((stat, i) => (
           <motion.div key={i} variants={itemVariants} className="bg-white/80 backdrop-blur-xl rounded-[2rem] p-6 border border-white/60 shadow-[0_8px_30px_rgb(0,0,0,0.04)] hover:-translate-y-1 transition-transform group">
             <div className={`w-12 h-12 rounded-[1.2rem] ${stat.bg} ${stat.color} flex items-center justify-center mb-4 group-hover:scale-110 transition-transform`}>
               <stat.icon className="w-6 h-6" />
             </div>
-            <h3 className="text-3xl font-extrabold text-gray-900">{stat.value}</h3>
-            <p className="text-[11px] font-extrabold text-gray-400 mt-1 uppercase tracking-widest">{stat.label}</p>
+    
+{stat.label === "Events & Campaigns" ? (
+  <div className="flex items-center justify-between gap-3 mt-2">
+    <div className="flex-1 min-w-0">
+      <h3 className="text-3xl font-extrabold text-gray-900">
+        {data.stats.totalEvents ?? 0}
+      </h3>
+      <p className="text-[10px] font-extrabold text-gray-400 uppercase tracking-wider mt-1">
+        Events
+      </p>
+    </div>
+
+    <div className="w-px h-10 bg-gray-200 shrink-0" />
+
+    <div className="flex-1 min-w-0">
+      <h3 className="text-3xl font-extrabold text-gray-900">
+        {data.stats.totalCampaigns ?? 0}
+      </h3>
+      <p className="text-[10px] font-extrabold text-gray-400 uppercase tracking-wider mt-1">
+        Campaigns
+      </p>
+    </div>
+  </div>
+) : (
+  <>
+    <h3 className="text-3xl font-extrabold text-gray-900">
+      {stat.value ?? 0}
+    </h3>
+    <p className="text-[11px] font-extrabold text-gray-400 mt-1 uppercase tracking-widest">
+      {stat.label}
+    </p>
+  </>
+)}
+
           </motion.div>
         ))}
       </motion.div>
@@ -330,6 +385,7 @@ export default function UserDashboardPage() {
             )}
           </motion.div>
         </div>
+
 
         {/* RIGHT COLUMN (Span 1) */}
         <div className="flex flex-col gap-8">

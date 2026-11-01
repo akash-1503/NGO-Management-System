@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
+import DeveloperCredit from "@/src/components/DeveloperCredit";
 
 // ============================================================================
 // INTERFACES
@@ -961,7 +962,7 @@ export default function EventsCampaignsPage() {
         </AnimatePresence>,
         document.body
       )}
-
+ <DeveloperCredit />
     </div>
   );
 }

@@ -15,6 +15,7 @@ import {
   ArrowLeft,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
+import DeveloperCredit from "@/src/components/DeveloperCredit";
 
 type Campaign = {
   id: string;
@@ -702,6 +703,7 @@ export default function DonatePage() {
               </button>
             </form>
           </motion.div>
+            <DeveloperCredit />
         </div>
       </main>
     </>

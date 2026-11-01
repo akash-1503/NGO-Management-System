@@ -56,7 +56,7 @@ export async function POST(req: Request) {
         : "";
 
     // 3. Validate input.
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
     if (
       !normalizedEmail ||
@@ -134,12 +134,12 @@ export async function POST(req: Request) {
     }
 
     // 9. Generate JWT.
-    const token = generateToken({
-      id: user.id,
-      ngoId: user.ngoId ?? "",
-      role: user.role,
-      email: user.email,
-    });
+ const token = generateToken({
+  id: user.id,
+  ngoId: user.ngoId ?? null,
+  role: user.role,
+  email: user.email,
+});
 
     // Do not log the email, password, or JWT.
 

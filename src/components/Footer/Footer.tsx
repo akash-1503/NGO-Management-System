@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { Send, Mail, Phone, MapPin, Globe, MessageCircle, ChevronRight } from "lucide-react";
+import { Send, Mail, Phone, MapPin, Globe, MessageCircle, ChevronRight, ArrowUpRight } from "lucide-react";
 
 export default function Footer() {
   return (
@@ -154,6 +154,74 @@ export default function Footer() {
             </form>
           </div>
 
+        </div>
+
+        {/* --- DEVELOPER CREDIT (simple, professional, with hover effects) --- */}
+        <div className="flex justify-center mb-8 px-1">
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5, ease: "easeOut" }}
+            whileHover={{ y: -4 }}
+            whileTap={{ scale: 0.99 }}
+            className="group w-full max-w-md sm:max-w-xl flex flex-col sm:flex-row items-center gap-4 sm:gap-5 bg-white border border-gray-200 hover:border-[#16a34a]/40 rounded-2xl px-5 py-4 text-center sm:text-left shadow-sm hover:shadow-md transition-[border-color,box-shadow] duration-300"
+          >
+
+            {/* Circular avatar: zooms and tilts slightly on hover / tap */}
+            <motion.div
+              whileHover={{ scale: 1.1, rotate: 6 }}
+              whileTap={{ scale: 0.95 }}
+              transition={{ type: "spring", stiffness: 300, damping: 18 }}
+              className="w-16 h-16 shrink-0 rounded-full bg-[#16a34a] ring-4 ring-green-50 group-hover:ring-green-100 flex items-center justify-center text-white font-bold text-lg tracking-wide cursor-pointer transition-[box-shadow] duration-300"
+            >
+              {/* Change to developer's initials */}
+              AD
+            </motion.div>
+
+            {/* Developer details */}
+            <div className="flex flex-col gap-1 min-w-0 w-full">
+              <span className="text-xs font-semibold uppercase tracking-wider text-gray-400">
+                Developed by
+              </span>
+              {/* Change developer name */}
+              <h5 className="text-base font-bold text-gray-900 leading-tight group-hover:text-[#16a34a] transition-colors duration-300">
+                Akash Dandale
+              </h5>
+               <span className="text-sm font-medium text-gray-500 group-hover:text-[#16a34a] transition-colors duration-300">
+                Full Stack Developer
+              </span>
+
+              <div className="flex flex-col sm:flex-row sm:flex-wrap items-center sm:items-start gap-x-5 gap-y-1.5 mt-1">
+                {/* Email link: icon moves + underline slides in on hover */}
+                <a
+                  href="mailto:developer@email.com"
+                  className="group/link relative text-[13px] font-medium text-gray-500 hover:text-[#16a34a] transition-colors flex items-center gap-1.5 break-all"
+                >
+                  <Mail className="w-3.5 h-3.5 shrink-0 group-hover/link:-translate-y-0.5 transition-transform duration-300" />
+                  <span className="relative">
+                   akashdandalework@gmail.com
+                    <span className="absolute left-0 -bottom-0.5 h-px w-0 bg-[#16a34a] group-hover/link:w-full transition-all duration-300" />
+                  </span>
+                </a>
+
+                {/* Portfolio link: globe spins + arrow appears on hover */}
+                <a
+                  href="https://akashdandale.vercel.app/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group/link relative text-[13px] font-medium text-gray-500 hover:text-[#f97316] transition-colors flex items-center gap-1.5 break-all"
+                >
+                  <Globe className="w-3.5 h-3.5 shrink-0 group-hover/link:rotate-[360deg] transition-transform duration-700" />
+                  <span className="relative">
+                    akashdandale.vercel.app
+                    <span className="absolute left-0 -bottom-0.5 h-px w-0 bg-[#f97316] group-hover/link:w-full transition-all duration-300" />
+                  </span>
+                  <ArrowUpRight className="w-3.5 h-3.5 shrink-0 opacity-0 -translate-x-1 translate-y-1 group-hover/link:opacity-100 group-hover/link:translate-x-0 group-hover/link:translate-y-0 transition-all duration-300" />
+                </a>
+              </div>
+            </div>
+          </motion.div>
         </div>
 
         {/* Bottom Bar */}

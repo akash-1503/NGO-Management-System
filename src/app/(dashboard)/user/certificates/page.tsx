@@ -11,6 +11,7 @@ import {
   ShieldCheck,
   ShieldAlert,
 } from "lucide-react";
+import DeveloperCredit from "@/src/components/DeveloperCredit";
 
 interface Certificate {
   id: string;
@@ -129,13 +130,12 @@ export default function UserCertificatesPage() {
                   </div>
 
                   <span
-                    className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-bold ${
-                      certificate.status === "VERIFIED"
+                    className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-bold ${certificate.status === "VERIFIED"
                         ? "bg-green-50 text-green-700"
                         : certificate.status === "REVOKED"
                           ? "bg-red-50 text-red-700"
                           : "bg-amber-50 text-amber-700"
-                    }`}
+                      }`}
                   >
                     {certificate.status === "REVOKED" ? (
                       <ShieldAlert className="h-3.5 w-3.5" />
@@ -170,43 +170,44 @@ export default function UserCertificatesPage() {
                   </div>
                 </div>
 
-                
-<div className="mt-5">
-  {certificate.status === "REVOKED" ? (
-    <button
-      type="button"
-      disabled
-      title="This certificate has been revoked and cannot be downloaded."
-      className="inline-flex cursor-not-allowed items-center gap-2 rounded-xl bg-gray-100 px-4 py-3 text-sm font-bold text-gray-400"
-    >
-      <ShieldAlert className="h-4 w-4" />
-      Certificate Revoked
-    </button>
-  ) : certificate.status !== "VERIFIED" ? (
-    <button
-      type="button"
-      disabled
-      title="Only verified certificates can be downloaded."
-      className="inline-flex cursor-not-allowed items-center gap-2 rounded-xl bg-gray-100 px-4 py-3 text-sm font-bold text-gray-400"
-    >
-      <Download className="h-4 w-4" />
-      Download Unavailable
-    </button>
-  ) : (
-    <a
-      href={`/api/user/certificates/${certificate.id}/pdf`}
-      className="inline-flex items-center gap-2 rounded-xl bg-green-600 px-4 py-3 text-sm font-bold text-white hover:bg-green-700"
-    >
-      <Download className="h-4 w-4" />
-      Download Certificate
-    </a>
-  )}
-</div>
+
+                <div className="mt-5">
+                  {certificate.status === "REVOKED" ? (
+                    <button
+                      type="button"
+                      disabled
+                      title="This certificate has been revoked and cannot be downloaded."
+                      className="inline-flex cursor-not-allowed items-center gap-2 rounded-xl bg-gray-100 px-4 py-3 text-sm font-bold text-gray-400"
+                    >
+                      <ShieldAlert className="h-4 w-4" />
+                      Certificate Revoked
+                    </button>
+                  ) : certificate.status !== "VERIFIED" ? (
+                    <button
+                      type="button"
+                      disabled
+                      title="Only verified certificates can be downloaded."
+                      className="inline-flex cursor-not-allowed items-center gap-2 rounded-xl bg-gray-100 px-4 py-3 text-sm font-bold text-gray-400"
+                    >
+                      <Download className="h-4 w-4" />
+                      Download Unavailable
+                    </button>
+                  ) : (
+                    <a
+                      href={`/api/user/certificates/${certificate.id}/pdf`}
+                      className="inline-flex items-center gap-2 rounded-xl bg-green-600 px-4 py-3 text-sm font-bold text-white hover:bg-green-700"
+                    >
+                      <Download className="h-4 w-4" />
+                      Download Certificate
+                    </a>
+                  )}
+                </div>
 
               </article>
             ))}
           </div>
         )}
+         <DeveloperCredit />
       </div>
     </main>
   );
