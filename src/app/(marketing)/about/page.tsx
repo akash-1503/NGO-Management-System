@@ -20,6 +20,7 @@ import {
   Heart,
   ArrowRight
 } from "lucide-react";
+import Image from "next/image";
 
 export default function AboutPage() {
   // Reusable animation variants for scroll reveals
@@ -124,13 +125,46 @@ export default function AboutPage() {
           initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-100px" }} variants={staggerContainer}
           className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center"
         >
-          {/* Image Placeholder */}
-          <motion.div variants={fadeUpVariant} className="relative w-full aspect-square md:aspect-[4/3] rounded-3xl overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.05)] border-4 border-white/80 backdrop-blur-sm bg-white/40 group">
-            <div className="absolute inset-0 bg-gradient-to-br from-green-50 to-gray-100 flex items-center justify-center">
-              <Users className="w-20 h-20 text-green-600/20 group-hover:scale-110 transition-transform duration-500" />
-              <p className="absolute bottom-6 text-sm font-bold text-gray-400">Replace with your image</p>
-            </div>
-          </motion.div>
+       
+{/* About Image with Professional Animation */}
+<motion.div
+  variants={fadeUpVariant}
+  className="relative w-full aspect-square md:aspect-[4/3] rounded-3xl overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.08)] border-4 border-white group bg-gray-100"
+  whileHover={{ y: -6 }}
+  transition={{ duration: 0.4, ease: "easeOut" }}
+>
+  {/* Main Image */}
+  <Image
+    src="/about.jpeg"
+    alt="Our NGO community working together"
+    fill
+    priority
+    sizes="(max-width: 768px) 100vw, 50vw"
+    className="object-cover object-center transition-transform duration-700 ease-out group-hover:scale-110"
+  />
+
+  {/* Subtle Image Overlay */}
+  <div className="absolute inset-0 bg-gradient-to-t from-gray-900/30 via-transparent to-transparent opacity-70 group-hover:opacity-40 transition-opacity duration-500" />
+
+  {/* Bottom Caption */}
+  <div className="absolute bottom-0 left-0 right-0 p-6 z-10">
+    <motion.div
+      initial={{ opacity: 0, y: 15 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true }}
+      transition={{ delay: 0.3, duration: 0.6 }}
+      className="text-white"
+    >
+      <p className="text-xs font-bold uppercase tracking-[0.2em] text-green-200 mb-1">
+        Together We Make a Difference
+      </p>
+      <h3 className="text-xl md:text-2xl font-extrabold">
+        Empowering Communities
+      </h3>
+    </motion.div>
+  </div>
+</motion.div>
+
           
           {/* Text Content */}
           <motion.div variants={fadeUpVariant} className="space-y-6">

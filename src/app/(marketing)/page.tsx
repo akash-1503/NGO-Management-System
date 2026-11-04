@@ -14,8 +14,7 @@ export default function Home() {
       <Programs />
       <Impact />
       <GetInvolved />
-      <News />
-      <Partners />
+    
     </>
   );
 }
