@@ -99,12 +99,12 @@ export default function AdminDashboard() {
   // --- ERROR UI ---
   if (error) {
     return (
-      <div className="flex flex-col items-center justify-center h-screen">
-        <div className="p-10 text-center bg-red-50 rounded-3xl border border-red-100">
-          <p className="text-red-600 font-extrabold text-lg">{error}</p>
+      <div className="flex flex-col items-center justify-center min-h-screen px-4">
+        <div className="p-6 sm:p-10 text-center bg-red-50 rounded-3xl border border-red-100 max-w-full">
+          <p className="text-red-600 font-extrabold text-base sm:text-lg break-words">{error}</p>
           <button 
             onClick={loadDashboard}
-            className="mt-4 px-6 py-2 bg-white border border-red-200 text-red-500 rounded-full font-bold text-[13px] hover:bg-red-100 transition-colors"
+            className="mt-4 px-6 py-2.5 min-h-[44px] bg-white border border-red-200 text-red-500 rounded-full font-bold text-[13px] hover:bg-red-100 transition-colors"
           >
             Try Again
           </button>
@@ -114,15 +114,15 @@ export default function AdminDashboard() {
   }
 
   return (
-    <div className="flex flex-col">
+    <div className="flex flex-col w-full min-w-0">
       
       {/* --- PAGE HEADER --- */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
-        <div>
+        <div className="min-w-0">
           <motion.h1 
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            className="text-3xl font-extrabold text-gray-900 tracking-tight"
+            className="text-2xl sm:text-3xl font-extrabold text-gray-900 tracking-tight"
           >
             Admin Panel Dashboard Overview
           </motion.h1>
@@ -130,7 +130,7 @@ export default function AdminDashboard() {
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.1 }}
-            className="text-gray-500 font-medium mt-3"
+            className="text-sm sm:text-base text-gray-500 font-medium mt-2 sm:mt-3"
           >
             Here's what's happening at Nishkam Samarpan Foundation today.
           </motion.p>
@@ -141,11 +141,11 @@ export default function AdminDashboard() {
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ delay: 0.2 }}
-          className="flex items-center gap-3"
+          className="flex items-center gap-3 w-full md:w-auto"
         >
           <Link 
             href="features/messages" 
-            className="relative flex items-center gap-2 px-5 py-3 bg-white border border-gray-200 rounded-full font-bold text-[13px] text-gray-600 shadow-sm hover:bg-gray-50 hover:text-gray-900 hover:border-gray-300 transition-all"
+            className="relative w-full md:w-auto justify-center flex items-center gap-2 px-5 py-3 min-h-[44px] bg-white border border-gray-200 rounded-full font-bold text-[13px] text-gray-600 shadow-sm hover:bg-gray-50 hover:text-gray-900 hover:border-gray-300 transition-all"
           >
             <MessageSquare className="w-4 h-4 text-gray-400" />
             Messages
@@ -160,14 +160,14 @@ export default function AdminDashboard() {
       </div>
 
       {/* --- KPI CARDS --- */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 md:gap-6 mb-6 md:mb-8">
         
         {/* Card 1: Donations */}
         <motion.div 
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.3 }}
-          className="bg-white rounded-[2rem] p-6 border border-gray-100 shadow-[0_8px_30px_rgb(0,0,0,0.04)] flex flex-col gap-4 relative overflow-hidden group hover:-translate-y-1.5 transition-transform duration-300 cursor-pointer"
+          className="min-w-0 bg-white rounded-[1.5rem] sm:rounded-[2rem] p-5 sm:p-6 border border-gray-100 shadow-[0_8px_30px_rgb(0,0,0,0.04)] flex flex-col gap-4 relative overflow-hidden group hover:-translate-y-1.5 transition-transform duration-300 cursor-pointer"
         >
           <div className="flex items-center justify-between">
             <div className="p-3 bg-green-50 text-[#16a34a] rounded-[1rem] group-hover:scale-110 group-hover:bg-[#16a34a] group-hover:text-white transition-all duration-300">
@@ -177,8 +177,8 @@ export default function AdminDashboard() {
               <TrendingUp className="w-3 h-3" /> +12.5%
             </span>
           </div>
-          <div>
-            <h3 className="text-3xl font-extrabold text-gray-900">
+          <div className="min-w-0">
+            <h3 className="text-2xl sm:text-3xl font-extrabold text-gray-900 break-words">
               {loading
                 ? "Loading..."
                 : `₹${Number(dashboard?.stats?.totalDonations ?? 0).toLocaleString()}`}
@@ -192,7 +192,7 @@ export default function AdminDashboard() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.4 }}
-          className="bg-white rounded-[2rem] p-6 border border-gray-100 shadow-[0_8px_30px_rgb(0,0,0,0.04)] flex flex-col gap-4 relative overflow-hidden group hover:-translate-y-1.5 transition-transform duration-300 cursor-pointer"
+          className="min-w-0 bg-white rounded-[1.5rem] sm:rounded-[2rem] p-5 sm:p-6 border border-gray-100 shadow-[0_8px_30px_rgb(0,0,0,0.04)] flex flex-col gap-4 relative overflow-hidden group hover:-translate-y-1.5 transition-transform duration-300 cursor-pointer"
         >
           <div className="flex items-center justify-between">
             <div className="p-3 bg-orange-50 text-[#f97316] rounded-[1rem] group-hover:scale-110 group-hover:bg-[#f97316] group-hover:text-white transition-all duration-300">
@@ -202,8 +202,8 @@ export default function AdminDashboard() {
               <TrendingUp className="w-3 h-3" /> +4.2%
             </span>
           </div>
-          <div>
-            <h3 className="text-3xl font-extrabold text-gray-900">
+          <div className="min-w-0">
+            <h3 className="text-2xl sm:text-3xl font-extrabold text-gray-900 break-words">
               {loading
                 ? "Loading..."
                 : dashboard?.stats?.totalVolunteers ?? 0}
@@ -217,7 +217,7 @@ export default function AdminDashboard() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.5 }}
-          className="bg-white rounded-[2rem] p-6 border border-gray-100 shadow-[0_8px_30px_rgb(0,0,0,0.04)] flex flex-col gap-4 relative overflow-hidden group hover:-translate-y-1.5 transition-transform duration-300 cursor-pointer"
+          className="min-w-0 bg-white rounded-[1.5rem] sm:rounded-[2rem] p-5 sm:p-6 border border-gray-100 shadow-[0_8px_30px_rgb(0,0,0,0.04)] flex flex-col gap-4 relative overflow-hidden group hover:-translate-y-1.5 transition-transform duration-300 cursor-pointer"
         >
           <div className="flex items-center justify-between">
             <div className="p-3 bg-green-50 text-[#16a34a] rounded-[1rem] group-hover:scale-110 group-hover:bg-[#16a34a] group-hover:text-white transition-all duration-300">
@@ -227,8 +227,8 @@ export default function AdminDashboard() {
               <TrendingUp className="w-3 h-3 rotate-180" /> -1.5%
             </span>
           </div>
-          <div>
-            <h3 className="text-3xl font-extrabold text-gray-900">
+          <div className="min-w-0">
+            <h3 className="text-2xl sm:text-3xl font-extrabold text-gray-900 break-words">
               {loading
                 ? "Loading..."
                 : dashboard?.stats?.totalPrograms ?? 0}
@@ -242,15 +242,15 @@ export default function AdminDashboard() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.6 }}
-          className="bg-white rounded-[2rem] p-6 border border-gray-100 shadow-[0_8px_30px_rgb(0,0,0,0.04)] flex flex-col gap-4 relative overflow-hidden group hover:-translate-y-1.5 transition-transform duration-300 cursor-pointer"
+          className="min-w-0 bg-white rounded-[1.5rem] sm:rounded-[2rem] p-5 sm:p-6 border border-gray-100 shadow-[0_8px_30px_rgb(0,0,0,0.04)] flex flex-col gap-4 relative overflow-hidden group hover:-translate-y-1.5 transition-transform duration-300 cursor-pointer"
         >
           <div className="flex items-center justify-between">
             <div className="p-3 bg-orange-50 text-[#f97316] rounded-[1rem] group-hover:scale-110 group-hover:bg-[#f97316] group-hover:text-white transition-all duration-300">
               <Users className="w-6 h-6 fill-current" />
             </div>
           </div>
-          <div>
-            <h3 className="text-3xl font-extrabold text-gray-900">
+          <div className="min-w-0">
+            <h3 className="text-2xl sm:text-3xl font-extrabold text-gray-900 break-words">
               {loading
                 ? "Loading..."
                 : dashboard?.stats?.totalUsers ?? 0}
@@ -261,43 +261,43 @@ export default function AdminDashboard() {
       </div>
 
       {/* --- MAIN DASHBOARD GRID --- */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8">
         
         {/* Left Column (Analytics & Tables) */}
-        <div className="lg:col-span-2 flex flex-col gap-8">
+        <div className="lg:col-span-2 flex flex-col gap-6 lg:gap-8 min-w-0">
           
            {/* Gallery Section */}
 <motion.div
   initial={{ opacity: 0, y: 20 }}
   animate={{ opacity: 1, y: 0 }}
   transition={{ delay: 0.7 }}
-  className="bg-white rounded-[2.5rem] p-8 border border-gray-100 shadow-[0_8px_30px_rgb(0,0,0,0.04)]"
+  className="bg-white rounded-[1.5rem] sm:rounded-[2.5rem] p-5 sm:p-8 border border-gray-100 shadow-[0_8px_30px_rgb(0,0,0,0.04)]"
 >
   {/* Header */}
-  <div className="flex items-center justify-between mb-8">
-    <div>
-      <h3 className="text-xl font-extrabold text-gray-900">
+  <div className="flex items-center justify-between gap-3 mb-6 sm:mb-8">
+    <div className="min-w-0">
+      <h3 className="text-lg sm:text-xl font-extrabold text-gray-900">
         Gallery
       </h3>
 
-      <p className="text-[13px] font-bold text-gray-400 mt-1">
+      <p className="text-[12px] sm:text-[13px] font-bold text-gray-400 mt-1">
         Manage your latest gallery media.
       </p>
     </div>
 
     <Link
       href="/admin/gallery"
-      className="text-sm font-bold text-[#16a34a] hover:text-[#15803d] transition-colors"
+      className="shrink-0 py-2 text-sm font-bold text-[#16a34a] hover:text-[#15803d] transition-colors"
     >
       View All
     </Link>
   </div>
 
   {/* Statistics */}
-  <div className="grid grid-cols-2 gap-6 mb-8">
+  <div className="grid grid-cols-2 gap-3 sm:gap-6 mb-6 sm:mb-8">
     {/* Total Media */}
-    <div className="bg-gray-50 rounded-[1.5rem] p-5">
-      <p className="text-3xl font-extrabold text-gray-900">
+    <div className="bg-gray-50 rounded-[1.5rem] p-4 sm:p-5 min-w-0">
+      <p className="text-2xl sm:text-3xl font-extrabold text-gray-900">
         {loading
           ? "..."
           : dashboard?.gallery?.totalMedia ?? 0}
@@ -309,8 +309,8 @@ export default function AdminDashboard() {
     </div>
 
     {/* Recent Uploads */}
-    <div className="bg-gray-50 rounded-[1.5rem] p-5">
-      <p className="text-3xl font-extrabold text-gray-900">
+    <div className="bg-gray-50 rounded-[1.5rem] p-4 sm:p-5 min-w-0">
+      <p className="text-2xl sm:text-3xl font-extrabold text-gray-900">
         {loading
           ? "..."
           : dashboard?.gallery?.recentUploads ?? 0}
@@ -375,7 +375,7 @@ export default function AdminDashboard() {
   <div className="mt-6 pt-5 border-t border-gray-100">
     <Link
       href="/admin/gallery"
-      className="text-sm font-bold text-gray-700 hover:text-[#16a34a] transition-colors"
+      className="inline-block py-2 text-sm font-bold text-gray-700 hover:text-[#16a34a] transition-colors"
     >
       Manage Gallery →
     </Link>
@@ -386,18 +386,18 @@ export default function AdminDashboard() {
         </div>
 
         {/* Right Column (Side Panels) */}
-        <div className="flex flex-col gap-8">
+        <div className="flex flex-col gap-6 lg:gap-8 min-w-0">
           
           {/* Upcoming Activities */}
           <motion.div 
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.9 }}
-            className="bg-white rounded-[2.5rem] p-8 border border-gray-100 shadow-[0_8px_30px_rgb(0,0,0,0.04)]"
+            className="bg-white rounded-[1.5rem] sm:rounded-[2.5rem] p-5 sm:p-8 border border-gray-100 shadow-[0_8px_30px_rgb(0,0,0,0.04)]"
           >
-            <div className="flex items-center justify-between mb-8">
-              <h3 className="text-xl font-extrabold text-gray-900">Upcoming Activities</h3>
-              <button className="text-gray-400 hover:text-gray-600 bg-gray-50 p-2 rounded-full hover:bg-gray-100 transition-colors">
+            <div className="flex items-center justify-between gap-3 mb-6 sm:mb-8">
+              <h3 className="text-lg sm:text-xl font-extrabold text-gray-900">Upcoming Activities</h3>
+              <button className="shrink-0 text-gray-400 hover:text-gray-600 bg-gray-50 p-2 rounded-full hover:bg-gray-100 transition-colors" aria-label="More options">
                 <MoreHorizontal className="w-5 h-5" />
               </button>
             </div>
@@ -417,7 +417,7 @@ export default function AdminDashboard() {
                         <span className="text-[10px] uppercase tracking-wider">{dateParts[0]}</span>
                         <span className="text-[18px] leading-tight">{dateParts[1]}</span>
                       </div>
-                      <div className="flex flex-col justify-center">
+                      <div className="flex flex-col justify-center min-w-0 flex-1">
                         <span
                           className={`text-xs font-bold px-2 py-1 rounded-full w-fit mb-1 ${
                             item.type === "EVENT"
@@ -428,17 +428,17 @@ export default function AdminDashboard() {
                           {item.type}
                         </span>
                         
-                        <h4 className="font-extrabold text-gray-900 group-hover:text-[#16A34A] transition-colors text-[14px]">{item.title}</h4>
+                        <h4 className="font-extrabold text-gray-900 group-hover:text-[#16A34A] transition-colors text-[14px] break-words">{item.title}</h4>
                         
-                        <div className="flex items-center gap-3 mt-1.5">
+                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1.5">
                           {item.time && (
                             <p className="text-[11px] font-bold text-gray-400 flex items-center gap-1">
-                              <Calendar className="w-3.5 h-3.5 text-gray-300" /> {item.time}
+                              <Calendar className="w-3.5 h-3.5 text-gray-300 shrink-0" /> {item.time}
                             </p>
                           )}
                           {item.location && (
-                            <p className="text-[11px] font-bold text-gray-400 flex items-center gap-1">
-                              <MapPin className="w-3.5 h-3.5 text-gray-300" /> {item.location}
+                            <p className="text-[11px] font-bold text-gray-400 flex items-center gap-1 min-w-0">
+                              <MapPin className="w-3.5 h-3.5 text-gray-300 shrink-0" /> <span className="break-words min-w-0">{item.location}</span>
                             </p>
                           )}
                         </div>

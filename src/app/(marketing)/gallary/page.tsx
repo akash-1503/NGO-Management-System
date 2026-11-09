@@ -129,6 +129,25 @@ export default function GalleryPage() {
     });
   }, [posts, activeCategory, search]);
 
+  // Arrange the latest story in the center of the first row.
+// Keep the newest story in the center of the first row.
+const displayPosts = useMemo(() => {
+  if (filteredPosts.length <= 1) {
+    return filteredPosts;
+  }
+
+  if (filteredPosts.length === 2) {
+    return [filteredPosts[1], filteredPosts[0]];
+  }
+
+  return [
+    filteredPosts[1],
+    filteredPosts[0],
+    filteredPosts[2],
+    ...filteredPosts.slice(3),
+  ];
+}, [filteredPosts]);
+
   // First post is still the "featured" one, but it now sits in the same grid, same size as the others
   const featuredPost = filteredPosts[0];
 
@@ -370,9 +389,9 @@ export default function GalleryPage() {
               whileInView="visible"
               viewport={{ once: true, margin: "-100px" }}
               variants={staggerContainer}
-              className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3"
+              className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3"
             >
-              {filteredPosts.map((post) => {
+              {displayPosts.map((post) => {
                 const cover = getCover(post);
                 const video = getPostMedia(post).some(
                   (item) => item.type === "VIDEO"
@@ -383,7 +402,8 @@ export default function GalleryPage() {
                   <motion.article
                     key={post.id}
                     variants={fadeUpVariant}
-                    className="group relative flex h-full flex-col overflow-hidden rounded-3xl border border-gray-200/80 bg-white/80 backdrop-blur-xl shadow-[0_8px_30px_rgb(0,0,0,0.03)] transition-all duration-300 hover:-translate-y-1 hover:border-green-300 hover:shadow-lg"
+                    className={`group relative flex h-full flex-col overflow-hidden rounded-3xl border border-gray-200/80 bg-white/80 backdrop-blur-xl shadow-[0_8px_30px_rgba(0,0,0,0.03)] transition-all duration-300 hover:-translate-y-1 hover:border-green-300 hover:shadow-lg ${filteredPosts.length === 1 ? "lg:col-start-2" : ""
+                      }`}
                   >
                     <div className="absolute -right-10 -top-10 z-10 h-32 w-32 rounded-full bg-green-50 blur-2xl transition-colors group-hover:bg-green-100 pointer-events-none"></div>
 
@@ -415,7 +435,7 @@ export default function GalleryPage() {
                         </span>
                       )}
 
-                    
+
                     </button>
 
                     <div className="relative z-10 flex flex-1 flex-col p-6">

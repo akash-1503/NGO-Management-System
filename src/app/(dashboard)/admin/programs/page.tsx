@@ -244,13 +244,13 @@ export default function ProgramsPage() {
   }
 
   return (
-    <div className="relative min-h-screen flex flex-col gap-8 pb-10 overflow-x-hidden">
+    <div className="relative w-full min-w-0 min-h-screen flex flex-col gap-6 sm:gap-8 pb-10 overflow-x-hidden">
 
       {/* ========================================================= */}
       {/* --- UNIQUE BACKGROUND MOTIFS --- */}
       {/* ========================================================= */}
       <div className="absolute inset-0 pointer-events-none z-0">
-        <div className="absolute top-10 right-10 w-72 h-72 opacity-60 mix-blend-multiply">
+        <div className="absolute top-10 right-4 sm:right-10 w-44 h-44 sm:w-72 sm:h-72 opacity-60 mix-blend-multiply">
           <svg className="absolute w-full h-full overflow-visible" viewBox="0 0 200 200" fill="none">
             <path d="M -50 250 C 50 150, 250 250, 150 50 C 100 -50, -50 50, 50 150" stroke="#f97316" strokeWidth="2" strokeDasharray="6 8" strokeLinecap="round" opacity="0.4" />
           </svg>
@@ -261,7 +261,7 @@ export default function ProgramsPage() {
             </svg>
           </motion.div>
         </div>
-        <div className="absolute top-[40%] -left-10 w-96 h-48 opacity-50 mix-blend-multiply">
+        <div className="absolute top-[40%] -left-10 w-64 h-32 sm:w-96 sm:h-48 opacity-50 mix-blend-multiply">
           <svg className="absolute w-full h-full overflow-visible" viewBox="0 0 300 100" fill="none">
             <path d="M 0 50 Q 75 100, 150 50 T 300 50" stroke="#16a34a" strokeWidth="2" strokeDasharray="5 7" strokeLinecap="round" opacity="0.4" />
           </svg>
@@ -275,15 +275,15 @@ export default function ProgramsPage() {
 
       {/* --- PAGE HEADER --- */}
       <div className="relative z-10 flex flex-col md:flex-row md:items-end justify-between gap-4 mt-4">
-        <div>
-          <motion.h1 initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="text-3xl font-extrabold text-gray-900 tracking-tight flex items-center gap-3">
+        <div className="min-w-0">
+          <motion.h1 initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="text-2xl sm:text-3xl font-extrabold text-gray-900 tracking-tight flex items-center gap-3">
             📚 Program Management
           </motion.h1>
-          <motion.p initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="text-[13px] font-bold text-gray-400 mt-1">
+          <motion.p initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="text-[12px] sm:text-[13px] font-bold text-gray-400 mt-1">
             Oversee foundational programs, link campaigns, and track holistic progress.
           </motion.p>
         </div>
-        <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.2 }} className="flex gap-3">
+        <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.2 }} className="flex gap-3 w-full md:w-auto">
           <button
             onClick={() => {
               setCoverImage("");
@@ -292,7 +292,7 @@ export default function ProgramsPage() {
 
               setIsCreateModalOpen(true);
             }}
-            className="flex items-center gap-2 px-6 py-3.5 bg-[#16A34A] rounded-full font-bold text-[13px] text-white shadow-[0_8px_20px_rgba(22,163,74,0.25)] hover:bg-[#15803d] hover:-translate-y-0.5 transition-all"
+            className="w-full md:w-auto justify-center flex items-center gap-2 px-5 sm:px-6 py-3.5 min-h-[44px] bg-[#16A34A] rounded-full font-bold text-[13px] text-white shadow-[0_8px_20px_rgba(22,163,74,0.25)] hover:bg-[#15803d] hover:-translate-y-0.5 transition-all"
           >
             <Plus className="w-4 h-4" /> Create Program
           </button>
@@ -304,28 +304,28 @@ export default function ProgramsPage() {
         <div className="flex items-center justify-between">
 
           {/* Quick Search */}
-          <div className="relative w-64 group">
+          <div className="relative w-full sm:w-64 group">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 group-focus-within:text-[#16A34A] transition-colors" />
             <input
               type="text"
               placeholder="Search..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full bg-white/80 backdrop-blur-md border border-gray-200 rounded-full py-2.5 pl-9 pr-4 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#16A34A]/20 transition-all shadow-sm hover:bg-white"
+              className="w-full bg-white/80 backdrop-blur-md border border-gray-200 rounded-full py-2.5 pl-9 pr-4 text-base sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#16A34A]/20 transition-all shadow-sm hover:bg-white"
             />
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 md:gap-6">
           <AnimatePresence>
             {filteredPrograms.map((prog, i) => (
               <motion.div
                 key={prog.id} initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.95 }} transition={{ delay: 0.1 }}
-                className={`bg-white/80 backdrop-blur-xl border border-white/60 rounded-[2.5rem] shadow-[0_8px_30px_rgb(0,0,0,0.04)] hover:shadow-xl transition-all flex flex-col relative ${activeDropdown === prog.id ? 'z-50' : 'z-10 overflow-hidden'}`}
+                className={`min-w-0 bg-white/80 backdrop-blur-xl border border-white/60 rounded-[1.5rem] sm:rounded-[2.5rem] shadow-[0_8px_30px_rgb(0,0,0,0.04)] hover:shadow-xl transition-all flex flex-col relative ${activeDropdown === prog.id ? 'z-50' : 'z-10 overflow-hidden'}`}
               >
                 {/* Header Banner */}
                 <div
-                  className={`h-32 w-full relative p-6 flex flex-col justify-end overflow-hidden rounded-t-[2.5rem] ${prog.coverImage ? "" : (prog.color || "bg-blue-50")
+                  className={`h-32 w-full relative p-4 sm:p-6 flex flex-col justify-end overflow-hidden rounded-t-[1.5rem] sm:rounded-t-[2.5rem] ${prog.coverImage ? "" : (prog.color || "bg-blue-50")
                     }`}
                 >
                   {/* Program Cover Image */}
@@ -361,7 +361,8 @@ export default function ProgramsPage() {
                           activeDropdown === prog.id ? null : prog.id
                         )
                       }
-                      className="p-1.5 text-gray-700 bg-white/80 hover:bg-white rounded-full transition-colors backdrop-blur-md shadow-sm"
+                      className="p-2.5 sm:p-1.5 text-gray-700 bg-white/80 hover:bg-white rounded-full transition-colors backdrop-blur-md shadow-sm"
+                      aria-label={`More actions for ${prog.name}`}
                     >
                       <MoreVertical className="w-4 h-4" />
                     </button>
@@ -390,50 +391,50 @@ export default function ProgramsPage() {
                   {activeDropdown === prog.id && (
                     <motion.div
                       initial={{ opacity: 0, y: 10, scale: 0.95 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 10, scale: 0.95 }} transition={{ duration: 0.15 }}
-                      className="absolute right-6 top-14 w-48 bg-white rounded-[1.2rem] shadow-[0_10px_40px_rgb(0,0,0,0.15)] border border-gray-100 py-2 z-[60] text-left"
+                      className="absolute right-4 sm:right-6 top-14 w-48 max-w-[calc(100%-2rem)] bg-white rounded-[1.2rem] shadow-[0_10px_40px_rgb(0,0,0,0.15)] border border-gray-100 py-2 z-[60] text-left"
                     >
-                      <button onClick={() => { setSelectedProgram(prog); setActiveDropdown(null); }} className="w-full text-left px-4 py-2 text-[12px] font-bold text-gray-700 hover:bg-gray-50 flex items-center gap-2"><Eye className="w-3.5 h-3.5" /> View Details</button>
-                      <button onClick={() => handleEditClick(prog)} className="w-full text-left px-4 py-2 text-[12px] font-bold text-gray-700 hover:bg-gray-50 flex items-center gap-2"><Edit3 className="w-3.5 h-3.5" /> Edit Program</button>
+                      <button onClick={() => { setSelectedProgram(prog); setActiveDropdown(null); }} className="w-full text-left px-4 py-3 sm:py-2 text-[12px] font-bold text-gray-700 hover:bg-gray-50 flex items-center gap-2"><Eye className="w-3.5 h-3.5" /> View Details</button>
+                      <button onClick={() => handleEditClick(prog)} className="w-full text-left px-4 py-3 sm:py-2 text-[12px] font-bold text-gray-700 hover:bg-gray-50 flex items-center gap-2"><Edit3 className="w-3.5 h-3.5" /> Edit Program</button>
                       <div className="h-px bg-gray-100 my-1"></div>
                     
-                      <button onClick={() => handleDeleteClick(prog)} className="w-full text-left px-4 py-2 text-[12px] font-bold text-red-500 hover:bg-red-50 flex items-center gap-2"><Trash2 className="w-3.5 h-3.5" /> Delete Program</button>
+                      <button onClick={() => handleDeleteClick(prog)} className="w-full text-left px-4 py-3 sm:py-2 text-[12px] font-bold text-red-500 hover:bg-red-50 flex items-center gap-2"><Trash2 className="w-3.5 h-3.5" /> Delete Program</button>
                     </motion.div>
                   )}
                 </AnimatePresence>
 
-                <div className="p-6 flex flex-col flex-1">
+                <div className="p-5 sm:p-6 flex flex-col flex-1 min-w-0">
                   <span className={`text-[11px] font-extrabold uppercase tracking-widest mb-1 ${prog.textColor || 'text-blue-600'}`}>{prog.category}</span>
-                  <h3 className="text-xl font-extrabold text-gray-900 leading-tight mb-2 hover:text-[#16a34a] transition-colors">{prog.name}</h3>
+                  <h3 className="text-lg sm:text-xl font-extrabold text-gray-900 leading-tight mb-2 break-words hover:text-[#16a34a] transition-colors">{prog.name}</h3>
                   <p className="text-[12px] font-bold text-gray-500 mb-6 line-clamp-2">{prog.description}</p>
 
                   <div className="grid grid-cols-2 gap-y-4 gap-x-2 mb-6 border-t border-b border-gray-100 py-4">
-                    <div>
+                    <div className="min-w-0">
                       <span className="text-[10px] font-extrabold text-gray-400 uppercase tracking-widest block mb-1">Coordinator</span>
                       <p className="text-[13px] font-bold text-gray-900 truncate">{prog.coordinator}</p>
                     </div>
-                    <div>
+                    <div className="min-w-0">
                       <span className="text-[10px] font-extrabold text-gray-400 uppercase tracking-widest block mb-1">Total Budget</span>
-                      <p className="text-[13px] font-extrabold text-gray-900">{prog.budget ? formatCurrency(prog.budget) : 'N/A'}</p>
+                      <p className="text-[13px] font-extrabold text-gray-900 truncate">{prog.budget ? formatCurrency(prog.budget) : 'N/A'}</p>
                     </div>
                   </div>
 
-                  <div className="flex justify-between items-center bg-gray-50 rounded-[1.2rem] p-3 mb-6">
-                    <div className="flex flex-col items-center">
+                  <div className="flex justify-between items-center gap-1 bg-gray-50 rounded-[1.2rem] p-3 mb-6">
+                    <div className="flex flex-col items-center min-w-0">
                       <span className="text-lg font-extrabold text-gray-900">{prog.campaigns?.length ?? 0}</span>
                       <span className="text-[9px] font-extrabold text-gray-500 uppercase tracking-wide">Camp.</span>
                     </div>
                     <div className="w-px h-8 bg-gray-200"></div>
-                    <div className="flex flex-col items-center">
+                    <div className="flex flex-col items-center min-w-0">
                       <span className="text-lg font-extrabold text-gray-900">{prog.events?.length ?? 0}</span>
                       <span className="text-[9px] font-extrabold text-gray-500 uppercase tracking-wide">Events</span>
                     </div>
                     <div className="w-px h-8 bg-gray-200"></div>
-                    <div className="flex flex-col items-center">
+                    <div className="flex flex-col items-center min-w-0">
                       <span className="text-lg font-extrabold text-gray-900">{prog.volunteers?.length ?? 0}</span>
                       <span className="text-[9px] font-extrabold text-gray-500 uppercase tracking-wide">Vols</span>
                     </div>
                     <div className="w-px h-8 bg-gray-200"></div>
-                    <div className="flex flex-col items-center">
+                    <div className="flex flex-col items-center min-w-0">
                       <span className="text-lg font-extrabold text-gray-900">{prog.beneficiaries ?? 0}</span>
                       <span className="text-[9px] font-extrabold text-gray-500 uppercase tracking-wide">Benfs</span>
                     </div>
@@ -470,16 +471,16 @@ export default function ProgramsPage() {
       {/* ==================================================== */}
       <AnimatePresence>
         {selectedProgram && (
-          <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
+          <div className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4">
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setSelectedProgram(null)} className="absolute inset-0 bg-gray-900/40 backdrop-blur-sm" />
             <motion.div
               initial={{ opacity: 0, scale: 0.95, y: 20 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.95, y: 20 }} transition={{ type: "spring", damping: 30, stiffness: 300 }}
-              className="relative w-full max-w-[800px] max-h-[90vh] bg-[#fafafa] rounded-[2.5rem] shadow-2xl z-[101] flex flex-col overflow-hidden"
+              className="relative w-full max-w-[800px] max-h-[90vh] bg-[#fafafa] rounded-[1.5rem] sm:rounded-[2.5rem] shadow-2xl z-[101] flex flex-col overflow-hidden"
             >
               {/* Modal Header / Banner */}
               <div
-                className={`relative h-40 w-full ${selectedProgram.coverImage ? "" : (selectedProgram.color || "bg-blue-100")
-                  } shrink-0 p-8 flex flex-col justify-end overflow-hidden`}
+                className={`relative min-h-[10rem] w-full ${selectedProgram.coverImage ? "" : (selectedProgram.color || "bg-blue-100")
+                  } shrink-0 p-4 pt-16 sm:p-8 flex flex-col justify-end overflow-hidden`}
               >
                 {selectedProgram.coverImage && (
                   <img
@@ -490,45 +491,45 @@ export default function ProgramsPage() {
                 )}
 
                 <div className="absolute inset-0 bg-black/20" />
-                <button onClick={() => setSelectedProgram(null)} className="absolute top-6 right-6 p-2 bg-white/50 hover:bg-white text-gray-800 rounded-full shadow-sm transition-all backdrop-blur-md"><X className="w-4 h-4" /></button>
-                <div className="absolute top-6 left-6">
+                <button onClick={() => setSelectedProgram(null)} className="absolute top-4 right-4 sm:top-6 sm:right-6 p-2 bg-white/50 hover:bg-white text-gray-800 rounded-full shadow-sm transition-all backdrop-blur-md"><X className="w-4 h-4" /></button>
+                <div className="absolute top-4 left-4 sm:top-6 sm:left-6">
                   <span className={`px-3 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-widest bg-white shadow-sm ${selectedProgram.textColor || 'text-blue-600'}`}>{selectedProgram.status}</span>
                 </div>
-                <div className="relative z-10 flex items-center gap-4">
-                  <div className="w-14 h-14 bg-white rounded-full flex items-center justify-center shadow-md">
+                <div className="relative z-10 flex items-center gap-3 sm:gap-4">
+                  <div className="w-12 h-12 sm:w-14 sm:h-14 shrink-0 bg-white rounded-full flex items-center justify-center shadow-md">
                     {selectedProgram.icon ? <selectedProgram.icon className={`w-7 h-7 ${selectedProgram.textColor}`} /> : <BookOpen className={`w-7 h-7 ${selectedProgram.textColor || 'text-blue-600'}`} />}
                   </div>
-                  <div>
-                    <h2 className="text-2xl font-extrabold text-gray-900 tracking-tight">{selectedProgram.name}</h2>
+                  <div className="min-w-0">
+                    <h2 className="text-xl sm:text-2xl font-extrabold text-gray-900 tracking-tight break-words">{selectedProgram.name}</h2>
                     <p className={`text-[12px] font-extrabold uppercase tracking-widest ${selectedProgram.textColor || 'text-blue-600'}`}>{selectedProgram.category}</p>
                   </div>
                 </div>
               </div>
 
               {/* Modal Scrollable Content */}
-              <div className="flex-1 overflow-y-auto custom-scrollbar p-8">
+              <div className="flex-1 overflow-y-auto custom-scrollbar p-4 sm:p-8">
 
                 {/* 1. Overview */}
                 <p className="text-[13px] font-bold text-gray-600 mb-6 leading-relaxed">{selectedProgram.description}</p>
-                <div className="grid grid-cols-2 gap-4 mb-8">
-                  <div className="bg-white rounded-[1.5rem] p-4 shadow-sm border border-gray-100">
+                <div className="grid grid-cols-2 gap-3 sm:gap-4 mb-8">
+                  <div className="bg-white rounded-[1.5rem] p-4 shadow-sm border border-gray-100 min-w-0">
                     <span className="text-[10px] font-extrabold text-gray-400 uppercase tracking-widest">Coordinator</span>
-                    <p className="text-[13px] font-bold text-gray-900">{selectedProgram.coordinator}</p>
+                    <p className="text-[13px] font-bold text-gray-900 break-words">{selectedProgram.coordinator}</p>
                   </div>
-                  <div className="bg-white rounded-[1.5rem] p-4 shadow-sm border border-gray-100">
+                  <div className="bg-white rounded-[1.5rem] p-4 shadow-sm border border-gray-100 min-w-0">
                     <span className="text-[10px] font-extrabold text-gray-400 uppercase tracking-widest">Budget</span>
-                    <p className="text-[13px] font-bold text-gray-900">{selectedProgram.budget ? formatCurrency(selectedProgram.budget) : 'N/A'}</p>
+                    <p className="text-[13px] font-bold text-gray-900 break-words">{selectedProgram.budget ? formatCurrency(selectedProgram.budget) : 'N/A'}</p>
                   </div>
                   <div className="bg-white rounded-[1.5rem] p-4 shadow-sm border border-gray-100 col-span-2">
                     <span className="text-[10px] font-extrabold text-gray-400 uppercase tracking-widest">Duration</span>
-                    <p className="text-[13px] font-bold text-gray-900">{selectedProgram.startDate} — {selectedProgram.endDate}</p>
+                    <p className="text-[13px] font-bold text-gray-900 break-words">{selectedProgram.startDate} — {selectedProgram.endDate}</p>
                   </div>
                 </div>
 
                 {/* 2. Statistics Widget */}
-                <div className="bg-white rounded-[2rem] p-6 shadow-sm border border-gray-100 mb-8">
+                <div className="bg-white rounded-[1.5rem] sm:rounded-[2rem] p-4 sm:p-6 shadow-sm border border-gray-100 mb-8">
                   <h4 className="text-[10px] font-extrabold text-gray-400 uppercase tracking-widest mb-4">Program Statistics</h4>
-                  <div className="grid grid-cols-4 gap-2 mb-6">
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-6">
                     <div className="flex flex-col items-center p-3 bg-purple-50 rounded-2xl">
                       <span className="text-xl font-extrabold text-purple-600">{selectedProgram.campaigns?.length ?? 0}</span>
                       <span className="text-[9px] font-extrabold text-gray-500 uppercase">Campaigns</span>
@@ -559,7 +560,7 @@ export default function ProgramsPage() {
 
                 {/* 3. Linked Assets */}
                 <div className="mb-8 flex flex-col gap-4">
-                  <div className="bg-white p-5 rounded-[2rem] border border-gray-100 shadow-sm">
+                  <div className="bg-white p-4 sm:p-5 rounded-[1.5rem] sm:rounded-[2rem] border border-gray-100 shadow-sm">
                     <h4 className="text-[10px] font-extrabold text-gray-400 uppercase tracking-widest mb-3 flex items-center gap-2"><Target className="w-3.5 h-3.5" /> Linked Campaigns</h4>
                     <div className="flex flex-col gap-3">
 
@@ -571,7 +572,7 @@ export default function ProgramsPage() {
                             key={campaign.id}
                             className="bg-green-50 border border-green-200 rounded-xl p-4"
                           >
-                            <div className="font-bold text-green-700">
+                            <div className="font-bold text-green-700 break-words">
                               {campaign.title}
                             </div>
 
@@ -593,7 +594,7 @@ export default function ProgramsPage() {
 
                     </div>
                   </div>
-                  <div className="bg-white p-5 rounded-[2rem] border border-gray-100 shadow-sm">
+                  <div className="bg-white p-4 sm:p-5 rounded-[1.5rem] sm:rounded-[2rem] border border-gray-100 shadow-sm">
                     <h4 className="text-[10px] font-extrabold text-gray-400 uppercase tracking-widest mb-3 flex items-center gap-2"><Calendar className="w-3.5 h-3.5" /> Linked Events</h4>
                     <div className="flex flex-col gap-3">
 
@@ -605,7 +606,7 @@ export default function ProgramsPage() {
                             key={event.id}
                             className="bg-orange-50 border border-orange-200 rounded-xl p-4"
                           >
-                            <div className="font-bold text-orange-700">
+                            <div className="font-bold text-orange-700 break-words">
                               {event.title}
                             </div>
 
@@ -635,7 +636,7 @@ export default function ProgramsPage() {
               </div>
 
               {/* Modal Footer Actions */}
-              <div className="p-4 border-t border-gray-100 bg-white shrink-0 grid grid-cols-2 gap-3">
+              <div className="p-4 border-t border-gray-100 bg-white shrink-0 grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <button onClick={() => { setSelectedProgram(null); handleEditClick(selectedProgram); }} className="py-3.5 bg-gray-50 border border-gray-200 rounded-full text-[12px] font-extrabold text-gray-600 hover:bg-gray-100 flex items-center justify-center gap-2"><Edit3 className="w-4 h-4" /> Edit Program</button>
                 <button className="py-3.5 bg-[#16A34A] text-white rounded-full text-[12px] font-extrabold shadow-[0_8px_20px_rgba(22,163,74,0.25)] hover:bg-[#15803d] flex items-center justify-center gap-2"><TrendingUp className="w-4 h-4" /> View Report</button>
               </div>
@@ -649,25 +650,25 @@ export default function ProgramsPage() {
       {/* ==================================================== */}
       <AnimatePresence>
         {isCreateModalOpen && (
-          <div className="fixed inset-0 z-[120] flex items-center justify-center p-4">
+          <div className="fixed inset-0 z-[120] flex items-center justify-center p-3 sm:p-4">
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setIsCreateModalOpen(false)} className="absolute inset-0 bg-gray-900/40 backdrop-blur-sm" />
             <motion.div
               initial={{ opacity: 0, scale: 0.95, y: 20 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.95, y: 20 }}
-              className="relative w-full max-w-4xl bg-white rounded-[2.5rem] shadow-2xl border border-gray-100 flex flex-col z-[121] overflow-hidden max-h-[90vh]"
+              className="relative w-full max-w-4xl bg-white rounded-[1.5rem] sm:rounded-[2.5rem] shadow-2xl border border-gray-100 flex flex-col z-[121] overflow-hidden max-h-[90vh]"
             >
-              <div className="flex items-center justify-between p-6 border-b border-gray-100 bg-gray-50/50 shrink-0">
-                <div>
-                  <h2 className="text-xl font-extrabold text-gray-900 tracking-tight">Create New Program</h2>
+              <div className="flex items-center justify-between gap-3 p-4 sm:p-6 border-b border-gray-100 bg-gray-50/50 shrink-0">
+                <div className="min-w-0">
+                  <h2 className="text-lg sm:text-xl font-extrabold text-gray-900 tracking-tight">Create New Program</h2>
                   <p className="text-[12px] font-bold text-gray-400 mt-1">Set up a foundational program framework.</p>
                 </div>
-                <button onClick={() => setIsCreateModalOpen(false)} className="p-2 text-gray-400 hover:text-gray-900 bg-white hover:bg-gray-50 rounded-full transition-colors border border-gray-200 shadow-sm"><X className="w-5 h-5" /></button>
+                <button onClick={() => setIsCreateModalOpen(false)} className="p-2 shrink-0 text-gray-400 hover:text-gray-900 bg-white hover:bg-gray-50 rounded-full transition-colors border border-gray-200 shadow-sm"><X className="w-5 h-5" /></button>
               </div>
 
-              <div className="flex-1 overflow-y-auto custom-scrollbar p-8">
-                <form className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="flex-1 overflow-y-auto custom-scrollbar p-4 sm:p-8">
+                <form className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
 
                   {/* Program Cover Image */}
-                  <div className="col-span-1 md:col-span-2 border-2 border-dashed border-gray-200 rounded-[2rem] p-8 flex flex-col items-center justify-center text-center bg-gray-50 hover:bg-green-50/50 transition-colors relative">
+                  <div className="col-span-1 md:col-span-2 border-2 border-dashed border-gray-200 rounded-[1.5rem] sm:rounded-[2rem] p-5 sm:p-8 flex flex-col items-center justify-center text-center bg-gray-50 hover:bg-green-50/50 transition-colors relative">
 
                     <div className="w-14 h-14 bg-white rounded-full shadow-sm flex items-center justify-center mb-3">
                       <UploadCloud className="w-6 h-6 text-[#16a34a]" />
@@ -698,7 +699,7 @@ export default function ProgramsPage() {
                         <img
                           src={coverImage}
                           alt="Program cover preview"
-                          className="w-full h-48 object-cover rounded-2xl border border-gray-200"
+                          className="w-full h-40 sm:h-48 object-cover rounded-2xl border border-gray-200"
                         />
 
                         <button
@@ -708,7 +709,7 @@ export default function ProgramsPage() {
                             setCoverImagePublicId("");
                             setCoverChanged(true);
                           }}
-                          className="mt-3 text-[11px] font-extrabold text-red-500 hover:text-red-600"
+                          className="mt-3 py-2 text-[11px] font-extrabold text-red-500 hover:text-red-600"
                         >
                           Remove Cover
                         </button>
@@ -717,57 +718,57 @@ export default function ProgramsPage() {
 
                   </div>
 
-                  <div className="space-y-1.5">
+                  <div className="space-y-1.5 min-w-0">
                     <label className="text-[11px] font-extrabold text-gray-500 uppercase tracking-widest">Program Name *</label>
-                    <input type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Health for All" className="w-full bg-white border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-sm font-bold focus:ring-2 focus:ring-[#16a34a]/20 outline-none" />
+                    <input type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Health for All" className="w-full bg-white border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-base sm:text-sm font-bold focus:ring-2 focus:ring-[#16a34a]/20 outline-none" />
                   </div>
 
-                  <div className="space-y-1.5">
+                  <div className="space-y-1.5 min-w-0">
                     <label className="text-[11px] font-extrabold text-gray-500 uppercase tracking-widest">Category *</label>
-                    <select value={category} onChange={(e) => setCategory(e.target.value)} className="w-full bg-white border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-sm font-bold focus:ring-2 focus:ring-[#16a34a]/20 outline-none appearance-none">
+                    <select value={category} onChange={(e) => setCategory(e.target.value)} className="w-full bg-white border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-base sm:text-sm font-bold focus:ring-2 focus:ring-[#16a34a]/20 outline-none appearance-none">
                       <option value="">Select a Category</option>
                       {programCategories.map(cat => <option key={cat} value={cat}>{cat}</option>)}
                     </select>
                   </div>
 
-                  <div className="space-y-1.5 col-span-1 md:col-span-2">
+                  <div className="space-y-1.5 col-span-1 md:col-span-2 min-w-0">
                     <label className="text-[11px] font-extrabold text-gray-500 uppercase tracking-widest">Description *</label>
-                    <textarea rows={3} value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Program objectives and overview..." className="w-full bg-white border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-sm font-bold focus:ring-2 focus:ring-[#16a34a]/20 outline-none resize-none custom-scrollbar" />
+                    <textarea rows={3} value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Program objectives and overview..." className="w-full bg-white border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-base sm:text-sm font-bold focus:ring-2 focus:ring-[#16a34a]/20 outline-none resize-none custom-scrollbar" />
                   </div>
 
-                  <div className="space-y-1.5">
+                  <div className="space-y-1.5 min-w-0">
                     <label className="text-[11px] font-extrabold text-gray-500 uppercase tracking-widest">Program Coordinator</label>
-                    <input type="text" value={coordinator} onChange={(e) => setCoordinator(e.target.value)} placeholder="Coordinator Name" className="w-full bg-white border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-sm font-bold focus:ring-2 focus:ring-[#16a34a]/20 outline-none" />
+                    <input type="text" value={coordinator} onChange={(e) => setCoordinator(e.target.value)} placeholder="Coordinator Name" className="w-full bg-white border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-base sm:text-sm font-bold focus:ring-2 focus:ring-[#16a34a]/20 outline-none" />
                   </div>
 
-                  <div className="space-y-1.5">
+                  <div className="space-y-1.5 min-w-0">
                     <label className="text-[11px] font-extrabold text-gray-500 uppercase tracking-widest">Program Manager</label>
-                    <input type="text" value={manager} onChange={(e) => setManager(e.target.value)} placeholder="Manager Name" className="w-full bg-white border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-sm font-bold focus:ring-2 focus:ring-[#16a34a]/20 outline-none" />
+                    <input type="text" value={manager} onChange={(e) => setManager(e.target.value)} placeholder="Manager Name" className="w-full bg-white border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-base sm:text-sm font-bold focus:ring-2 focus:ring-[#16a34a]/20 outline-none" />
                   </div>
 
-                  <div className="space-y-1.5">
+                  <div className="space-y-1.5 min-w-0">
                     <label className="text-[11px] font-extrabold text-gray-500 uppercase tracking-widest">Target Beneficiaries</label>
-                    <input type="number" value={beneficiaries} onChange={(e) => setBeneficiaries(Number(e.target.value))} placeholder="500" className="w-full bg-white border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-sm font-bold focus:ring-2 focus:ring-[#16a34a]/20 outline-none" />
+                    <input type="number" value={beneficiaries} onChange={(e) => setBeneficiaries(Number(e.target.value))} placeholder="500" className="w-full bg-white border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-base sm:text-sm font-bold focus:ring-2 focus:ring-[#16a34a]/20 outline-none" />
                   </div>
 
-                  <div className="space-y-1.5">
+                  <div className="space-y-1.5 min-w-0">
                     <label className="text-[11px] font-extrabold text-gray-500 uppercase tracking-widest">Estimated Budget (₹)</label>
-                    <input type="number" value={budget} onChange={(e) => setBudget(e.target.value)} placeholder="500000" className="w-full bg-white border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-sm font-bold focus:ring-2 focus:ring-[#16a34a]/20 outline-none" />
+                    <input type="number" value={budget} onChange={(e) => setBudget(e.target.value)} placeholder="500000" className="w-full bg-white border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-base sm:text-sm font-bold focus:ring-2 focus:ring-[#16a34a]/20 outline-none" />
                   </div>
 
-                  <div className="space-y-1.5">
+                  <div className="space-y-1.5 min-w-0">
                     <label className="text-[11px] font-extrabold text-gray-500 uppercase tracking-widest">Progress (%)</label>
-                    <input type="number" value={progress} onChange={(e) => setProgress(Number(e.target.value))} placeholder="0" min={0} max={100} className="w-full bg-white border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-sm font-bold focus:ring-2 focus:ring-[#16a34a]/20 outline-none" />
+                    <input type="number" value={progress} onChange={(e) => setProgress(Number(e.target.value))} placeholder="0" min={0} max={100} className="w-full bg-white border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-base sm:text-sm font-bold focus:ring-2 focus:ring-[#16a34a]/20 outline-none" />
                   </div>
 
-                  <div className="space-y-1.5">
+                  <div className="space-y-1.5 min-w-0">
                     <label className="text-[11px] font-extrabold text-gray-500 uppercase tracking-widest">Location Coverage</label>
-                    <input type="text" value={location} onChange={(e) => setLocation(e.target.value)} placeholder="e.g. Pan India" className="w-full bg-white border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-sm font-bold focus:ring-2 focus:ring-[#16a34a]/20 outline-none" />
+                    <input type="text" value={location} onChange={(e) => setLocation(e.target.value)} placeholder="e.g. Pan India" className="w-full bg-white border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-base sm:text-sm font-bold focus:ring-2 focus:ring-[#16a34a]/20 outline-none" />
                   </div>
 
-                  <div className="space-y-1.5">
+                  <div className="space-y-1.5 min-w-0">
                     <label className="text-[11px] font-extrabold text-gray-500 uppercase tracking-widest">Status</label>
-                    <select value={status} onChange={(e) => setStatus(e.target.value)} className="w-full bg-white border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-sm font-bold focus:ring-2 focus:ring-[#16a34a]/20 outline-none appearance-none">
+                    <select value={status} onChange={(e) => setStatus(e.target.value)} className="w-full bg-white border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-base sm:text-sm font-bold focus:ring-2 focus:ring-[#16a34a]/20 outline-none appearance-none">
                       <option value="UPCOMING">Upcoming</option>
                       <option value="ACTIVE">Active</option>
                       <option value="COMPLETED">Completed</option>
@@ -775,24 +776,24 @@ export default function ProgramsPage() {
                     </select>
                   </div>
 
-                  <div className="space-y-1.5">
+                  <div className="space-y-1.5 min-w-0">
                     <label className="text-[11px] font-extrabold text-gray-500 uppercase tracking-widest">Start Date</label>
-                    <input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} className="w-full bg-white border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-sm font-bold focus:ring-2 focus:ring-[#16a34a]/20 outline-none text-gray-600" />
+                    <input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} className="w-full bg-white border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-base sm:text-sm font-bold focus:ring-2 focus:ring-[#16a34a]/20 outline-none text-gray-600" />
                   </div>
 
-                  <div className="space-y-1.5">
+                  <div className="space-y-1.5 min-w-0">
                     <label className="text-[11px] font-extrabold text-gray-500 uppercase tracking-widest">End Date</label>
-                    <input type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} className="w-full bg-white border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-sm font-bold focus:ring-2 focus:ring-[#16a34a]/20 outline-none text-gray-600" />
+                    <input type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} className="w-full bg-white border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-base sm:text-sm font-bold focus:ring-2 focus:ring-[#16a34a]/20 outline-none text-gray-600" />
                   </div>
                 </form>
               </div>
 
-              <div className="p-6 border-t border-gray-100 bg-gray-50/50 shrink-0 flex justify-end gap-3">
-                <button onClick={() => setIsCreateModalOpen(false)} className="px-8 py-3.5 rounded-full font-bold text-[13px] text-gray-600 bg-white border border-gray-200 shadow-sm hover:bg-gray-50 transition-colors">Cancel</button>
+              <div className="p-4 sm:p-6 border-t border-gray-100 bg-gray-50/50 shrink-0 flex flex-col-reverse sm:flex-row sm:justify-end gap-3">
+                <button onClick={() => setIsCreateModalOpen(false)} className="w-full sm:w-auto px-8 py-3.5 rounded-full font-bold text-[13px] text-gray-600 bg-white border border-gray-200 shadow-sm hover:bg-gray-50 transition-colors">Cancel</button>
                 <button
                   type="button"
                   onClick={handleCreateProgram}
-                  className="px-10 py-3.5 rounded-full font-bold text-[13px] text-white bg-[#16A34A] hover:bg-[#15803d] shadow-[0_8px_20px_rgba(22,163,74,0.25)] transition-all flex items-center gap-2"
+                  className="w-full sm:w-auto justify-center px-10 py-3.5 rounded-full font-bold text-[13px] text-white bg-[#16A34A] hover:bg-[#15803d] shadow-[0_8px_20px_rgba(22,163,74,0.25)] transition-all flex items-center gap-2"
                 >
                   <CheckCircle2 className="w-4 h-4" />
                   Save Program
@@ -808,25 +809,25 @@ export default function ProgramsPage() {
       {/* ==================================================== */}
       <AnimatePresence>
         {isEditModalOpen && programToEdit && (
-          <div className="fixed inset-0 z-[120] flex items-center justify-center p-4">
+          <div className="fixed inset-0 z-[120] flex items-center justify-center p-3 sm:p-4">
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setIsEditModalOpen(false)} className="absolute inset-0 bg-gray-900/40 backdrop-blur-sm" />
             <motion.div
               initial={{ opacity: 0, scale: 0.95, y: 20 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.95, y: 20 }}
-              className="relative w-full max-w-4xl bg-white rounded-[2.5rem] shadow-2xl border border-gray-100 flex flex-col z-[121] overflow-hidden max-h-[90vh]"
+              className="relative w-full max-w-4xl bg-white rounded-[1.5rem] sm:rounded-[2.5rem] shadow-2xl border border-gray-100 flex flex-col z-[121] overflow-hidden max-h-[90vh]"
             >
-              <div className="flex items-center justify-between p-6 border-b border-gray-100 bg-gray-50/50 shrink-0">
-                <div>
-                  <h2 className="text-xl font-extrabold text-gray-900 tracking-tight">Edit Program</h2>
-                  <p className="text-[13px] font-bold text-gray-400 mt-1">ID: {programToEdit.id}</p>
+              <div className="flex items-center justify-between gap-3 p-4 sm:p-6 border-b border-gray-100 bg-gray-50/50 shrink-0">
+                <div className="min-w-0">
+                  <h2 className="text-lg sm:text-xl font-extrabold text-gray-900 tracking-tight">Edit Program</h2>
+                  <p className="text-[12px] sm:text-[13px] font-bold text-gray-400 mt-1 break-all">ID: {programToEdit.id}</p>
                 </div>
-                <button onClick={() => setIsEditModalOpen(false)} className="p-2 text-gray-400 hover:text-gray-900 bg-white hover:bg-gray-50 rounded-full transition-colors border border-gray-200 shadow-sm"><X className="w-5 h-5" /></button>
+                <button onClick={() => setIsEditModalOpen(false)} className="p-2 shrink-0 text-gray-400 hover:text-gray-900 bg-white hover:bg-gray-50 rounded-full transition-colors border border-gray-200 shadow-sm"><X className="w-5 h-5" /></button>
               </div>
 
-              <div className="flex-1 overflow-y-auto custom-scrollbar p-8">
-                <form className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="flex-1 overflow-y-auto custom-scrollbar p-4 sm:p-8">
+                <form className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
 
                   {/* Program Cover Image */}
-                  <div className="col-span-1 md:col-span-2 border-2 border-dashed border-gray-200 rounded-[2rem] p-8 flex flex-col items-center justify-center text-center bg-gray-50 hover:bg-orange-50/50 transition-colors relative">
+                  <div className="col-span-1 md:col-span-2 border-2 border-dashed border-gray-200 rounded-[1.5rem] sm:rounded-[2rem] p-5 sm:p-8 flex flex-col items-center justify-center text-center bg-gray-50 hover:bg-orange-50/50 transition-colors relative">
 
                     <div className="w-14 h-14 bg-white rounded-full shadow-sm flex items-center justify-center mb-3">
                       <UploadCloud className="w-6 h-6 text-[#f97316]" />
@@ -857,7 +858,7 @@ export default function ProgramsPage() {
                         <img
                           src={coverImage}
                           alt="Program cover preview"
-                          className="w-full h-48 object-cover rounded-2xl border border-gray-200"
+                          className="w-full h-40 sm:h-48 object-cover rounded-2xl border border-gray-200"
                         />
 
                         <button
@@ -867,7 +868,7 @@ export default function ProgramsPage() {
                             setCoverImagePublicId("");
                             setCoverChanged(true);
                           }}
-                          className="mt-3 text-[11px] font-extrabold text-red-500 hover:text-red-600"
+                          className="mt-3 py-2 text-[11px] font-extrabold text-red-500 hover:text-red-600"
                         >
                           Remove Cover
                         </button>
@@ -881,47 +882,47 @@ export default function ProgramsPage() {
                     <h4 className="text-[12px] font-extrabold text-gray-900 uppercase tracking-widest border-b border-gray-100 pb-2 mb-4">Basic Information</h4>
                   </div>
 
-                  <div className="space-y-1.5">
+                  <div className="space-y-1.5 min-w-0">
                     <label className="text-[11px] font-extrabold text-gray-500 uppercase tracking-widest">Program Name *</label>
-                    <input type="text" value={name} onChange={(e) => setName(e.target.value)} className="w-full bg-gray-50 border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-sm font-bold focus:ring-2 focus:ring-[#f97316]/20 outline-none" />
+                    <input type="text" value={name} onChange={(e) => setName(e.target.value)} className="w-full bg-gray-50 border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-base sm:text-sm font-bold focus:ring-2 focus:ring-[#f97316]/20 outline-none" />
                   </div>
-                  <div className="space-y-1.5">
+                  <div className="space-y-1.5 min-w-0">
                     <label className="text-[11px] font-extrabold text-gray-500 uppercase tracking-widest">Category *</label>
-                    <select value={category} onChange={(e) => setCategory(e.target.value)} className="w-full bg-gray-50 border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-sm font-bold focus:ring-2 focus:ring-[#f97316]/20 outline-none appearance-none">
+                    <select value={category} onChange={(e) => setCategory(e.target.value)} className="w-full bg-gray-50 border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-base sm:text-sm font-bold focus:ring-2 focus:ring-[#f97316]/20 outline-none appearance-none">
                       <option value="">Select a Category</option>
                       {programCategories.map(cat => <option key={cat} value={cat}>{cat}</option>)}
                     </select>
                   </div>
-                  <div className="space-y-1.5 col-span-1 md:col-span-2">
+                  <div className="space-y-1.5 col-span-1 md:col-span-2 min-w-0">
                     <label className="text-[11px] font-extrabold text-gray-500 uppercase tracking-widest">Description *</label>
-                    <textarea rows={3} value={description} onChange={(e) => setDescription(e.target.value)} className="w-full bg-gray-50 border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-sm font-bold focus:ring-2 focus:ring-[#f97316]/20 outline-none resize-none custom-scrollbar" />
+                    <textarea rows={3} value={description} onChange={(e) => setDescription(e.target.value)} className="w-full bg-gray-50 border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-base sm:text-sm font-bold focus:ring-2 focus:ring-[#f97316]/20 outline-none resize-none custom-scrollbar" />
                   </div>
-                  <div className="space-y-1.5">
+                  <div className="space-y-1.5 min-w-0">
                     <label className="text-[11px] font-extrabold text-gray-500 uppercase tracking-widest">Program Coordinator</label>
-                    <input type="text" value={coordinator} onChange={(e) => setCoordinator(e.target.value)} className="w-full bg-gray-50 border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-sm font-bold focus:ring-2 focus:ring-[#f97316]/20 outline-none" />
+                    <input type="text" value={coordinator} onChange={(e) => setCoordinator(e.target.value)} className="w-full bg-gray-50 border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-base sm:text-sm font-bold focus:ring-2 focus:ring-[#f97316]/20 outline-none" />
                   </div>
-                  <div className="space-y-1.5">
+                  <div className="space-y-1.5 min-w-0">
                     <label className="text-[11px] font-extrabold text-gray-500 uppercase tracking-widest">Program Manager</label>
-                    <input type="text" value={manager} onChange={(e) => setManager(e.target.value)} className="w-full bg-gray-50 border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-sm font-bold focus:ring-2 focus:ring-[#f97316]/20 outline-none" />
+                    <input type="text" value={manager} onChange={(e) => setManager(e.target.value)} className="w-full bg-gray-50 border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-base sm:text-sm font-bold focus:ring-2 focus:ring-[#f97316]/20 outline-none" />
                   </div>
-                  <div className="space-y-1.5">
+                  <div className="space-y-1.5 min-w-0">
                     <label className="text-[11px] font-extrabold text-gray-500 uppercase tracking-widest">Estimated Budget (₹)</label>
-                    <input type="number" value={budget} onChange={(e) => setBudget(e.target.value)} className="w-full bg-gray-50 border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-sm font-bold focus:ring-2 focus:ring-[#f97316]/20 outline-none" />
+                    <input type="number" value={budget} onChange={(e) => setBudget(e.target.value)} className="w-full bg-gray-50 border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-base sm:text-sm font-bold focus:ring-2 focus:ring-[#f97316]/20 outline-none" />
                   </div>
 
-                  <div className="space-y-1.5">
+                  <div className="space-y-1.5 min-w-0">
                     <label className="text-[11px] font-extrabold text-gray-500 uppercase tracking-widest">Progress (%)</label>
-                    <input type="number" value={progress} onChange={(e) => setProgress(Number(e.target.value))} min={0} max={100} className="w-full bg-gray-50 border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-sm font-bold focus:ring-2 focus:ring-[#f97316]/20 outline-none" />
+                    <input type="number" value={progress} onChange={(e) => setProgress(Number(e.target.value))} min={0} max={100} className="w-full bg-gray-50 border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-base sm:text-sm font-bold focus:ring-2 focus:ring-[#f97316]/20 outline-none" />
                   </div>
 
-                  <div className="space-y-1.5">
+                  <div className="space-y-1.5 min-w-0">
                     <label className="text-[11px] font-extrabold text-gray-500 uppercase tracking-widest">Location Coverage</label>
-                    <input type="text" value={location} onChange={(e) => setLocation(e.target.value)} className="w-full bg-gray-50 border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-sm font-bold focus:ring-2 focus:ring-[#f97316]/20 outline-none" />
+                    <input type="text" value={location} onChange={(e) => setLocation(e.target.value)} className="w-full bg-gray-50 border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-base sm:text-sm font-bold focus:ring-2 focus:ring-[#f97316]/20 outline-none" />
                   </div>
 
-                  <div className="space-y-1.5">
+                  <div className="space-y-1.5 min-w-0">
                     <label className="text-[11px] font-extrabold text-gray-500 uppercase tracking-widest">Status</label>
-                    <select value={status} onChange={(e) => setStatus(e.target.value)} className="w-full bg-gray-50 border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-sm font-bold focus:ring-2 focus:ring-[#f97316]/20 outline-none appearance-none">
+                    <select value={status} onChange={(e) => setStatus(e.target.value)} className="w-full bg-gray-50 border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-base sm:text-sm font-bold focus:ring-2 focus:ring-[#f97316]/20 outline-none appearance-none">
                       <option value="UPCOMING">Upcoming</option>
                       <option value="ACTIVE">Active</option>
                       <option value="COMPLETED">Completed</option>
@@ -929,20 +930,20 @@ export default function ProgramsPage() {
                     </select>
                   </div>
 
-                  <div className="space-y-1.5">
+                  <div className="space-y-1.5 min-w-0">
                     <label className="text-[11px] font-extrabold text-gray-500 uppercase tracking-widest">Start Date</label>
-                    <input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} className="w-full bg-gray-50 border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-sm font-bold focus:ring-2 focus:ring-[#f97316]/20 outline-none text-gray-600" />
+                    <input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} className="w-full bg-gray-50 border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-base sm:text-sm font-bold focus:ring-2 focus:ring-[#f97316]/20 outline-none text-gray-600" />
                   </div>
-                  <div className="space-y-1.5">
+                  <div className="space-y-1.5 min-w-0">
                     <label className="text-[11px] font-extrabold text-gray-500 uppercase tracking-widest">End Date</label>
-                    <input type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} className="w-full bg-gray-50 border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-sm font-bold focus:ring-2 focus:ring-[#f97316]/20 outline-none text-gray-600" />
+                    <input type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} className="w-full bg-gray-50 border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-base sm:text-sm font-bold focus:ring-2 focus:ring-[#f97316]/20 outline-none text-gray-600" />
                   </div>
                 </form>
               </div>
 
-              <div className="p-6 border-t border-gray-100 bg-gray-50/50 shrink-0 flex justify-end gap-3">
-                <button onClick={() => setIsEditModalOpen(false)} className="px-8 py-3.5 rounded-full font-bold text-[13px] text-gray-600 bg-white border border-gray-200 shadow-sm hover:bg-gray-50 transition-colors">Cancel</button>
-                <button type="button" onClick={handleUpdateProgram} className="px-10 py-3.5 rounded-full font-bold text-[13px] text-white bg-[#f97316] hover:bg-[#ea580c] shadow-[0_8px_20px_rgba(249,115,22,0.25)] transition-all flex items-center gap-2">
+              <div className="p-4 sm:p-6 border-t border-gray-100 bg-gray-50/50 shrink-0 flex flex-col-reverse sm:flex-row sm:justify-end gap-3">
+                <button onClick={() => setIsEditModalOpen(false)} className="w-full sm:w-auto px-8 py-3.5 rounded-full font-bold text-[13px] text-gray-600 bg-white border border-gray-200 shadow-sm hover:bg-gray-50 transition-colors">Cancel</button>
+                <button type="button" onClick={handleUpdateProgram} className="w-full sm:w-auto justify-center px-10 py-3.5 rounded-full font-bold text-[13px] text-white bg-[#f97316] hover:bg-[#ea580c] shadow-[0_8px_20px_rgba(249,115,22,0.25)] transition-all flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4" /> Save Changes
                 </button>
               </div>
@@ -960,9 +961,9 @@ export default function ProgramsPage() {
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setIsDeleteModalOpen(false)} className="absolute inset-0 bg-gray-900/40 backdrop-blur-sm" />
             <motion.div
               initial={{ opacity: 0, scale: 0.95, y: 20 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.95, y: 20 }}
-              className="relative w-full max-w-sm bg-white rounded-[2rem] p-8 shadow-[0_20px_60px_rgba(0,0,0,0.1)] border border-gray-100 flex flex-col items-center text-center z-[1000]"
+              className="relative w-full max-w-sm max-h-[90vh] overflow-y-auto bg-white rounded-[1.5rem] sm:rounded-[2rem] p-6 sm:p-8 shadow-[0_20px_60px_rgba(0,0,0,0.1)] border border-gray-100 flex flex-col items-center text-center z-[1000]"
             >
-              <button onClick={() => setIsDeleteModalOpen(false)} className="absolute top-6 right-6 text-gray-400 hover:text-gray-900 transition-colors">
+              <button onClick={() => setIsDeleteModalOpen(false)} className="absolute top-4 right-4 sm:top-6 sm:right-6 p-1 text-gray-400 hover:text-gray-900 transition-colors">
                 <X className="w-5 h-5" />
               </button>
 
@@ -971,7 +972,7 @@ export default function ProgramsPage() {
               </div>
 
               <h3 className="text-xl font-extrabold text-gray-900 mb-2">Delete Program?</h3>
-              <p className="text-[13px] font-bold text-gray-500 mb-8 leading-relaxed">
+              <p className="text-[13px] font-bold text-gray-500 mb-8 leading-relaxed break-words">
                 Are you sure you want to completely delete the <strong className="text-gray-800">{programToDelete.name}</strong> program? This will detach all linked campaigns and events.
               </p>
 

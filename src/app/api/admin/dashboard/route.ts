@@ -138,9 +138,23 @@ export async function GET(req: NextRequest) {
     }
 
     const { admin } = auth;
+    // Calculate today's date using Indian Standard Time
+    const todayIST = new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Asia/Kolkata",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    }).format(new Date());
 
+    const startOfToday = new Date(
+      `${todayIST}T00:00:00+05:30`
+    );
+
+    const startOfTomorrow = new Date(
+      startOfToday.getTime() + 24 * 60 * 60 * 1000
+    );
     // Dashboard Statistics
-   const [
+    const [
       totalUsers,
       totalVolunteers,
       totalPrograms,
@@ -195,9 +209,7 @@ export async function GET(req: NextRequest) {
         },
       }),
 
-      // -----------------------------------------
-      // Gallery - Total Media
-      // -----------------------------------------
+      // Old Total Media query
       prisma.galleryMedia.count({
         where: {
           galleryPost: {
@@ -207,10 +219,7 @@ export async function GET(req: NextRequest) {
         },
       }),
 
-      // -----------------------------------------
-      // Gallery - Recent Uploads
-      // Last 30 days
-      // -----------------------------------------
+      // Old Recent Uploads query
       prisma.galleryMedia.count({
         where: {
           createdAt: {
@@ -327,7 +336,7 @@ export async function GET(req: NextRequest) {
         totalDonations: donation._sum.amount ?? 0,
       },
 
-          activities,
+      activities,
 
       recentDonations,
 
@@ -337,11 +346,11 @@ export async function GET(req: NextRequest) {
 
         latestUpload: latestGalleryPost
           ? {
-              id: latestGalleryPost.id,
-              title: latestGalleryPost.title,
-              imageUrl: latestGalleryPost.thumbnailUrl,
-              createdAt: latestGalleryPost.createdAt,
-            }
+            id: latestGalleryPost.id,
+            title: latestGalleryPost.title,
+            imageUrl: latestGalleryPost.thumbnailUrl,
+            createdAt: latestGalleryPost.createdAt,
+          }
           : null,
       },
 

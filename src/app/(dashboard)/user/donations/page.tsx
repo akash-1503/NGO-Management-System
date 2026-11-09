@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useState } from "react";
@@ -105,11 +104,11 @@ export default function DonationHistoryPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#F9F8F3] px-4 py-8 md:px-8">
-      <div className="mx-auto max-w-6xl">
-        <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <h1 className="text-3xl font-extrabold text-gray-900">
+    <main className="min-h-screen w-full min-w-0 bg-[#F9F8F3] px-4 py-6 sm:px-6 sm:py-8 md:px-8">
+      <div className="mx-auto w-full min-w-0 max-w-6xl">
+        <div className="mb-6 sm:mb-8 flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-4">
+          <div className="min-w-0">
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900">
               My Donations
             </h1>
             <p className="mt-2 text-sm text-gray-600">
@@ -119,7 +118,7 @@ export default function DonationHistoryPage() {
 
           <a
             href="/user/donate"
-            className="inline-flex items-center gap-2 rounded-xl bg-green-600 px-4 py-3 font-bold text-white hover:bg-green-700"
+            className="inline-flex w-full sm:w-auto justify-center items-center gap-2 rounded-xl bg-green-600 px-4 py-3 font-bold text-white hover:bg-green-700"
           >
             <Heart className="h-4 w-4" />
             Make a Donation
@@ -129,7 +128,7 @@ export default function DonationHistoryPage() {
         {error && (
           <div
             role="alert"
-            className="mb-5 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
+            className="mb-5 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700 break-words"
           >
             {error}
           </div>
@@ -140,7 +139,7 @@ export default function DonationHistoryPage() {
             Loading your donations...
           </div>
         ) : donations.length === 0 ? (
-          <div className="rounded-2xl bg-white p-10 text-center shadow-sm">
+          <div className="rounded-2xl bg-white p-6 sm:p-10 text-center shadow-sm">
             <Heart className="mx-auto mb-3 h-10 w-10 text-green-600" />
             <h2 className="text-lg font-bold text-gray-900">
               No donations yet
@@ -151,89 +150,176 @@ export default function DonationHistoryPage() {
             </p>
           </div>
         ) : (
-          <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[760px] text-left text-sm">
-                <thead className="bg-gray-50 text-xs uppercase text-gray-500">
-                  <tr>
-                    <th className="px-5 py-4">Date</th>
-                    <th className="px-5 py-4">Campaign</th>
-                    <th className="px-5 py-4">Amount</th>
-                    <th className="px-5 py-4">Payment</th>
-                    <th className="px-5 py-4">Status</th>
-                    <th className="px-5 py-4">Receipt</th>
-                  </tr>
-                </thead>
+          <>
+            {/* Tablet / desktop table (md and up) */}
+            <div className="hidden md:block overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[760px] text-left text-sm">
+                  <thead className="bg-gray-50 text-xs uppercase text-gray-500">
+                    <tr>
+                      <th className="px-5 py-4">Date</th>
+                      <th className="px-5 py-4">Campaign</th>
+                      <th className="px-5 py-4">Amount</th>
+                      <th className="px-5 py-4">Payment</th>
+                      <th className="px-5 py-4">Status</th>
+                      <th className="px-5 py-4">Receipt</th>
+                    </tr>
+                  </thead>
 
-                <tbody className="divide-y divide-gray-100">
-                  {donations.map((donation) => (
-                    <tr key={donation.id} className="hover:bg-gray-50">
-                      <td className="whitespace-nowrap px-5 py-4 text-gray-600">
+                  <tbody className="divide-y divide-gray-100">
+                    {donations.map((donation) => (
+                      <tr key={donation.id} className="hover:bg-gray-50">
+                        <td className="whitespace-nowrap px-5 py-4 text-gray-600">
+                          {new Date(donation.donatedAt).toLocaleDateString(
+                            "en-IN"
+                          )}
+                        </td>
+
+                        <td className="px-5 py-4 font-medium text-gray-900">
+                          {donation.campaign?.title || "General Donation"}
+                        </td>
+
+                        <td className="whitespace-nowrap px-5 py-4 font-bold text-gray-900">
+                          {donation.amount.toLocaleString("en-IN", {
+                            style: "currency",
+                            currency: "INR",
+                          })}
+                        </td>
+
+                        <td className="px-5 py-4 text-gray-600">
+                          {donation.paymentMethod || donation.donationMode}
+                        </td>
+
+                        <td className="px-5 py-4">
+                          <span
+                            className={`rounded-full px-3 py-1 text-xs font-bold ${
+                              donation.status === "SUCCESS"
+                                ? "bg-green-100 text-green-700"
+                                : donation.status === "PENDING"
+                                  ? "bg-amber-100 text-amber-700"
+                                  : donation.status === "REFUNDED"
+                                    ? "bg-purple-100 text-purple-700"
+                                    : "bg-red-100 text-red-700"
+                            }`}
+                          >
+                            {donation.status}
+                          </span>
+                        </td>
+
+                        <td className="px-5 py-4">
+                          {donation.status === "SUCCESS" ? (
+                            <button
+                              type="button"
+                              onClick={() => void downloadReceipt(donation)}
+                              disabled={downloadingId !== null}
+                              className="inline-flex items-center gap-2 rounded-lg bg-green-600 px-3 py-2 font-bold text-white hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-60"
+                            >
+                              {downloadingId === donation.id ? (
+                                <RefreshCw className="h-4 w-4 animate-spin" />
+                              ) : (
+                                <Download className="h-4 w-4" />
+                              )}
+                              {downloadingId === donation.id
+                                ? "Generating..."
+                                : "Download PDF"}
+                            </button>
+                          ) : (
+                            <span className="text-xs text-gray-400">
+                              Available after success
+                            </span>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            {/* Mobile card list (below md) — same data and receipt action as the table */}
+            <div className="md:hidden flex flex-col gap-4">
+              {donations.map((donation) => (
+                <article
+                  key={donation.id}
+                  className="min-w-0 rounded-2xl border border-gray-200 bg-white p-4 shadow-sm"
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="font-bold text-gray-900 break-words">
+                        {donation.campaign?.title || "General Donation"}
+                      </p>
+                      <p className="mt-0.5 text-xs text-gray-500">
                         {new Date(donation.donatedAt).toLocaleDateString(
                           "en-IN"
                         )}
-                      </td>
+                      </p>
+                    </div>
 
-                      <td className="px-5 py-4 font-medium text-gray-900">
-                        {donation.campaign?.title || "General Donation"}
-                      </td>
+                    <span
+                      className={`shrink-0 rounded-full px-3 py-1 text-xs font-bold ${
+                        donation.status === "SUCCESS"
+                          ? "bg-green-100 text-green-700"
+                          : donation.status === "PENDING"
+                            ? "bg-amber-100 text-amber-700"
+                            : donation.status === "REFUNDED"
+                              ? "bg-purple-100 text-purple-700"
+                              : "bg-red-100 text-red-700"
+                      }`}
+                    >
+                      {donation.status}
+                    </span>
+                  </div>
 
-                      <td className="whitespace-nowrap px-5 py-4 font-bold text-gray-900">
+                  <div className="mt-4 grid grid-cols-2 gap-3 border-t border-gray-100 pt-4 text-sm">
+                    <div className="min-w-0">
+                      <p className="text-xs font-semibold uppercase tracking-wide text-gray-400">
+                        Amount
+                      </p>
+                      <p className="mt-0.5 font-bold text-gray-900">
                         {donation.amount.toLocaleString("en-IN", {
                           style: "currency",
                           currency: "INR",
                         })}
-                      </td>
+                      </p>
+                    </div>
 
-                      <td className="px-5 py-4 text-gray-600">
+                    <div className="min-w-0">
+                      <p className="text-xs font-semibold uppercase tracking-wide text-gray-400">
+                        Payment
+                      </p>
+                      <p className="mt-0.5 text-gray-600 break-words">
                         {donation.paymentMethod || donation.donationMode}
-                      </td>
+                      </p>
+                    </div>
+                  </div>
 
-                      <td className="px-5 py-4">
-                        <span
-                          className={`rounded-full px-3 py-1 text-xs font-bold ${
-                            donation.status === "SUCCESS"
-                              ? "bg-green-100 text-green-700"
-                              : donation.status === "PENDING"
-                                ? "bg-amber-100 text-amber-700"
-                                : donation.status === "REFUNDED"
-                                  ? "bg-purple-100 text-purple-700"
-                                  : "bg-red-100 text-red-700"
-                          }`}
-                        >
-                          {donation.status}
-                        </span>
-                      </td>
-
-                      <td className="px-5 py-4">
-                        {donation.status === "SUCCESS" ? (
-                          <button
-                            type="button"
-                            onClick={() => void downloadReceipt(donation)}
-                            disabled={downloadingId !== null}
-                            className="inline-flex items-center gap-2 rounded-lg bg-green-600 px-3 py-2 font-bold text-white hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-60"
-                          >
-                            {downloadingId === donation.id ? (
-                              <RefreshCw className="h-4 w-4 animate-spin" />
-                            ) : (
-                              <Download className="h-4 w-4" />
-                            )}
-                            {downloadingId === donation.id
-                              ? "Generating..."
-                              : "Download PDF"}
-                          </button>
+                  <div className="mt-4">
+                    {donation.status === "SUCCESS" ? (
+                      <button
+                        type="button"
+                        onClick={() => void downloadReceipt(donation)}
+                        disabled={downloadingId !== null}
+                        className="inline-flex w-full justify-center items-center gap-2 rounded-lg bg-green-600 px-3 py-3 text-sm font-bold text-white hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-60"
+                      >
+                        {downloadingId === donation.id ? (
+                          <RefreshCw className="h-4 w-4 animate-spin" />
                         ) : (
-                          <span className="text-xs text-gray-400">
-                            Available after success
-                          </span>
+                          <Download className="h-4 w-4" />
                         )}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+                        {downloadingId === donation.id
+                          ? "Generating..."
+                          : "Download PDF"}
+                      </button>
+                    ) : (
+                      <span className="text-xs text-gray-400">
+                        Available after success
+                      </span>
+                    )}
+                  </div>
+                </article>
+              ))}
             </div>
-          </div>
+          </>
         )}
       </div>
     </main>

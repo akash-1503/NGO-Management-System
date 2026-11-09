@@ -529,12 +529,12 @@ export default function DonationsPage() {
     });
 
   return (
-    <div className="relative min-h-[80vh] flex flex-col gap-8 pb-10">
+    <div className="relative w-full min-w-0 min-h-[80vh] flex flex-col gap-6 sm:gap-8 pb-10">
 
       {/* --- CORNER BACKGROUND MOTIFS --- */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden z-0">
         {/* Top-Right Motif: Dotted Arc & Orange Airplane */}
-        <div className="absolute top-0 right-10 w-64 h-64 opacity-50 mix-blend-multiply">
+        <div className="absolute top-0 right-0 sm:right-10 w-40 h-40 sm:w-64 sm:h-64 opacity-50 mix-blend-multiply">
           <svg className="absolute w-full h-full" viewBox="0 0 200 200" fill="none">
             <path d="M 0 200 C 50 100, 150 100, 200 0" stroke="#f97316" strokeWidth="2" strokeDasharray="6 6" strokeLinecap="round" opacity="0.4" />
           </svg>
@@ -546,7 +546,7 @@ export default function DonationsPage() {
           </motion.div>
         </div>
         {/* Top-Left Motif: Dotted Arc & Green Airplane */}
-        <div className="absolute top-10 left-10 w-48 h-48 opacity-40 mix-blend-multiply">
+        <div className="absolute top-10 left-0 sm:left-10 w-32 h-32 sm:w-48 sm:h-48 opacity-40 mix-blend-multiply">
           <svg className="absolute w-full h-full" viewBox="0 0 200 200" fill="none">
             <path d="M 200 200 C 150 100, 50 100, 0 0" stroke="#16a34a" strokeWidth="2" strokeDasharray="4 6" strokeLinecap="round" opacity="0.4" />
           </svg>
@@ -560,18 +560,18 @@ export default function DonationsPage() {
 
       {/* --- PAGE HEADER --- */}
       <div className="relative z-10 flex flex-col md:flex-row md:items-end justify-between gap-4">
-        <div>
-          <motion.h1 initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="text-3xl font-extrabold text-gray-900 tracking-tight">
+        <div className="min-w-0">
+          <motion.h1 initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="text-2xl sm:text-3xl font-extrabold text-gray-900 tracking-tight">
             Donation Management
           </motion.h1>
-          <motion.p initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="text-[13px] font-bold text-gray-400 mt-1">
+          <motion.p initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="text-[12px] sm:text-[13px] font-bold text-gray-400 mt-1">
             Track, verify, and manage all organizational financial contributions.
           </motion.p>
         </div>
-        <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.2 }} className="flex gap-3">
+        <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.2 }} className="flex gap-3 w-full md:w-auto">
           <button
             onClick={() => setIsAddModalOpen(true)}
-            className="flex items-center gap-2 px-6 py-3.5 bg-[#16A34A] rounded-full font-bold text-[13px] text-white shadow-[0_8px_20px_rgba(22,163,74,0.25)] hover:bg-[#15803d] hover:shadow-[0_8px_20px_rgba(22,163,74,0.4)] transition-all transform hover:-translate-y-0.5"
+            className="w-full md:w-auto justify-center flex items-center gap-2 px-5 sm:px-6 py-3.5 min-h-[44px] bg-[#16A34A] rounded-full font-bold text-[13px] text-white shadow-[0_8px_20px_rgba(22,163,74,0.25)] hover:bg-[#15803d] hover:shadow-[0_8px_20px_rgba(22,163,74,0.4)] transition-all transform hover:-translate-y-0.5"
           >
             <Plus className="w-4 h-4" /> Add Offline Donation
           </button>
@@ -580,10 +580,10 @@ export default function DonationsPage() {
 
       {/* --- ERROR BANNER --- */}
       {error && (
-        <div className="relative z-10 flex items-center gap-3 p-4 rounded-2xl bg-red-50 border border-red-100 text-red-600">
-          <AlertCircle className="w-5 h-5" />
+        <div className="relative z-10 flex items-start sm:items-center gap-3 p-4 rounded-2xl bg-red-50 border border-red-100 text-red-600">
+          <AlertCircle className="w-5 h-5 shrink-0" />
 
-          <p className="text-sm font-bold">
+          <p className="text-sm font-bold break-words min-w-0">
             {error}
           </p>
         </div>
@@ -593,21 +593,21 @@ export default function DonationsPage() {
           ONLINE / OFFLINE DONATION COMPARTMENTS
       ==================================================== */}
 
-      <div className="relative z-10 grid grid-cols-1 md:grid-cols-2 gap-5">
+      <div className="relative z-10 grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-5">
 
         {/* ONLINE */}
         <motion.button
           type="button"
           onClick={() => setActiveTab("ONLINE")}
           whileHover={{ y: -2 }}
-          className={`text-left p-6 rounded-[2rem] border transition-all ${activeTab === "ONLINE"
+          className={`text-left p-4 sm:p-6 rounded-[1.5rem] sm:rounded-[2rem] border transition-all ${activeTab === "ONLINE"
             ? "bg-green-50 border-[#16a34a] shadow-[0_8px_30px_rgba(22,163,74,0.12)]"
             : "bg-white/80 border-white/60 shadow-sm hover:border-green-200"
             }`}
         >
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-3">
 
-            <div>
+            <div className="min-w-0">
               <p className="text-[11px] font-extrabold uppercase tracking-widest text-gray-400">
                 Online Donations
               </p>
@@ -621,18 +621,18 @@ export default function DonationsPage() {
               </p>
             </div>
 
-            <div className="w-12 h-12 rounded-2xl bg-green-100 flex items-center justify-center">
+            <div className="w-12 h-12 shrink-0 rounded-2xl bg-green-100 flex items-center justify-center">
               <CreditCard className="w-5 h-5 text-[#16a34a]" />
             </div>
 
           </div>
 
-          <div className="mt-5 pt-4 border-t border-green-100">
+          <div className="mt-4 sm:mt-5 pt-4 border-t border-green-100">
             <p className="text-[11px] font-extrabold uppercase tracking-widest text-gray-400">
               Total Received
             </p>
 
-            <p className="text-xl font-extrabold text-[#16a34a] mt-1">
+            <p className="text-lg sm:text-xl font-extrabold text-[#16a34a] mt-1 break-words">
               {formatCurrency(onlineAmount)}
             </p>
           </div>
@@ -644,14 +644,14 @@ export default function DonationsPage() {
           type="button"
           onClick={() => setActiveTab("OFFLINE")}
           whileHover={{ y: -2 }}
-          className={`text-left p-6 rounded-[2rem] border transition-all ${activeTab === "OFFLINE"
+          className={`text-left p-4 sm:p-6 rounded-[1.5rem] sm:rounded-[2rem] border transition-all ${activeTab === "OFFLINE"
             ? "bg-orange-50 border-[#f97316] shadow-[0_8px_30px_rgba(249,115,22,0.12)]"
             : "bg-white/80 border-white/60 shadow-sm hover:border-orange-200"
             }`}
         >
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-3">
 
-            <div>
+            <div className="min-w-0">
               <p className="text-[11px] font-extrabold uppercase tracking-widest text-gray-400">
                 Offline Donations
               </p>
@@ -665,18 +665,18 @@ export default function DonationsPage() {
               </p>
             </div>
 
-            <div className="w-12 h-12 rounded-2xl bg-orange-100 flex items-center justify-center">
+            <div className="w-12 h-12 shrink-0 rounded-2xl bg-orange-100 flex items-center justify-center">
               <Banknote className="w-5 h-5 text-[#f97316]" />
             </div>
 
           </div>
 
-          <div className="mt-5 pt-4 border-t border-orange-100">
+          <div className="mt-4 sm:mt-5 pt-4 border-t border-orange-100">
             <p className="text-[11px] font-extrabold uppercase tracking-widest text-gray-400">
               Total Received
             </p>
 
-            <p className="text-xl font-extrabold text-[#f97316] mt-1">
+            <p className="text-lg sm:text-xl font-extrabold text-[#f97316] mt-1 break-words">
               {formatCurrency(offlineAmount)}
             </p>
           </div>
@@ -685,8 +685,8 @@ export default function DonationsPage() {
       </div>
 
       {/* --- DONATIONS TABLE --- */}
-      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }} className="relative z-10 bg-white/80 backdrop-blur-2xl rounded-[2.5rem] border border-white/60 shadow-[0_8px_30px_rgb(0,0,0,0.06)] overflow-hidden">
-        <div className="overflow-x-auto custom-scrollbar min-h-[400px]">
+      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }} className="relative z-10 w-full min-w-0 bg-white/80 backdrop-blur-2xl rounded-[1.5rem] sm:rounded-[2.5rem] border border-white/60 shadow-[0_8px_30px_rgb(0,0,0,0.06)] overflow-hidden">
+        <div className="overflow-x-auto custom-scrollbar min-h-[300px] sm:min-h-[400px]">
           {loading ? (
             <div className="py-20 text-center">
               <p className="text-[13px] font-bold text-gray-400">
@@ -695,33 +695,35 @@ export default function DonationsPage() {
             </div>
           ) : (
             <>
+              {/* Desktop / tablet table (md and up) */}
+              <div className="hidden md:block overflow-x-auto custom-scrollbar">
               <table className="w-full text-left border-collapse whitespace-nowrap">
                 <thead>
                   <tr className="border-b border-gray-100 bg-gray-50/50">
-                    <th className="py-5 px-6 text-[11px] font-extrabold text-gray-400 uppercase tracking-widest">Receipt</th>
-                    <th className="py-5 px-6 text-[11px] font-extrabold text-gray-400 uppercase tracking-widest">Donor</th>
-                    <th className="py-5 px-6 text-[11px] font-extrabold text-gray-400 uppercase tracking-widest">Campaign</th>
-                    <th className="py-5 px-6 text-[11px] font-extrabold text-gray-400 uppercase tracking-widest">Amount</th>
-                    <th className="py-5 px-6 text-[11px] font-extrabold text-gray-400 uppercase tracking-widest">Method</th>
-                    <th className="py-5 px-6 text-[11px] font-extrabold text-gray-400 uppercase tracking-widest">Status</th>
-                    <th className="py-5 px-6 text-[11px] font-extrabold text-gray-400 uppercase tracking-widest">Date</th>
-                    <th className="py-5 px-6 text-[11px] font-extrabold text-gray-400 uppercase tracking-widest text-center">Actions</th>
+                    <th className="py-5 px-4 lg:px-6 text-[11px] font-extrabold text-gray-400 uppercase tracking-widest">Receipt</th>
+                    <th className="py-5 px-4 lg:px-6 text-[11px] font-extrabold text-gray-400 uppercase tracking-widest">Donor</th>
+                    <th className="py-5 px-4 lg:px-6 text-[11px] font-extrabold text-gray-400 uppercase tracking-widest">Campaign</th>
+                    <th className="py-5 px-4 lg:px-6 text-[11px] font-extrabold text-gray-400 uppercase tracking-widest">Amount</th>
+                    <th className="py-5 px-4 lg:px-6 text-[11px] font-extrabold text-gray-400 uppercase tracking-widest">Method</th>
+                    <th className="py-5 px-4 lg:px-6 text-[11px] font-extrabold text-gray-400 uppercase tracking-widest">Status</th>
+                    <th className="py-5 px-4 lg:px-6 text-[11px] font-extrabold text-gray-400 uppercase tracking-widest">Date</th>
+                    <th className="py-5 px-4 lg:px-6 text-[11px] font-extrabold text-gray-400 uppercase tracking-widest text-center">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-50">
                   <AnimatePresence>
                     {filteredDonations.map((d) => (
                       <motion.tr key={d.id} layout initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, backgroundColor: "#fee2e2" }} className="hover:bg-white/60 transition-colors group">
-                        <td className="py-4 px-6 text-[13px] font-bold text-gray-500">{d.receiptNumber || d.id}</td>
-                        <td className="py-4 px-6">
+                        <td className="py-4 px-4 lg:px-6 text-[13px] font-bold text-gray-500">{d.receiptNumber || d.id}</td>
+                        <td className="py-4 px-4 lg:px-6">
                           <div className="flex flex-col">
                             <span className="font-extrabold text-gray-900 text-[14px] group-hover:text-[#16a34a] transition-colors cursor-pointer" onClick={() => openDrawer(d)}>{d.donorName}</span>
                             <span className="font-bold text-gray-400 text-[11px]">{d.donorEmail || "No email"}</span>
                           </div>
                         </td>
-                        <td className="py-4 px-6 text-[13px] font-bold text-gray-600">{d.campaign?.title || "General Donation"}</td>
-                        <td className="py-4 px-6 text-[14px] font-extrabold text-gray-900">{formatCurrency(d.amount)}</td>
-                        <td className="py-4 px-6">
+                        <td className="py-4 px-4 lg:px-6 text-[13px] font-bold text-gray-600">{d.campaign?.title || "General Donation"}</td>
+                        <td className="py-4 px-4 lg:px-6 text-[14px] font-extrabold text-gray-900">{formatCurrency(d.amount)}</td>
+                        <td className="py-4 px-4 lg:px-6">
                           <span className="flex items-center gap-1.5 text-[12px] font-bold text-gray-600">
                             <MethodIcon method={d.paymentMethod || "Offline"} />
                             {d.paymentMethod ||
@@ -730,8 +732,8 @@ export default function DonationsPage() {
                                 : "Offline")}
                           </span>
                         </td>
-                        <td className="py-4 px-6"><StatusBadge status={d.status} /></td>
-                        <td className="py-4 px-6 text-[12px] font-bold text-gray-500">
+                        <td className="py-4 px-4 lg:px-6"><StatusBadge status={d.status} /></td>
+                        <td className="py-4 px-4 lg:px-6 text-[12px] font-bold text-gray-500">
                           {new Date(d.donatedAt).toLocaleDateString(
                             "en-IN",
                             {
@@ -741,7 +743,7 @@ export default function DonationsPage() {
                             }
                           )}
                         </td>
-                        <td className="py-4 px-6">
+                        <td className="py-4 px-4 lg:px-6">
                           <div className="flex items-center justify-center gap-2">
                             <button onClick={() => openDrawer(d)} className="p-2 text-gray-400 hover:text-[#16a34a] hover:bg-green-50 rounded-full transition-all" title="View Details">
                               <Eye className="w-4 h-4" />
@@ -779,6 +781,99 @@ export default function DonationsPage() {
                   </AnimatePresence>
                 </tbody>
               </table>
+              </div>
+
+              {/* Mobile card list (below md) — same data and actions as the table */}
+              <div className="md:hidden divide-y divide-gray-100">
+                {filteredDonations.map((d) => (
+                  <div key={d.id} className="p-4 flex flex-col gap-3">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <button
+                          type="button"
+                          onClick={() => openDrawer(d)}
+                          className="text-left font-extrabold text-gray-900 text-[15px] hover:text-[#16a34a] transition-colors break-words"
+                        >
+                          {d.donorName}
+                        </button>
+                        <p className="font-bold text-gray-400 text-[11px] break-all">{d.donorEmail || "No email"}</p>
+                      </div>
+                      <StatusBadge status={d.status} />
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-x-4 gap-y-3">
+                      <div className="flex flex-col min-w-0">
+                        <span className="text-[10px] font-extrabold text-gray-400 uppercase tracking-widest mb-0.5">Amount</span>
+                        <span className="text-[15px] font-extrabold text-gray-900">{formatCurrency(d.amount)}</span>
+                      </div>
+                      <div className="flex flex-col min-w-0">
+                        <span className="text-[10px] font-extrabold text-gray-400 uppercase tracking-widest mb-0.5">Date</span>
+                        <span className="text-[12px] font-bold text-gray-500">
+                          {new Date(d.donatedAt).toLocaleDateString(
+                            "en-IN",
+                            {
+                              day: "2-digit",
+                              month: "short",
+                              year: "numeric",
+                            }
+                          )}
+                        </span>
+                      </div>
+                      <div className="flex flex-col min-w-0">
+                        <span className="text-[10px] font-extrabold text-gray-400 uppercase tracking-widest mb-0.5">Campaign</span>
+                        <span className="text-[13px] font-bold text-gray-600 break-words">{d.campaign?.title || "General Donation"}</span>
+                      </div>
+                      <div className="flex flex-col min-w-0">
+                        <span className="text-[10px] font-extrabold text-gray-400 uppercase tracking-widest mb-0.5">Method</span>
+                        <span className="flex items-center gap-1.5 text-[12px] font-bold text-gray-600">
+                          <MethodIcon method={d.paymentMethod || "Offline"} />
+                          {d.paymentMethod ||
+                            (d.donationMode === "ONLINE"
+                              ? "RAZORPAY"
+                              : "Offline")}
+                        </span>
+                      </div>
+                      <div className="flex flex-col col-span-2 min-w-0">
+                        <span className="text-[10px] font-extrabold text-gray-400 uppercase tracking-widest mb-0.5">Receipt</span>
+                        <span className="text-[12px] font-bold text-gray-500 break-all">{d.receiptNumber || d.id}</span>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center justify-end gap-2 pt-1">
+                      <button onClick={() => openDrawer(d)} className="p-2.5 text-gray-400 hover:text-[#16a34a] bg-gray-50 hover:bg-green-50 rounded-full transition-all" title="View Details" aria-label={`View details for ${d.donorName}`}>
+                        <Eye className="w-4 h-4" />
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => handleDownloadReceipt(d)}
+                        disabled={d.status !== "SUCCESS"}
+                        className="p-2.5 text-gray-400 hover:text-blue-500 bg-gray-50 hover:bg-blue-50 rounded-full transition-all disabled:opacity-30 disabled:cursor-not-allowed"
+                        title={
+                          d.status === "SUCCESS"
+                            ? "Download PDF Receipt"
+                            : "Receipt available after successful payment"
+                        }
+                        aria-label={`Download receipt for ${d.donorName}`}
+                      >
+                        <Receipt className="w-4 h-4" />
+                      </button>
+
+                      {d.donationMode === "OFFLINE" && (
+                        <button onClick={() => openEditModal(d)} className="p-2.5 text-gray-400 hover:text-[#f97316] bg-gray-50 hover:bg-orange-50 rounded-full transition-all" title="Edit" aria-label={`Edit donation by ${d.donorName}`}>
+                          <Edit3 className="w-4 h-4" />
+                        </button>
+                      )}
+                      {d.donationMode === "OFFLINE" && (
+                        <button onClick={() => openDeleteModal(d)} className="p-2.5 text-gray-400 hover:text-red-500 bg-gray-50 hover:bg-red-50 rounded-full transition-all" title="Delete" aria-label={`Delete donation by ${d.donorName}`}>
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+
               {filteredDonations.length === 0 && (
                 <div className="py-20 text-center flex flex-col items-center justify-center text-gray-400">
                   <Receipt className="w-12 h-12 mb-4 opacity-20" />
@@ -795,22 +890,22 @@ export default function DonationsPage() {
       {/* ==================================================== */}
       <AnimatePresence>
         {isAddModalOpen && (
-          <div className="fixed inset-0 z-[999] flex items-center justify-center p-4 sm:p-6">
+          <div className="fixed inset-0 z-[999] flex items-center justify-center p-3 sm:p-6">
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setIsAddModalOpen(false)} className="absolute inset-0 bg-gray-900/40 backdrop-blur-sm" />
             <motion.div
               initial={{ opacity: 0, scale: 0.95, y: 20 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.95, y: 20 }}
-              className="relative w-full max-w-2xl bg-white rounded-[2.5rem] shadow-2xl border border-gray-100 flex flex-col z-[1000] max-h-[90vh] overflow-hidden"
+              className="relative w-full max-w-2xl bg-white rounded-[1.5rem] sm:rounded-[2.5rem] shadow-2xl border border-gray-100 flex flex-col z-[1000] max-h-[90vh] overflow-hidden"
             >
-              <div className="flex items-center justify-between p-6 border-b border-gray-100 bg-gray-50/50 shrink-0">
-                <div>
-                  <h2 className="text-xl font-extrabold text-gray-900 tracking-tight">Add Offline Donation</h2>
-                  <p className="text-[13px] font-bold text-gray-400 mt-1">Record a manual donation received outside the platform.</p>
+              <div className="flex items-center justify-between gap-3 p-4 sm:p-6 border-b border-gray-100 bg-gray-50/50 shrink-0">
+                <div className="min-w-0">
+                  <h2 className="text-lg sm:text-xl font-extrabold text-gray-900 tracking-tight">Add Offline Donation</h2>
+                  <p className="text-[12px] sm:text-[13px] font-bold text-gray-400 mt-1">Record a manual donation received outside the platform.</p>
                 </div>
-                <button onClick={() => setIsAddModalOpen(false)} className="p-2 text-gray-400 hover:text-gray-900 bg-white border border-gray-200 hover:bg-gray-50 rounded-full transition-colors shadow-sm"><X className="w-5 h-5" /></button>
+                <button onClick={() => setIsAddModalOpen(false)} className="p-2 shrink-0 text-gray-400 hover:text-gray-900 bg-white border border-gray-200 hover:bg-gray-50 rounded-full transition-colors shadow-sm"><X className="w-5 h-5" /></button>
               </div>
 
-              <div className="flex-1 overflow-y-auto custom-scrollbar p-8">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="flex-1 overflow-y-auto custom-scrollbar p-4 sm:p-8">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
                   <div className="space-y-1.5">
                     <label className="text-[11px] font-extrabold text-gray-500 uppercase tracking-widest">Donor Name *</label>
                     <input
@@ -823,7 +918,7 @@ export default function DonationsPage() {
                           donorName: e.target.value,
                         })
                       }
-                      className="w-full bg-gray-50 border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-sm font-bold focus:ring-2 focus:ring-[#16a34a]/20 outline-none"
+                      className="w-full bg-gray-50 border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-base sm:text-sm font-bold focus:ring-2 focus:ring-[#16a34a]/20 outline-none"
                     />
                   </div>
                   <div className="space-y-1.5">
@@ -838,7 +933,7 @@ export default function DonationsPage() {
                           donorEmail: e.target.value,
                         })
                       }
-                      className="w-full bg-gray-50 border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-sm font-bold focus:ring-2 focus:ring-[#16a34a]/20 outline-none"
+                      className="w-full bg-gray-50 border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-base sm:text-sm font-bold focus:ring-2 focus:ring-[#16a34a]/20 outline-none"
                     />
                   </div>
                   <div className="space-y-1.5">
@@ -856,7 +951,7 @@ export default function DonationsPage() {
                           donorPhone: e.target.value,
                         })
                       }
-                      className="w-full bg-gray-50 border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-sm font-bold focus:ring-2 focus:ring-[#16a34a]/20 outline-none"
+                      className="w-full bg-gray-50 border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-base sm:text-sm font-bold focus:ring-2 focus:ring-[#16a34a]/20 outline-none"
                     />
                   </div>
                   <div className="space-y-1.5">
@@ -873,7 +968,7 @@ export default function DonationsPage() {
                           campaignId: e.target.value,
                         })
                       }
-                      className="w-full bg-gray-50 border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-sm font-bold focus:ring-2 focus:ring-[#16a34a]/20 outline-none appearance-none cursor-pointer"
+                      className="w-full bg-gray-50 border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-base sm:text-sm font-bold focus:ring-2 focus:ring-[#16a34a]/20 outline-none appearance-none cursor-pointer"
                     >
                       <option value="">General Donation (no campaign)</option>
 
@@ -900,7 +995,7 @@ export default function DonationsPage() {
                             amount: e.target.value,
                           })
                         }
-                        className="w-full bg-gray-50 border border-gray-200 rounded-[1.2rem] py-3.5 pl-9 pr-4 text-sm font-bold focus:ring-2 focus:ring-[#16a34a]/20 outline-none"
+                        className="w-full bg-gray-50 border border-gray-200 rounded-[1.2rem] py-3.5 pl-9 pr-4 text-base sm:text-sm font-bold focus:ring-2 focus:ring-[#16a34a]/20 outline-none"
                       />
                     </div>
                   </div>
@@ -914,7 +1009,7 @@ export default function DonationsPage() {
                           paymentMethod: e.target.value,
                         })
                       }
-                      className="w-full bg-gray-50 border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-sm font-bold focus:ring-2 focus:ring-[#16a34a]/20 outline-none appearance-none cursor-pointer"
+                      className="w-full bg-gray-50 border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-base sm:text-sm font-bold focus:ring-2 focus:ring-[#16a34a]/20 outline-none appearance-none cursor-pointer"
                     >
                       <option value="Cash">
                         Cash
@@ -944,7 +1039,7 @@ export default function DonationsPage() {
                           donatedAt: e.target.value,
                         })
                       }
-                      className="w-full bg-gray-50 border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-sm font-bold focus:ring-2 focus:ring-[#16a34a]/20 outline-none text-gray-700"
+                      className="w-full bg-gray-50 border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-base sm:text-sm font-bold focus:ring-2 focus:ring-[#16a34a]/20 outline-none text-gray-700"
                     />
                   </div>
                   <div className="space-y-1.5 md:col-span-2">
@@ -961,18 +1056,18 @@ export default function DonationsPage() {
                           remarks: e.target.value,
                         })
                       }
-                      className="w-full bg-gray-50 border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-sm font-bold focus:ring-2 focus:ring-[#16a34a]/20 outline-none resize-none"
+                      className="w-full bg-gray-50 border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-base sm:text-sm font-bold focus:ring-2 focus:ring-[#16a34a]/20 outline-none resize-none"
                     />
                   </div>
                 </div>
               </div>
 
-              <div className="p-6 border-t border-gray-100 bg-gray-50/50 shrink-0 flex justify-end gap-3">
-                <button onClick={() => setIsAddModalOpen(false)} className="px-8 py-3.5 rounded-full font-bold text-[13px] text-gray-600 bg-white border border-gray-200 hover:bg-gray-50 transition-colors shadow-sm">Cancel</button>
+              <div className="p-4 sm:p-6 border-t border-gray-100 bg-gray-50/50 shrink-0 flex flex-col-reverse sm:flex-row sm:justify-end gap-3">
+                <button onClick={() => setIsAddModalOpen(false)} className="w-full sm:w-auto px-8 py-3.5 rounded-full font-bold text-[13px] text-gray-600 bg-white border border-gray-200 hover:bg-gray-50 transition-colors shadow-sm">Cancel</button>
                 <button
                   onClick={handleAddOfflineDonation}
                   disabled={savingOffline}
-                  className="px-8 py-3.5 rounded-full font-bold text-[13px] text-white bg-[#16A34A] hover:bg-[#15803d] shadow-[0_8px_20px_rgba(22,163,74,0.25)] transition-all flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="w-full sm:w-auto justify-center px-8 py-3.5 rounded-full font-bold text-[13px] text-white bg-[#16A34A] hover:bg-[#15803d] shadow-[0_8px_20px_rgba(22,163,74,0.25)] transition-all flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   <CheckCircle2 className="w-4 h-4" />
 
@@ -996,46 +1091,46 @@ export default function DonationsPage() {
           editable from here. */}
       <AnimatePresence>
         {isEditModalOpen && donationToEdit && (
-          <div className="fixed inset-0 z-[999] flex items-center justify-center p-4 sm:p-6">
+          <div className="fixed inset-0 z-[999] flex items-center justify-center p-3 sm:p-6">
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setIsEditModalOpen(false)} className="absolute inset-0 bg-gray-900/40 backdrop-blur-sm" />
             <motion.div
               initial={{ opacity: 0, scale: 0.95, y: 20 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.95, y: 20 }}
-              className="relative w-full max-w-2xl bg-white rounded-[2.5rem] shadow-2xl border border-gray-100 flex flex-col z-[1000] max-h-[90vh] overflow-hidden"
+              className="relative w-full max-w-2xl bg-white rounded-[1.5rem] sm:rounded-[2.5rem] shadow-2xl border border-gray-100 flex flex-col z-[1000] max-h-[90vh] overflow-hidden"
             >
-              <div className="flex items-center justify-between p-6 border-b border-gray-100 bg-gray-50/50 shrink-0">
-                <div>
-                  <h2 className="text-xl font-extrabold text-gray-900 tracking-tight">Edit Donation Record</h2>
-                  <p className="text-[13px] font-bold text-gray-400 mt-1">Receipt ID: {donationToEdit.receiptNumber || donationToEdit.id}</p>
+              <div className="flex items-center justify-between gap-3 p-4 sm:p-6 border-b border-gray-100 bg-gray-50/50 shrink-0">
+                <div className="min-w-0">
+                  <h2 className="text-lg sm:text-xl font-extrabold text-gray-900 tracking-tight">Edit Donation Record</h2>
+                  <p className="text-[12px] sm:text-[13px] font-bold text-gray-400 mt-1 break-all">Receipt ID: {donationToEdit.receiptNumber || donationToEdit.id}</p>
                 </div>
-                <button onClick={() => setIsEditModalOpen(false)} className="p-2 text-gray-400 hover:text-gray-900 bg-white border border-gray-200 hover:bg-gray-50 rounded-full transition-colors shadow-sm"><X className="w-5 h-5" /></button>
+                <button onClick={() => setIsEditModalOpen(false)} className="p-2 shrink-0 text-gray-400 hover:text-gray-900 bg-white border border-gray-200 hover:bg-gray-50 rounded-full transition-colors shadow-sm"><X className="w-5 h-5" /></button>
               </div>
 
-              <div className="flex-1 overflow-y-auto custom-scrollbar p-8">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="flex-1 overflow-y-auto custom-scrollbar p-4 sm:p-8">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
                   <div className="space-y-1.5">
                     <label className="text-[11px] font-extrabold text-gray-500 uppercase tracking-widest">Donor Name *</label>
-                    <input type="text" defaultValue={donationToEdit.donorName} className="w-full bg-gray-50 border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-sm font-bold focus:ring-2 focus:ring-[#f97316]/20 outline-none" />
+                    <input type="text" defaultValue={donationToEdit.donorName} className="w-full bg-gray-50 border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-base sm:text-sm font-bold focus:ring-2 focus:ring-[#f97316]/20 outline-none" />
                   </div>
                   <div className="space-y-1.5">
                     <label className="text-[11px] font-extrabold text-gray-500 uppercase tracking-widest">Email Address</label>
-                    <input type="email" defaultValue={donationToEdit.donorEmail ?? ""} className="w-full bg-gray-50 border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-sm font-bold focus:ring-2 focus:ring-[#f97316]/20 outline-none" />
+                    <input type="email" defaultValue={donationToEdit.donorEmail ?? ""} className="w-full bg-gray-50 border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-base sm:text-sm font-bold focus:ring-2 focus:ring-[#f97316]/20 outline-none" />
                   </div>
                   <div className="space-y-1.5">
                     <label className="text-[11px] font-extrabold text-gray-500 uppercase tracking-widest">Campaign</label>
                     {/* TODO: same as the Add modal — load real campaigns from
                         your admin campaigns API instead of this placeholder. */}
-                    <input type="text" defaultValue={donationToEdit.campaign?.title ?? "General Donation"} className="w-full bg-gray-50 border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-sm font-bold focus:ring-2 focus:ring-[#f97316]/20 outline-none" />
+                    <input type="text" defaultValue={donationToEdit.campaign?.title ?? "General Donation"} className="w-full bg-gray-50 border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-base sm:text-sm font-bold focus:ring-2 focus:ring-[#f97316]/20 outline-none" />
                   </div>
                   <div className="space-y-1.5">
                     <label className="text-[11px] font-extrabold text-gray-500 uppercase tracking-widest">Donation Amount *</label>
                     <div className="relative">
                       <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500 font-bold">₹</span>
-                      <input type="number" defaultValue={donationToEdit.amount} className="w-full bg-gray-50 border border-gray-200 rounded-[1.2rem] py-3.5 pl-9 pr-4 text-sm font-bold focus:ring-2 focus:ring-[#f97316]/20 outline-none" />
+                      <input type="number" defaultValue={donationToEdit.amount} className="w-full bg-gray-50 border border-gray-200 rounded-[1.2rem] py-3.5 pl-9 pr-4 text-base sm:text-sm font-bold focus:ring-2 focus:ring-[#f97316]/20 outline-none" />
                     </div>
                   </div>
                   <div className="space-y-1.5">
                     <label className="text-[11px] font-extrabold text-gray-500 uppercase tracking-widest">Status</label>
-                    <select defaultValue={donationToEdit.status} className="w-full bg-gray-50 border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-sm font-bold focus:ring-2 focus:ring-[#f97316]/20 outline-none appearance-none cursor-pointer">
+                    <select defaultValue={donationToEdit.status} className="w-full bg-gray-50 border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-base sm:text-sm font-bold focus:ring-2 focus:ring-[#f97316]/20 outline-none appearance-none cursor-pointer">
                       <option value="SUCCESS">Successful</option>
                       <option value="PENDING">Pending</option>
                       <option value="FAILED">Failed</option>
@@ -1045,9 +1140,9 @@ export default function DonationsPage() {
                 </div>
               </div>
 
-              <div className="p-6 border-t border-gray-100 bg-gray-50/50 shrink-0 flex justify-end gap-3">
-                <button onClick={() => setIsEditModalOpen(false)} className="px-8 py-3.5 rounded-full font-bold text-[13px] text-gray-600 bg-white border border-gray-200 hover:bg-gray-50 transition-colors shadow-sm">Cancel</button>
-                <button onClick={() => setIsEditModalOpen(false)} className="px-8 py-3.5 rounded-full font-bold text-[13px] text-white bg-[#f97316] hover:bg-[#ea580c] shadow-[0_8px_20px_rgba(249,115,22,0.25)] transition-all flex items-center gap-2">
+              <div className="p-4 sm:p-6 border-t border-gray-100 bg-gray-50/50 shrink-0 flex flex-col-reverse sm:flex-row sm:justify-end gap-3">
+                <button onClick={() => setIsEditModalOpen(false)} className="w-full sm:w-auto px-8 py-3.5 rounded-full font-bold text-[13px] text-gray-600 bg-white border border-gray-200 hover:bg-gray-50 transition-colors shadow-sm">Cancel</button>
+                <button onClick={() => setIsEditModalOpen(false)} className="w-full sm:w-auto justify-center px-8 py-3.5 rounded-full font-bold text-[13px] text-white bg-[#f97316] hover:bg-[#ea580c] shadow-[0_8px_20px_rgba(249,115,22,0.25)] transition-all flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4" /> Save Changes
                 </button>
               </div>
@@ -1065,9 +1160,9 @@ export default function DonationsPage() {
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setIsDeleteModalOpen(false)} className="absolute inset-0 bg-gray-900/40 backdrop-blur-sm" />
             <motion.div
               initial={{ opacity: 0, scale: 0.95, y: 20 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.95, y: 20 }}
-              className="relative w-full max-w-sm bg-white rounded-[2rem] p-8 shadow-[0_20px_60px_rgba(0,0,0,0.1)] border border-gray-100 flex flex-col items-center text-center z-[1000]"
+              className="relative w-full max-w-sm max-h-[90vh] overflow-y-auto bg-white rounded-[1.5rem] sm:rounded-[2rem] p-6 sm:p-8 shadow-[0_20px_60px_rgba(0,0,0,0.1)] border border-gray-100 flex flex-col items-center text-center z-[1000]"
             >
-              <button onClick={() => setIsDeleteModalOpen(false)} className="absolute top-6 right-6 text-gray-400 hover:text-gray-900 transition-colors">
+              <button onClick={() => setIsDeleteModalOpen(false)} className="absolute top-4 right-4 sm:top-6 sm:right-6 p-1 text-gray-400 hover:text-gray-900 transition-colors">
                 <X className="w-5 h-5" />
               </button>
 
@@ -1076,7 +1171,7 @@ export default function DonationsPage() {
               </div>
 
               <h3 className="text-xl font-extrabold text-gray-900 mb-2">Delete Record?</h3>
-              <p className="text-[13px] font-bold text-gray-500 mb-8 leading-relaxed">
+              <p className="text-[13px] font-bold text-gray-500 mb-8 leading-relaxed break-words">
                 Are you sure you want to permanently delete receipt <strong className="text-gray-800">{donationToDelete.receiptNumber || donationToDelete.id}</strong>? This action cannot be undone and will remove it from financial reports.
               </p>
 
@@ -1104,47 +1199,47 @@ export default function DonationsPage() {
               initial={{ x: "100%", opacity: 0.5 }} animate={{ x: 0, opacity: 1 }} exit={{ x: "100%", opacity: 0.5 }} transition={{ type: "spring", damping: 30, stiffness: 300 }}
               className="fixed top-0 right-0 h-full w-full max-w-md bg-white shadow-2xl z-[1000] flex flex-col border-l border-gray-100 overflow-hidden"
             >
-              <div className="flex items-center justify-between px-8 py-6 border-b border-gray-100 bg-gray-50/50">
-                <div>
+              <div className="flex items-center justify-between gap-3 px-4 sm:px-8 py-5 sm:py-6 border-b border-gray-100 bg-gray-50/50">
+                <div className="min-w-0">
                   <h2 className="text-lg font-extrabold text-gray-900 tracking-tight">Donation Details</h2>
-                  <p className="text-[12px] font-bold text-gray-400 mt-0.5">Receipt: {selectedDonation.receiptNumber || selectedDonation.id}</p>
+                  <p className="text-[12px] font-bold text-gray-400 mt-0.5 break-all">Receipt: {selectedDonation.receiptNumber || selectedDonation.id}</p>
                 </div>
-                <button onClick={closeDrawer} className="p-2 text-gray-400 hover:text-gray-900 bg-white border border-gray-200 rounded-full shadow-sm transition-all hover:bg-gray-50"><X className="w-4 h-4" /></button>
+                <button onClick={closeDrawer} className="p-2 shrink-0 text-gray-400 hover:text-gray-900 bg-white border border-gray-200 rounded-full shadow-sm transition-all hover:bg-gray-50"><X className="w-4 h-4" /></button>
               </div>
 
-              <div className="flex-1 overflow-y-auto custom-scrollbar p-8">
+              <div className="flex-1 overflow-y-auto custom-scrollbar p-4 sm:p-8">
 
                 {/* 1. Donor Information */}
                 <h3 className="text-[10px] font-extrabold text-gray-400 uppercase tracking-widest mb-4">Donor Information</h3>
                 <div className="flex items-center gap-4 bg-gray-50 p-4 rounded-[1.5rem] border border-gray-100 mb-8">
-                  <div className="w-14 h-14 rounded-full bg-white shadow-sm border border-gray-200 flex items-center justify-center text-[#16a34a] font-extrabold text-lg">
+                  <div className="w-12 h-12 sm:w-14 sm:h-14 shrink-0 rounded-full bg-white shadow-sm border border-gray-200 flex items-center justify-center text-[#16a34a] font-extrabold text-lg">
                     {selectedDonation.donorName.charAt(0)}
                   </div>
-                  <div className="flex flex-col">
-                    <span className="font-extrabold text-gray-900 text-[15px]">{selectedDonation.donorName}</span>
-                    <span className="font-bold text-gray-500 text-[12px] mt-0.5">{selectedDonation.donorEmail || "No email"}</span>
+                  <div className="flex flex-col min-w-0">
+                    <span className="font-extrabold text-gray-900 text-[15px] break-words">{selectedDonation.donorName}</span>
+                    <span className="font-bold text-gray-500 text-[12px] mt-0.5 break-all">{selectedDonation.donorEmail || "No email"}</span>
                     <span className="font-bold text-gray-400 text-[11px]">{selectedDonation.donorPhone || "No phone"}</span>
                   </div>
                 </div>
 
                 {/* 2. Donation Information */}
                 <h3 className="text-[10px] font-extrabold text-gray-400 uppercase tracking-widest mb-4">Donation Overview</h3>
-                <div className="bg-white border border-gray-100 shadow-sm rounded-[1.5rem] p-5 mb-8 grid grid-cols-2 gap-y-6 gap-x-4">
-                  <div className="flex flex-col">
+                <div className="bg-white border border-gray-100 shadow-sm rounded-[1.5rem] p-4 sm:p-5 mb-8 grid grid-cols-2 gap-y-6 gap-x-4">
+                  <div className="flex flex-col min-w-0">
                     <span className="text-[10px] font-extrabold text-gray-400 uppercase tracking-widest mb-1">Amount</span>
                     <span className="text-[18px] font-extrabold text-[#16a34a]">{formatCurrency(selectedDonation.amount)}</span>
                   </div>
-                  <div className="flex flex-col">
+                  <div className="flex flex-col min-w-0">
                     <span className="text-[10px] font-extrabold text-gray-400 uppercase tracking-widest mb-1">Status</span>
                     <div><StatusBadge status={selectedDonation.status} /></div>
                   </div>
                   <div className="flex flex-col col-span-2">
                     <span className="text-[10px] font-extrabold text-gray-400 uppercase tracking-widest mb-1">Campaign</span>
-                    <span className="text-[13px] font-bold text-gray-900">
+                    <span className="text-[13px] font-bold text-gray-900 break-words">
                       {selectedDonation.campaign?.title || "General Donation"}
                     </span>
                   </div>
-                  <div className="flex flex-col">
+                  <div className="flex flex-col min-w-0">
                     <span className="text-[10px] font-extrabold text-gray-400 uppercase tracking-widest mb-1">Payment Method</span>
                     <span className="text-[13px] font-bold text-gray-900 flex items-center gap-1.5">
                       <MethodIcon
@@ -1159,9 +1254,9 @@ export default function DonationsPage() {
                           : "Offline")}
                     </span>
                   </div>
-                  <div className="flex flex-col">
+                  <div className="flex flex-col min-w-0">
                     <span className="text-[10px] font-extrabold text-gray-400 uppercase tracking-widest mb-1">Donation Date</span>
-                    <span className="text-[13px] font-bold text-gray-900">
+                    <span className="text-[13px] font-bold text-gray-900 break-words">
                       {new Date(
                         selectedDonation.donatedAt
                       ).toLocaleString("en-IN")}
@@ -1169,7 +1264,7 @@ export default function DonationsPage() {
                   </div>
                   <div className="flex flex-col col-span-2">
                     <span className="text-[10px] font-extrabold text-gray-400 uppercase tracking-widest mb-1">Transaction ID</span>
-                    <span className="text-[12px] font-bold text-gray-500 font-mono bg-gray-50 px-2 py-1 rounded-md w-fit break-all">
+                    <span className="text-[12px] font-bold text-gray-500 font-mono bg-gray-50 px-2 py-1 rounded-md w-fit max-w-full break-all">
                       {selectedDonation.transactionId ||
                         selectedDonation.razorpayPaymentId ||
                         "—"}
@@ -1184,7 +1279,7 @@ export default function DonationsPage() {
                             Razorpay Order ID
                           </span>
 
-                          <span className="text-[12px] font-bold text-gray-500 font-mono bg-gray-50 px-2 py-1 rounded-md w-fit break-all">
+                          <span className="text-[12px] font-bold text-gray-500 font-mono bg-gray-50 px-2 py-1 rounded-md w-fit max-w-full break-all">
                             {selectedDonation.razorpayOrderId ||
                               "—"}
                           </span>
@@ -1195,7 +1290,7 @@ export default function DonationsPage() {
                             Razorpay Payment ID
                           </span>
 
-                          <span className="text-[12px] font-bold text-gray-500 font-mono bg-gray-50 px-2 py-1 rounded-md w-fit break-all">
+                          <span className="text-[12px] font-bold text-gray-500 font-mono bg-gray-50 px-2 py-1 rounded-md w-fit max-w-full break-all">
                             {selectedDonation.razorpayPaymentId ||
                               "—"}
                           </span>
@@ -1254,7 +1349,7 @@ export default function DonationsPage() {
                           <div className="relative pl-6">
                             <div className="absolute -left-[9px] top-0 w-4 h-4 rounded-full bg-[#16a34a] border-4 border-white shadow-sm"></div>
                             <p className="text-[13px] font-extrabold text-gray-900">Receipt Generated</p>
-                            <span className="text-[11px] font-bold text-gray-400 block mt-0.5">
+                            <span className="text-[11px] font-bold text-gray-400 block mt-0.5 break-all">
                               Receipt {selectedDonation.receiptNumber} created.
                             </span>
                           </div>

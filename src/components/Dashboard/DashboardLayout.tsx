@@ -268,6 +268,11 @@ export default function DashboardLayout({
     fetchUser();
   }, []);
 
+  // Responsive: close the mobile/tablet drawer whenever the route changes
+  useEffect(() => {
+    setIsMobileSidebarOpen(false);
+  }, [pathname]);
+
   const config = getRoleConfig(pathname);
   const Icon = config.icon;
   const handleLogout = async () => {
@@ -289,12 +294,12 @@ export default function DashboardLayout({
   };
 
   return (
-    <div className="h-screen w-full bg-[#fafafa] font-sans flex flex-col text-gray-900 overflow-hidden">
+    <div className="h-screen supports-[height:100dvh]:h-[100dvh] w-full max-w-full bg-[#fafafa] font-sans flex flex-col text-gray-900 overflow-hidden">
 
       {/* --- TOP NAVBAR --- */}
       <Navbar user={user} />
 
-      <div className="flex-1 flex overflow-hidden relative">
+      <div className="flex-1 min-h-0 flex overflow-hidden relative">
         {/* --- MOBILE OVERLAY --- */}
         <AnimatePresence>
           {!isProfilePage && isMobileSidebarOpen && (
@@ -303,7 +308,7 @@ export default function DashboardLayout({
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setIsMobileSidebarOpen(false)}
-              className="md:hidden absolute inset-0 bg-black/40 backdrop-blur-sm z-[70]"
+              className="lg:hidden absolute inset-0 bg-black/40 backdrop-blur-sm z-[70]"
             />
           )}
         </AnimatePresence>
@@ -313,21 +318,23 @@ export default function DashboardLayout({
             initial={{ width: 280 }}
             animate={{ width: isSidebarOpen ? 280 : 88 }}
             transition={{ type: "spring", stiffness: 300, damping: 30 }}
-            className={`flex flex-col bg-white border-r border-gray-100 h-full shadow-[20px_0_40px_rgba(0,0,0,0.1)] md:shadow-[4px_0_24px_rgba(0,0,0,0.02)] flex-shrink-0 absolute md:relative z-[80] md:z-40 transition-transform duration-300 md:transition-none md:translate-x-0 ${isMobileSidebarOpen ? 'translate-x-0' : '-translate-x-full'} [&_span]:md:inline-block`}
+            className={`flex flex-col bg-white border-r border-gray-100 h-full max-w-[85vw] lg:max-w-none shadow-[20px_0_40px_rgba(0,0,0,0.1)] lg:shadow-[4px_0_24px_rgba(0,0,0,0.02)] flex-shrink-0 absolute left-0 top-0 lg:relative z-[80] lg:z-40 transition-transform duration-300 lg:transition-none lg:translate-x-0 ${isMobileSidebarOpen ? 'translate-x-0' : '-translate-x-full'} [&_span]:lg:inline-block`}
             style={{ width: '280px !important' }}
           >
             {/* Collapse Toggle Button (Desktop Only) */}
             <button
               onClick={() => setIsSidebarOpen(!isSidebarOpen)}
-              className={`hidden md:flex absolute -right-3.5 top-8 bg-white border border-gray-200 shadow-sm w-7 h-7 rounded-full items-center justify-center text-gray-500 transition-colors z-50 hover:bg-gray-50 ${config.accentTextHover}`}
+              aria-label={isSidebarOpen ? "Collapse sidebar" : "Expand sidebar"}
+              className={`hidden lg:flex absolute -right-3.5 top-8 bg-white border border-gray-200 shadow-sm w-7 h-7 rounded-full items-center justify-center text-gray-500 transition-colors z-50 hover:bg-gray-50 ${config.accentTextHover}`}
             >
               {isSidebarOpen ? <ChevronLeft className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
             </button>
 
-            {/* Close Button (Mobile Only) */}
+            {/* Close Button (Mobile / Tablet Only) */}
             <button
               onClick={() => setIsMobileSidebarOpen(false)}
-              className="md:hidden absolute right-4 top-4 bg-white border border-gray-200 shadow-sm w-8 h-8 rounded-full flex items-center justify-center text-gray-500 hover:bg-gray-50 z-50"
+              aria-label="Close menu"
+              className="lg:hidden absolute right-3 top-3 sm:right-4 sm:top-4 bg-white border border-gray-200 shadow-sm w-10 h-10 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-gray-500 hover:bg-gray-50 z-50"
             >
               <X className="w-4 h-4" />
             </button>
@@ -335,12 +342,12 @@ export default function DashboardLayout({
             {/* User Role Badge */}
             <div className={`px-4 mb-6 mt-8 shrink-0 transition-all ${isSidebarOpen ? 'px-4' : 'px-3'}`}>
               <div className={`flex items-center ${config.accentBg} rounded-[1.5rem] border ${config.badgeBorder} transition-all ${isSidebarOpen ? 'p-3 gap-3' : 'p-2 justify-center'}`}>
-                <div className="relative">
+                <div className="relative shrink-0">
                   <Icon className="w-9 h-9 p-2 bg-white rounded-full shadow-sm" style={{ color: config.accentColor }} />
                   <div className={`absolute bottom-0 right-0 w-2.5 h-2.5 border-2 border-white rounded-full ${config.indicatorColor}`}></div>
                 </div>
                 {isSidebarOpen && (
-                  <div className="flex flex-col overflow-hidden">
+                  <div className="flex flex-col overflow-hidden min-w-0">
                     <span className="text-[13px] font-extrabold text-gray-900 truncate tracking-tight">{config.badgeTitle}</span>
                     <span className="text-[11px] font-bold text-gray-500 truncate">{config.badgeSubtitle}</span>
                   </div>
@@ -349,7 +356,7 @@ export default function DashboardLayout({
             </div>
 
             {/* Navigation */}
-            <nav className="flex-1 px-4 space-y-1.5 overflow-y-auto custom-scrollbar pb-6">
+            <nav className="flex-1 min-h-0 px-4 space-y-1.5 overflow-y-auto custom-scrollbar pb-6">
               {config.links.map((link) => {
 
                 // Exact match for the base route, loose match for sub-routes
@@ -426,7 +433,7 @@ export default function DashboardLayout({
         )}
 
         {/* --- SCROLLABLE CONTENT WITH THEME MOTIF --- */}
-        <main className="flex-1 overflow-y-auto custom-scrollbar relative bg-[#fafafa]">
+        <main className="flex-1 min-w-0 w-full overflow-y-auto custom-scrollbar relative bg-[#fafafa]">
 
           {/* THEME BACKGROUND MOTIF (Dotted Lines & Crafts) */}
           <div className="absolute inset-0 pointer-events-none overflow-hidden">
@@ -475,15 +482,20 @@ export default function DashboardLayout({
           </div>
 
           {/* Children wrapped in relative to stay above motifs without creating a stacking context */}
-          <div className="relative p-4 md:p-6 lg:p-8 max-w-[1600px] mx-auto w-full min-h-full">
+          <div className="relative min-w-0 p-4 sm:p-5 md:p-6 lg:p-8 pb-24 md:pb-24 lg:pb-8 max-w-[1600px] mx-auto w-full min-h-full">
             {children}
           </div>
         </main>
 
-        {/* MOBILE SIDEBAR FLOATING TOGGLE */}
+        {/* MOBILE / TABLET SIDEBAR FLOATING TOGGLE */}
         <button
-          onClick={() => setIsMobileSidebarOpen(true)}
-          className={`md:hidden absolute bottom-6 right-6 z-50 ${config.accentBgActive} text-white p-4 rounded-full shadow-lg flex items-center justify-center hover:scale-105 active:scale-95 transition-all`}
+          onClick={() => {
+            // Drawer is always shown expanded (full labels), even if the desktop sidebar was collapsed
+            setIsSidebarOpen(true);
+            setIsMobileSidebarOpen(true);
+          }}
+          aria-label="Open menu"
+          className={`lg:hidden ${isProfilePage ? 'hidden' : ''} absolute bottom-4 right-4 sm:bottom-6 sm:right-6 z-50 ${config.accentBgActive} text-white p-4 rounded-full shadow-lg flex items-center justify-center hover:scale-105 active:scale-95 transition-all`}
         >
           <Menu className="w-6 h-6" />
         </button>

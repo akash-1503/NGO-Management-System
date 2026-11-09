@@ -30,18 +30,18 @@ const SectionCard = ({ title, icon: Icon, children, delay }: { title: string, ic
     initial={{ opacity: 0, y: 20 }}
     animate={{ opacity: 1, y: 0 }}
     transition={{ delay }}
-    className="bg-white/80 backdrop-blur-xl rounded-[2.5rem] p-8 border border-white/60 shadow-[0_8px_30px_rgb(0,0,0,0.04)] mb-8 relative overflow-hidden group"
+    className="bg-white/80 backdrop-blur-xl rounded-[1.75rem] sm:rounded-[2.5rem] p-5 sm:p-8 border border-white/60 shadow-[0_8px_30px_rgb(0,0,0,0.04)] mb-6 sm:mb-8 relative overflow-hidden group w-full min-w-0"
   >
     {/* Subtle Section Accent */}
     <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-[#16a34a]/20 to-transparent"></div>
 
-    <div className="flex items-center gap-3 mb-6">
-      <div className="w-10 h-10 rounded-[1rem] bg-green-50 flex items-center justify-center text-[#16a34a]">
+    <div className="flex items-center gap-3 mb-5 sm:mb-6">
+      <div className="w-10 h-10 shrink-0 rounded-[1rem] bg-green-50 flex items-center justify-center text-[#16a34a]">
         <Icon className="w-5 h-5" />
       </div>
-      <h2 className="text-xl font-extrabold text-gray-900">{title}</h2>
+      <h2 className="text-lg sm:text-xl font-extrabold text-gray-900">{title}</h2>
     </div>
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-5 sm:gap-6 min-w-0">
       {children}
     </div>
   </motion.div>
@@ -235,22 +235,22 @@ export default function CreateEventPage() {
 
   if (isLoadingData) {
     return (
-      <div className="flex flex-col items-center justify-center h-screen bg-[#fafafa]">
+      <div className="flex flex-col items-center justify-center min-h-screen px-4 bg-[#fafafa]">
         <div className="w-16 h-16 border-4 border-[#16a34a] border-t-transparent rounded-full animate-spin mb-4"></div>
-        <p className="text-gray-500 font-bold tracking-widest uppercase">Preparing Form...</p>
+        <p className="text-gray-500 font-bold tracking-widest uppercase text-center text-sm sm:text-base">Preparing Form...</p>
       </div>
     );
   }
 
   return (
-    <div className="relative pb-20">
+    <div className="relative pb-20 w-full min-w-0">
 
       {/* --- PAGE-LEVEL MOTIF (Top Right Corner Accent) --- */}
-      <div className="absolute top-0 right-0 w-64 h-64 pointer-events-none overflow-hidden z-0 opacity-40 mix-blend-multiply">
+      <div className="absolute top-0 right-0 w-32 h-32 sm:w-48 sm:h-48 lg:w-64 lg:h-64 pointer-events-none overflow-hidden z-0 opacity-40 mix-blend-multiply">
         <svg className="absolute w-full h-full" viewBox="0 0 200 200" fill="none">
           <path d="M 0 200 C 50 100, 150 100, 200 0" stroke="#f97316" strokeWidth="2" strokeDasharray="6 6" strokeLinecap="round" />
         </svg>
-        <motion.div animate={{ y: [-5, 5, -5], rotate: [-2, 2, -2] }} transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }} className="absolute top-10 right-10">
+        <motion.div animate={{ y: [-5, 5, -5], rotate: [-2, 2, -2] }} transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }} className="absolute top-6 right-6 sm:top-10 sm:right-10">
           <svg width="32" height="32" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="transform rotate-45">
             <path d="M21.5 2.5L2 10.5L9.5 13.5L21.5 2.5Z" fill="#fb923c" opacity="0.8" />
             <path d="M21.5 2.5L14.5 22L9.5 13.5L21.5 2.5Z" fill="#f97316" />
@@ -259,11 +259,11 @@ export default function CreateEventPage() {
       </div>
 
       {/* --- HEADER --- */}
-      <div className="relative z-10 flex flex-col gap-2 mb-8 mt-4">
-        <Link href="/admin/events" className="flex items-center gap-1 text-[13px] font-bold text-[#16a34a] hover:text-[#15803d] transition-colors w-fit">
+      <div className="relative z-10 flex flex-col gap-2 mb-6 sm:mb-8 mt-4">
+        <Link href="/admin/events" className="flex items-center gap-1 text-[13px] font-bold text-[#16a34a] hover:text-[#15803d] transition-colors w-fit min-h-[44px] sm:min-h-0">
           <ChevronLeft className="w-4 h-4" /> Back to page
         </Link>
-        <motion.h1 initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="text-3xl font-extrabold text-gray-900 tracking-tight">
+        <motion.h1 initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="text-2xl sm:text-3xl font-extrabold text-gray-900 tracking-tight break-words pr-16 sm:pr-0">
           Create New {formData.recordType}
         </motion.h1>
         <motion.p initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="text-[13px] font-bold text-gray-400">
@@ -271,10 +271,10 @@ export default function CreateEventPage() {
         </motion.p>
       </div>
 
-      <form onSubmit={handleSubmit} className="relative z-10 grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <form onSubmit={handleSubmit} className="relative z-10 grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8 w-full min-w-0">
 
         {/* LEFT COLUMN (Form Sections) */}
-        <div className="lg:col-span-2">
+        <div className="lg:col-span-2 min-w-0">
 
           {/* ================================
       BASIC INFORMATION
@@ -295,7 +295,7 @@ export default function CreateEventPage() {
                 name="recordType"
                 value={formData.recordType}
                 onChange={handleChange}
-                className="w-full bg-white border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-sm font-bold focus:ring-2 focus:ring-[#16a34a]/20 transition-all appearance-none"
+                className="w-full bg-white border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-base sm:text-sm font-bold focus:ring-2 focus:ring-[#16a34a]/20 transition-all appearance-none"
               >
                 <option value="Event">Event</option>
                 <option value="Campaign">Campaign</option>
@@ -315,7 +315,7 @@ export default function CreateEventPage() {
                 onChange={handleChange}
                 placeholder={`Enter ${formData.recordType.toLowerCase()} title`}
                 required
-                className="w-full bg-white border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-sm font-bold focus:ring-2 focus:ring-[#16a34a]/20 transition-all"
+                className="w-full bg-white border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-base sm:text-sm font-bold focus:ring-2 focus:ring-[#16a34a]/20 transition-all"
               />
             </div>
 
@@ -333,7 +333,7 @@ export default function CreateEventPage() {
                     value={formData.category}
                     onChange={handleChange}
                     required
-                    className="w-full bg-white border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-sm font-bold focus:ring-2 focus:ring-[#16a34a]/20 transition-all appearance-none"
+                    className="w-full bg-white border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-base sm:text-sm font-bold focus:ring-2 focus:ring-[#16a34a]/20 transition-all appearance-none"
                   >
                     <option value="">Select Category</option>
 
@@ -355,7 +355,7 @@ export default function CreateEventPage() {
                     name="eventType"
                     value={formData.eventType}
                     onChange={handleChange}
-                    className="w-full bg-white border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-sm font-bold focus:ring-2 focus:ring-[#16a34a]/20 transition-all appearance-none"
+                    className="w-full bg-white border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-base sm:text-sm font-bold focus:ring-2 focus:ring-[#16a34a]/20 transition-all appearance-none"
                   >
                     <option value="">Select Event Type</option>
 
@@ -379,7 +379,7 @@ export default function CreateEventPage() {
                     value={formData.summary}
                     onChange={handleChange}
                     placeholder="Short summary of the event"
-                    className="w-full bg-white border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-sm font-bold focus:ring-2 focus:ring-[#16a34a]/20 transition-all"
+                    className="w-full bg-white border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-base sm:text-sm font-bold focus:ring-2 focus:ring-[#16a34a]/20 transition-all"
                   />
                 </div>
               </>
@@ -398,7 +398,7 @@ export default function CreateEventPage() {
                 rows={5}
                 placeholder={`Describe the ${formData.recordType.toLowerCase()}...`}
                 required
-                className="w-full bg-white border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-sm font-bold focus:ring-2 focus:ring-[#16a34a]/20 transition-all resize-none"
+                className="w-full bg-white border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-base sm:text-sm font-bold focus:ring-2 focus:ring-[#16a34a]/20 transition-all resize-none"
               />
             </div>
           </SectionCard>
@@ -411,7 +411,7 @@ export default function CreateEventPage() {
             <div className="space-y-4">
 
               <div className="space-y-2">
-                <div className="flex items-center justify-between">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <label className="text-[11px] font-extrabold text-gray-500 uppercase tracking-widest">
                     {formData.recordType} Cover Image
                   </label>
@@ -450,7 +450,7 @@ export default function CreateEventPage() {
                   <img
                     src={formData.coverImage}
                     alt={`${formData.recordType} cover`}
-                    className="w-full h-56 object-cover"
+                    className="w-full h-44 sm:h-56 object-cover"
                   />
 
                   <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent pointer-events-none" />
@@ -464,7 +464,7 @@ export default function CreateEventPage() {
                         coverImagePublicId: "",
                       }))
                     }
-                    className="absolute top-3 right-3 px-4 py-2 rounded-full bg-red-500 text-white text-[11px] font-extrabold shadow-lg hover:bg-red-600 transition-colors"
+                    className="absolute top-3 right-3 px-4 py-2 min-h-[40px] rounded-full bg-red-500 text-white text-[11px] font-extrabold shadow-lg hover:bg-red-600 transition-colors"
                   >
                     Remove
                   </button>
@@ -483,10 +483,10 @@ export default function CreateEventPage() {
 
           {/* Schedule */}
           <SectionCard title="Schedule" icon={Calendar} delay={0.4}>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-6">
 
               {/* Start */}
-              <div className="space-y-2">
+              <div className="space-y-2 min-w-0">
                 <label className="text-[11px] font-extrabold text-gray-500 uppercase tracking-widest">
                   Start Date & Time *
                 </label>
@@ -497,12 +497,12 @@ export default function CreateEventPage() {
                   value={formData.startDate}
                   onChange={handleChange}
                   required
-                  className="w-full bg-white border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-sm font-bold focus:ring-2 focus:ring-[#16a34a]/20 transition-all text-gray-700"
+                  className="w-full min-w-0 bg-white border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-base sm:text-sm font-bold focus:ring-2 focus:ring-[#16a34a]/20 transition-all text-gray-700"
                 />
               </div>
 
               {/* End */}
-              <div className="space-y-2">
+              <div className="space-y-2 min-w-0">
                 <label className="text-[11px] font-extrabold text-gray-500 uppercase tracking-widest">
                   End Date & Time *
                 </label>
@@ -513,14 +513,14 @@ export default function CreateEventPage() {
                   value={formData.endDate}
                   onChange={handleChange}
                   required
-                  className="w-full bg-white border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-sm font-bold focus:ring-2 focus:ring-[#16a34a]/20 transition-all text-gray-700"
+                  className="w-full min-w-0 bg-white border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-base sm:text-sm font-bold focus:ring-2 focus:ring-[#16a34a]/20 transition-all text-gray-700"
                 />
               </div>
 
               {/* Event-only schedule fields */}
               {formData.recordType === "Event" && (
                 <>
-                  <div className="space-y-2">
+                  <div className="space-y-2 min-w-0">
                     <label className="text-[11px] font-extrabold text-gray-500 uppercase tracking-widest">
                       Registration Deadline
                     </label>
@@ -530,11 +530,11 @@ export default function CreateEventPage() {
                       name="registrationDeadline"
                       value={formData.registrationDeadline}
                       onChange={handleChange}
-                      className="w-full bg-white border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-sm font-bold focus:ring-2 focus:ring-[#16a34a]/20 transition-all text-gray-700"
+                      className="w-full min-w-0 bg-white border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-base sm:text-sm font-bold focus:ring-2 focus:ring-[#16a34a]/20 transition-all text-gray-700"
                     />
                   </div>
 
-                  <div className="space-y-2">
+                  <div className="space-y-2 min-w-0">
                     <label className="text-[11px] font-extrabold text-gray-500 uppercase tracking-widest">
                       Timezone
                     </label>
@@ -543,7 +543,7 @@ export default function CreateEventPage() {
                       name="timezone"
                       value={formData.timezone}
                       onChange={handleChange}
-                      className="w-full bg-white border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-sm font-bold focus:ring-2 focus:ring-[#16a34a]/20 transition-all appearance-none text-gray-700"
+                      className="w-full min-w-0 bg-white border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-base sm:text-sm font-bold focus:ring-2 focus:ring-[#16a34a]/20 transition-all appearance-none text-gray-700"
                     >
                       {dropdownData.timezones.map((tz) => (
                         <option key={tz} value={tz}>
@@ -567,43 +567,43 @@ export default function CreateEventPage() {
             >
               <div className="space-y-2">
                 <label className="text-[11px] font-extrabold text-gray-500 uppercase tracking-widest">Venue Name</label>
-                <input type="text" name="venue" value={formData.venue} onChange={handleChange} placeholder="e.g., City Central Park" className="w-full bg-white border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-sm font-bold focus:ring-2 focus:ring-[#16a34a]/20 transition-all" />
+                <input type="text" name="venue" value={formData.venue} onChange={handleChange} placeholder="e.g., City Central Park" className="w-full bg-white border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-base sm:text-sm font-bold focus:ring-2 focus:ring-[#16a34a]/20 transition-all" />
               </div>
               <div className="space-y-2">
                 <label className="text-[11px] font-extrabold text-gray-500 uppercase tracking-widest">Complete Address</label>
-                <input type="text" name="address" value={formData.address} onChange={handleChange} placeholder="Street address..." className="w-full bg-white border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-sm font-bold focus:ring-2 focus:ring-[#16a34a]/20 transition-all" />
+                <input type="text" name="address" value={formData.address} onChange={handleChange} placeholder="Street address..." className="w-full bg-white border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-base sm:text-sm font-bold focus:ring-2 focus:ring-[#16a34a]/20 transition-all" />
               </div>
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                <input type="text" name="city" value={formData.city} onChange={handleChange} placeholder="City" className="w-full bg-white border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-sm font-bold focus:ring-2 focus:ring-[#16a34a]/20 transition-all" />
-                <input type="text" name="state" value={formData.state} onChange={handleChange} placeholder="State" className="w-full bg-white border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-sm font-bold focus:ring-2 focus:ring-[#16a34a]/20 transition-all" />
-                <input type="text" name="postalCode" value={formData.postalCode} onChange={handleChange} placeholder="Pincode" className="w-full bg-white border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-sm font-bold focus:ring-2 focus:ring-[#16a34a]/20 transition-all" />
-                <input type="text" name="country" value={formData.country} onChange={handleChange} placeholder="Country" className="w-full bg-white border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-sm font-bold focus:ring-2 focus:ring-[#16a34a]/20 transition-all" />
+              <div className="grid grid-cols-1 min-[480px]:grid-cols-2 xl:grid-cols-4 gap-4">
+                <input type="text" name="city" value={formData.city} onChange={handleChange} placeholder="City" className="w-full min-w-0 bg-white border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-base sm:text-sm font-bold focus:ring-2 focus:ring-[#16a34a]/20 transition-all" />
+                <input type="text" name="state" value={formData.state} onChange={handleChange} placeholder="State" className="w-full min-w-0 bg-white border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-base sm:text-sm font-bold focus:ring-2 focus:ring-[#16a34a]/20 transition-all" />
+                <input type="text" name="postalCode" value={formData.postalCode} onChange={handleChange} placeholder="Pincode" className="w-full min-w-0 bg-white border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-base sm:text-sm font-bold focus:ring-2 focus:ring-[#16a34a]/20 transition-all" />
+                <input type="text" name="country" value={formData.country} onChange={handleChange} placeholder="Country" className="w-full min-w-0 bg-white border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-base sm:text-sm font-bold focus:ring-2 focus:ring-[#16a34a]/20 transition-all" />
               </div>
               <div className="space-y-2">
                 <label className="text-[11px] font-extrabold text-gray-500 uppercase tracking-widest">Google Maps Link</label>
-                <input type="url" name="googleMapUrl" value={formData.googleMapUrl} onChange={handleChange} placeholder="https://maps.google.com/..." className="w-full bg-white border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-sm font-bold focus:ring-2 focus:ring-[#16a34a]/20 transition-all text-[#16a34a]" />
+                <input type="url" name="googleMapUrl" value={formData.googleMapUrl} onChange={handleChange} placeholder="https://maps.google.com/..." className="w-full bg-white border border-gray-200 rounded-[1.2rem] py-3.5 px-4 text-base sm:text-sm font-bold focus:ring-2 focus:ring-[#16a34a]/20 transition-all text-[#16a34a]" />
               </div>
             </SectionCard>
           )}
 
           {/* Capacity & Volunteers */}
           <SectionCard title="Volunteers & Capacity" icon={Users} delay={0.5}>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-6 mb-6">
-              <div className="space-y-2">
+            <div className="grid grid-cols-1 min-[480px]:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-6 mb-2 sm:mb-6">
+              <div className="space-y-2 min-w-0">
                 <label className="text-[10px] font-extrabold text-gray-500 uppercase tracking-widest">Max Participants</label>
-                <input type="number" name="maxParticipants" value={formData.maxParticipants} onChange={handleChange} min="0" placeholder="100" className="w-full bg-white border border-gray-200 rounded-[1rem] py-3 px-4 text-sm font-bold focus:ring-2 focus:ring-[#16a34a]/20 transition-all text-center" />
+                <input type="number" name="maxParticipants" value={formData.maxParticipants} onChange={handleChange} min="0" placeholder="100" className="w-full bg-white border border-gray-200 rounded-[1rem] py-3 px-4 text-base sm:text-sm font-bold focus:ring-2 focus:ring-[#16a34a]/20 transition-all text-center" />
               </div>
-              <div className="space-y-2">
+              <div className="space-y-2 min-w-0">
                 <label className="text-[10px] font-extrabold text-gray-500 uppercase tracking-widest">Max Volunteers</label>
-                <input type="number" name="maxVolunteers" value={formData.maxVolunteers} onChange={handleChange} min="0" placeholder="20" className="w-full bg-white border border-gray-200 rounded-[1rem] py-3 px-4 text-sm font-bold focus:ring-2 focus:ring-[#16a34a]/20 transition-all text-center" />
+                <input type="number" name="maxVolunteers" value={formData.maxVolunteers} onChange={handleChange} min="0" placeholder="20" className="w-full bg-white border border-gray-200 rounded-[1rem] py-3 px-4 text-base sm:text-sm font-bold focus:ring-2 focus:ring-[#16a34a]/20 transition-all text-center" />
               </div>
-              <div className="space-y-2">
+              <div className="space-y-2 min-w-0">
                 <label className="text-[10px] font-extrabold text-gray-500 uppercase tracking-widest">Min Volunteers</label>
-                <input type="number" name="minVolunteers" value={formData.minVolunteers} onChange={handleChange} min="0" placeholder="5" className="w-full bg-white border border-gray-200 rounded-[1rem] py-3 px-4 text-sm font-bold focus:ring-2 focus:ring-[#16a34a]/20 transition-all text-center" />
+                <input type="number" name="minVolunteers" value={formData.minVolunteers} onChange={handleChange} min="0" placeholder="5" className="w-full bg-white border border-gray-200 rounded-[1rem] py-3 px-4 text-base sm:text-sm font-bold focus:ring-2 focus:ring-[#16a34a]/20 transition-all text-center" />
               </div>
-              <div className="space-y-2">
+              <div className="space-y-2 min-w-0">
                 <label className="text-[10px] font-extrabold text-gray-500 uppercase tracking-widest">Max Guests</label>
-                <input type="number" name="maxGuests" value={formData.maxGuests} onChange={handleChange} min="0" placeholder="10" className="w-full bg-white border border-gray-200 rounded-[1rem] py-3 px-4 text-sm font-bold focus:ring-2 focus:ring-[#16a34a]/20 transition-all text-center" />
+                <input type="number" name="maxGuests" value={formData.maxGuests} onChange={handleChange} min="0" placeholder="10" className="w-full bg-white border border-gray-200 rounded-[1rem] py-3 px-4 text-base sm:text-sm font-bold focus:ring-2 focus:ring-[#16a34a]/20 transition-all text-center" />
               </div>
             </div>
           </SectionCard>
@@ -615,7 +615,7 @@ export default function CreateEventPage() {
               icon={DollarSign}
               delay={0.7}
             >
-              <div className="space-y-2 mb-6">
+              <div className="space-y-2 mb-2 sm:mb-6">
                 <label className="text-[11px] font-extrabold text-gray-500 uppercase tracking-widest">Total Estimated Budget / Goal Amount</label>
                 <div className="relative">
                   <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500 font-bold">₹</span>
@@ -628,39 +628,39 @@ export default function CreateEventPage() {
         </div>
 
         {/* --- RIGHT COLUMN (Sticky Actions & Status) --- */}
-        <div className="lg:col-span-1">
-          <div className="sticky top-28 flex flex-col gap-6">
+        <div className="lg:col-span-1 min-w-0">
+          <div className="lg:sticky lg:top-28 flex flex-col gap-6">
 
             {/* Publish Card */}
             <motion.div
               initial={{ opacity: 0, x: 20 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ delay: 0.4 }}
-              className="bg-white/80 backdrop-blur-xl rounded-[2.5rem] p-8 border border-white/60 shadow-[0_8px_30px_rgb(0,0,0,0.06)]"
+              className="bg-white/80 backdrop-blur-xl rounded-[1.75rem] sm:rounded-[2.5rem] p-5 sm:p-8 border border-white/60 shadow-[0_8px_30px_rgb(0,0,0,0.06)] w-full min-w-0"
             >
-              <h3 className="text-lg font-extrabold text-gray-900 mb-6 flex items-center gap-2">
+              <h3 className="text-lg font-extrabold text-gray-900 mb-5 sm:mb-6 flex items-center gap-2">
                 <Shield className="w-5 h-5 text-[#16a34a]" /> Publish Status
               </h3>
 
-              <div className="flex flex-col gap-4 mb-8">
-                <div className="flex justify-between items-center py-3 border-b border-gray-100">
+              <div className="flex flex-col gap-2 sm:gap-4 mb-6 sm:mb-8">
+                <div className="flex justify-between items-center gap-3 py-3 border-b border-gray-100">
                   <span className="text-[13px] font-bold text-gray-500">Status</span>
-                  <select name="status" value={formData.status} onChange={handleChange} className="bg-transparent text-[11px] font-extrabold text-gray-900 focus:outline-none cursor-pointer text-right dir-rtl uppercase tracking-widest">
+                  <select name="status" value={formData.status} onChange={handleChange} className="min-w-0 max-w-[60%] bg-transparent text-[11px] font-extrabold text-gray-900 focus:outline-none cursor-pointer text-right dir-rtl uppercase tracking-widest">
                     {(formData.recordType === "Event" ? dropdownData.eventStatuses : dropdownData.campaignStatuses).map(s => (
                       <option key={s} value={s}>{s}</option>
                     ))}
                   </select>
                 </div>
-                <div className="flex justify-between items-center py-3 border-b border-gray-100">
+                <div className="flex justify-between items-center gap-3 py-3 border-b border-gray-100">
                   <span className="text-[13px] font-bold text-gray-500">Visibility</span>
-                  <select name="visibility" value={formData.visibility} onChange={handleChange} className="bg-transparent text-[13px] font-extrabold text-gray-900 focus:outline-none cursor-pointer text-right dir-rtl">
+                  <select name="visibility" value={formData.visibility} onChange={handleChange} className="min-w-0 max-w-[60%] bg-transparent text-[13px] font-extrabold text-gray-900 focus:outline-none cursor-pointer text-right dir-rtl">
                     <option value="Public">Public</option>
                     <option value="Private">Private</option>
                   </select>
                 </div>
-                <div className="flex justify-between items-center py-3 border-b border-gray-100">
+                <div className="flex justify-between items-center gap-3 py-3 border-b border-gray-100">
                   <span className="text-[13px] font-bold text-gray-500">Registration</span>
-                  <select name="registrationStatus" value={formData.registrationStatus} onChange={handleChange} className="bg-transparent text-[13px] font-extrabold text-gray-900 focus:outline-none cursor-pointer text-right dir-rtl">
+                  <select name="registrationStatus" value={formData.registrationStatus} onChange={handleChange} className="min-w-0 max-w-[60%] bg-transparent text-[13px] font-extrabold text-gray-900 focus:outline-none cursor-pointer text-right dir-rtl">
                     <option value="Open">Open</option>
                     <option value="Closed">Closed</option>
                   </select>
@@ -668,7 +668,7 @@ export default function CreateEventPage() {
               </div>
 
               <div className="flex flex-col gap-3">
-                <button type="submit" disabled={isSubmitting} className="w-full py-4 rounded-full font-extrabold text-[13px] text-white bg-[#f97316] hover:bg-[#ea580c] shadow-[0_8px_20px_rgba(249,115,22,0.25)] transition-all flex items-center justify-center gap-2 disabled:opacity-70">
+                <button type="submit" disabled={isSubmitting} className="w-full min-h-[48px] py-4 rounded-full font-extrabold text-[13px] text-white bg-[#f97316] hover:bg-[#ea580c] shadow-[0_8px_20px_rgba(249,115,22,0.25)] transition-all flex items-center justify-center gap-2 disabled:opacity-70">
                   {isSubmitting ? (
                     <span className="flex items-center gap-2">Publishing...</span>
                   ) : (
@@ -683,15 +683,15 @@ export default function CreateEventPage() {
               initial={{ opacity: 0, x: 20 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ delay: 0.5 }}
-              className="bg-white/80 backdrop-blur-xl rounded-[2.5rem] p-8 border border-white/60 shadow-[0_8px_30px_rgb(0,0,0,0.06)]"
+              className="bg-white/80 backdrop-blur-xl rounded-[1.75rem] sm:rounded-[2.5rem] p-5 sm:p-8 border border-white/60 shadow-[0_8px_30px_rgb(0,0,0,0.06)] w-full min-w-0"
             >
-              <h3 className="text-lg font-extrabold text-gray-900 mb-6 flex items-center gap-2">
+              <h3 className="text-lg font-extrabold text-gray-900 mb-5 sm:mb-6 flex items-center gap-2">
                 <UserCheck className="w-5 h-5 text-[#f97316]" /> Link to Program
               </h3>
               <div className="space-y-4">
                 <div className="space-y-2">
                   <label className="text-[10px] font-extrabold text-gray-400 uppercase tracking-widest">Select Parent Program (Optional)</label>
-                  <select name="programId" value={formData.programId} onChange={handleChange} className="w-full bg-gray-50 border border-gray-200 rounded-[1rem] py-3 px-4 text-sm font-bold focus:ring-2 focus:ring-[#16a34a]/20 transition-all appearance-none cursor-pointer text-gray-800">
+                  <select name="programId" value={formData.programId} onChange={handleChange} className="w-full bg-gray-50 border border-gray-200 rounded-[1rem] py-3 px-4 text-base sm:text-sm font-bold focus:ring-2 focus:ring-[#16a34a]/20 transition-all appearance-none cursor-pointer text-gray-800">
                     <option value="">None / Standalone</option>
                     {dropdownData.programs.map((prog: any) => (
                       <option key={prog.id} value={prog.id}>{prog.name}</option>

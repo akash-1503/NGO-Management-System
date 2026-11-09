@@ -420,14 +420,14 @@ export default function DonatePage() {
         strategy="afterInteractive"
       />
 
-      <main className="min-h-screen bg-[#F9F8F3] px-4 py-8 md:px-8 md:py-12">
-        <div className="mx-auto w-full max-w-4xl">
+      <main className="min-h-screen w-full min-w-0 bg-[#F9F8F3] px-4 py-6 sm:px-6 sm:py-8 md:px-8 md:py-12">
+        <div className="mx-auto w-full min-w-0 max-w-4xl">
 
           {/* Back */}
           <button
             type="button"
             onClick={() => router.push("/user")}
-            className="mb-6 inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-bold text-gray-600 border border-gray-200 shadow-sm transition hover:text-[#16a34a]"
+            className="mb-5 sm:mb-6 inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-bold text-gray-600 border border-gray-200 shadow-sm transition hover:text-[#16a34a]"
           >
             <ArrowLeft className="h-4 w-4" />
             Back to Dashboard
@@ -437,10 +437,10 @@ export default function DonatePage() {
           <motion.div
             initial={{ opacity: 0, y: 15 }}
             animate={{ opacity: 1, y: 0 }}
-            className="mb-8 text-center"
+            className="mb-6 sm:mb-8 text-center"
           >
 
-            <h1 className="text-3xl font-extrabold tracking-tight text-gray-900 md:text-4xl">
+            <h1 className="text-2xl font-extrabold tracking-tight text-gray-900 sm:text-3xl md:text-4xl">
               Make a Donation
             </h1>
 
@@ -455,9 +455,9 @@ export default function DonatePage() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.1 }}
-            className="rounded-[2rem] border border-white/70 bg-white p-6 shadow-[0_10px_40px_rgba(0,0,0,0.05)] md:p-10"
+            className="rounded-[1.5rem] sm:rounded-[2rem] border border-white/70 bg-white p-4 min-[400px]:p-6 shadow-[0_10px_40px_rgba(0,0,0,0.05)] md:p-10"
           >
-            <form onSubmit={handleSubmit} className="space-y-6">
+            <form onSubmit={handleSubmit} className="space-y-5 sm:space-y-6">
 
               {/* Name */}
               <div>
@@ -479,7 +479,7 @@ export default function DonatePage() {
                       handleChange("donorName", e.target.value)
                     }
                     placeholder="Enter your full name"
-                    className="w-full rounded-xl border border-gray-200 bg-gray-50 py-3.5 pl-12 pr-4 text-sm font-medium text-gray-900 outline-none transition focus:border-[#16a34a] focus:bg-white focus:ring-2 focus:ring-green-100"
+                    className="w-full rounded-xl border border-gray-200 bg-gray-50 py-3.5 pl-12 pr-4 text-base sm:text-sm font-medium text-gray-900 outline-none transition focus:border-[#16a34a] focus:bg-white focus:ring-2 focus:ring-green-100"
                   />
                 </div>
               </div>
@@ -504,7 +504,7 @@ export default function DonatePage() {
                       handleChange("donorEmail", e.target.value)
                     }
                     placeholder="Enter your email"
-                    className="w-full rounded-xl border border-gray-200 bg-gray-50 py-3.5 pl-12 pr-4 text-sm font-medium text-gray-900 outline-none transition focus:border-[#16a34a] focus:bg-white focus:ring-2 focus:ring-green-100"
+                    className="w-full rounded-xl border border-gray-200 bg-gray-50 py-3.5 pl-12 pr-4 text-base sm:text-sm font-medium text-gray-900 outline-none transition focus:border-[#16a34a] focus:bg-white focus:ring-2 focus:ring-green-100"
                   />
                 </div>
               </div>
@@ -529,7 +529,7 @@ export default function DonatePage() {
                       handleChange("donorPhone", e.target.value)
                     }
                     placeholder="Enter your phone number"
-                    className="w-full rounded-xl border border-gray-200 bg-gray-50 py-3.5 pl-12 pr-4 text-sm font-medium text-gray-900 outline-none transition focus:border-[#16a34a] focus:bg-white focus:ring-2 focus:ring-green-100"
+                    className="w-full rounded-xl border border-gray-200 bg-gray-50 py-3.5 pl-12 pr-4 text-base sm:text-sm font-medium text-gray-900 outline-none transition focus:border-[#16a34a] focus:bg-white focus:ring-2 focus:ring-green-100"
                   />
                 </div>
               </div>
@@ -550,7 +550,7 @@ export default function DonatePage() {
                     handleChange("campaignId", e.target.value)
                   }
                   disabled={campaignsLoading}
-                  className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-3.5 text-sm font-medium text-gray-900 outline-none transition focus:border-[#16a34a] focus:bg-white focus:ring-2 focus:ring-green-100 disabled:cursor-wait disabled:opacity-70"
+                  className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-3.5 text-base sm:text-sm font-medium text-gray-900 outline-none transition focus:border-[#16a34a] focus:bg-white focus:ring-2 focus:ring-green-100 disabled:cursor-wait disabled:opacity-70"
                 >
                   <option value="">
                     {campaignsLoading
@@ -573,7 +573,7 @@ export default function DonatePage() {
               )}
 
               {campaignsError && (
-                <p role="alert" className="mt-2 text-sm text-red-600">
+                <p role="alert" className="mt-2 text-sm text-red-600 break-words">
                   {campaignsError}
                 </p>
               )}
@@ -601,6 +601,7 @@ export default function DonatePage() {
                   <input
                     id="amount"
                     type="number"
+                    inputMode="numeric"
                     min="1"
                     step="1"
                     value={form.amount}
@@ -608,7 +609,7 @@ export default function DonatePage() {
                       handleChange("amount", e.target.value)
                     }
                     placeholder="Enter amount"
-                    className="w-full rounded-xl border border-gray-200 bg-gray-50 py-3.5 pl-12 pr-4 text-sm font-bold text-gray-900 outline-none transition focus:border-[#f97316] focus:bg-white focus:ring-2 focus:ring-orange-100"
+                    className="w-full rounded-xl border border-gray-200 bg-gray-50 py-3.5 pl-12 pr-4 text-base sm:text-sm font-bold text-gray-900 outline-none transition focus:border-[#f97316] focus:bg-white focus:ring-2 focus:ring-orange-100"
                   />
                 </div>
               </div>
@@ -636,14 +637,14 @@ export default function DonatePage() {
                       handleChange("remarks", e.target.value)
                     }
                     placeholder="Add a message or note..."
-                    className="w-full resize-none rounded-xl border border-gray-200 bg-gray-50 py-3.5 pl-12 pr-4 text-sm font-medium text-gray-900 outline-none transition focus:border-[#16a34a] focus:bg-white focus:ring-2 focus:ring-green-100"
+                    className="w-full resize-none rounded-xl border border-gray-200 bg-gray-50 py-3.5 pl-12 pr-4 text-base sm:text-sm font-medium text-gray-900 outline-none transition focus:border-[#16a34a] focus:bg-white focus:ring-2 focus:ring-green-100"
                   />
                 </div>
               </div>
 
               {/* Error */}
               {error && (
-                <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-bold text-red-600">
+                <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-bold text-red-600 break-words">
                   {error}
                 </div>
               )}
@@ -651,7 +652,7 @@ export default function DonatePage() {
 
               {/* Success */}
               {success && (
-                <div className="rounded-xl border border-green-200 bg-green-50 px-4 py-4 text-sm font-bold text-green-700">
+                <div className="rounded-xl border border-green-200 bg-green-50 px-4 py-4 text-sm font-bold text-green-700 break-words">
                   <p>{success}</p>
 
                   {successfulDonationId && (
@@ -659,7 +660,7 @@ export default function DonatePage() {
                       type="button"
                       onClick={handleDownloadReceipt}
                       disabled={receiptLoading}
-                      className="mt-3 inline-flex items-center gap-2 rounded-lg bg-[#16a34a] px-4 py-2.5 text-sm font-bold text-white transition hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-60"
+                      className="mt-3 inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center gap-2 rounded-lg bg-[#16a34a] px-4 py-2.5 text-sm font-bold text-white transition hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-60"
                     >
                       {receiptLoading
                         ? "Preparing Receipt..."
@@ -671,10 +672,10 @@ export default function DonatePage() {
 
 
               {/* Security */}
-              <div className="flex items-start gap-3 rounded-xl border border-green-100 bg-green-50/60 p-4">
+              <div className="flex items-start gap-3 rounded-xl border border-green-100 bg-green-50/60 p-3 sm:p-4">
                 <ShieldCheck className="mt-0.5 h-5 w-5 flex-shrink-0 text-[#16a34a]" />
 
-                <div>
+                <div className="min-w-0">
                   <p className="text-sm font-extrabold text-gray-800">
                     Secure Payment
                   </p>
@@ -691,7 +692,7 @@ export default function DonatePage() {
               <button
                 type="submit"
                 disabled={loading || paymentLoading}
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#f97316] px-6 py-4 text-sm font-extrabold text-white shadow-[0_8px_20px_rgba(249,115,22,0.25)] transition hover:-translate-y-0.5 hover:bg-[#ea580c] disabled:cursor-not-allowed disabled:opacity-60"
+                className="flex min-h-[52px] w-full items-center justify-center gap-2 rounded-xl bg-[#f97316] px-6 py-4 text-sm font-extrabold text-white shadow-[0_8px_20px_rgba(249,115,22,0.25)] transition hover:-translate-y-0.5 hover:bg-[#ea580c] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 <Heart className="h-5 w-5 fill-current" />
 

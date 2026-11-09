@@ -105,12 +105,12 @@ export default function ContactPage() {
         <motion.div
           animate={{ scale: [1, 1.1, 1], opacity: [0.15, 0.25, 0.15] }}
           transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
-          className="absolute top-[-10%] right-[-5%] w-[450px] h-[450px] bg-green-200 rounded-full blur-[90px]"
+          className="absolute top-[-10%] right-[-5%] w-[260px] h-[260px] sm:w-[450px] sm:h-[450px] bg-green-200 rounded-full blur-[70px] sm:blur-[90px]"
         />
         <motion.div
           animate={{ scale: [1, 1.15, 1], opacity: [0.1, 0.2, 0.1] }}
           transition={{ duration: 10, repeat: Infinity, ease: "easeInOut", delay: 2 }}
-          className="absolute bottom-[-10%] left-[-10%] w-[500px] h-[500px] bg-slate-200 rounded-full blur-[100px]"
+          className="absolute bottom-[-10%] left-[-10%] w-[280px] h-[280px] sm:w-[500px] sm:h-[500px] bg-slate-200 rounded-full blur-[80px] sm:blur-[100px]"
         />
 
         {/* SUBTLE PROFESSIONAL DOTTED TRAIL */}
@@ -154,7 +154,7 @@ export default function ContactPage() {
 
       {/* CONTAINER CONTENT */}
       <motion.div
-        className="relative z-10 mx-auto w-full max-w-6xl px-4 pt-6 pb-10 sm:px-6 lg:px-8"
+        className="relative z-10 mx-auto w-full min-w-0 max-w-6xl px-4 pt-6 pb-10 sm:px-6 lg:px-8"
         variants={containerVariants}
         initial="hidden"
         animate="visible"
@@ -171,10 +171,10 @@ export default function ContactPage() {
         </motion.div>
 
         {/* TWO COLUMN GRID LAYOUT - CENTERED AND COMPACT */}
-        <div className="grid grid-cols-1 lg:grid-cols-5 gap-6 lg:gap-8 items-center">
+        <div className="grid grid-cols-1 lg:grid-cols-5 gap-6 lg:gap-8 items-start lg:items-center">
 
           {/* LEFT COLUMN: GET IN TOUCH */}
-          <motion.div variants={itemVariants} className="lg:col-span-2 space-y-3">
+          <motion.div variants={itemVariants} className="lg:col-span-2 space-y-3 min-w-0">
             <div className="mb-2 hidden lg:block">
               <h2 className="text-xl font-black text-gray-900 tracking-tight">Get in Touch</h2>
               <p className="text-xs text-gray-500 font-medium">Reach out directly via our channels.</p>
@@ -186,7 +186,7 @@ export default function ContactPage() {
                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-orange-100/70 border border-orange-200/60 text-[#F97316]">
                   <MapPin className="h-5 w-5" />
                 </div>
-                <div>
+                <div className="min-w-0">
                   <h3 className="text-sm font-bold text-gray-900 mb-0.5">📍 Address</h3>
                   <p className="text-xs font-medium text-gray-600 leading-snug">
                     Shivnagar shegaon road, Telhara<br />
@@ -202,9 +202,9 @@ export default function ContactPage() {
                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-green-100/70 border border-green-200/60 text-[#16A34A]">
                   <Mail className="h-5 w-5" />
                 </div>
-                <div>
+                <div className="min-w-0">
                   <h3 className="text-sm font-bold text-gray-900 mb-0.5">✉ Email</h3>
-                  <a href="mailto:nishkamsamarpan@gmail.com" className="text-xs font-bold text-gray-600 hover:text-[#16A34A] transition-colors">
+                  <a href="mailto:nishkamsamarpan@gmail.com" className="text-xs font-bold text-gray-600 hover:text-[#16A34A] transition-colors break-all">
                     nishkamsamarpan@gmail.com
                   </a>
                 </div>
@@ -217,7 +217,7 @@ export default function ContactPage() {
                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-100/70 border border-blue-200/60 text-blue-600">
                   <PhoneCall className="h-5 w-5" />
                 </div>
-                <div>
+                <div className="min-w-0">
                   <h3 className="text-sm font-bold text-gray-900 mb-0.5">📞 Phone</h3>
                   <a href="tel:+91951126535" className="text-xs font-bold text-gray-600 hover:text-blue-600 transition-colors">
                     +91 9511 26535 <br />
@@ -233,7 +233,7 @@ export default function ContactPage() {
                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-purple-100/70 border border-purple-200/60 text-purple-600">
                   <Clock className="h-5 w-5" />
                 </div>
-                <div>
+                <div className="min-w-0">
                   <h3 className="text-sm font-bold text-gray-900 mb-0.5">🕐 Office Hours</h3>
                   <p className="text-xs font-medium text-gray-600">Mon - Sat: 9:00 AM - 6:00 PM IST</p>
                 </div>
@@ -243,15 +243,15 @@ export default function ContactPage() {
           </motion.div>
 
           {/* RIGHT COLUMN: SEND US A MESSAGE FORM */}
-          <motion.div variants={itemVariants} className="lg:col-span-3">
-            <div className="bg-white/90 backdrop-blur-2xl rounded-3xl border border-gray-200/80 p-6 sm:p-8 shadow-[0_15px_40px_rgb(0,0,0,0.04)]">
+          <motion.div variants={itemVariants} className="lg:col-span-3 min-w-0">
+            <div className="bg-white/90 backdrop-blur-2xl rounded-3xl border border-gray-200/80 p-5 sm:p-8 shadow-[0_15px_40px_rgb(0,0,0,0.04)]">
 
               {isSubmitted ? (
                 /* SUCCESS SUBMISSION STATE */
                 <motion.div
                   initial={{ opacity: 0, scale: 0.95 }}
                   animate={{ opacity: 1, scale: 1 }}
-                  className="flex flex-col items-center text-center py-10"
+                  className="flex flex-col items-center text-center py-8 sm:py-10"
                 >
                   <div className="flex h-16 w-16 items-center justify-center rounded-full bg-green-50 border-4 border-green-100 mb-5">
                     <CheckCircle2 className="h-8 w-8 text-[#16A34A]" />
@@ -262,7 +262,7 @@ export default function ContactPage() {
                   </p>
                   <button
                     onClick={() => setIsSubmitted(false)}
-                    className="inline-flex items-center justify-center rounded-xl bg-gray-100 px-5 py-2.5 text-xs font-bold text-gray-700 hover:bg-gray-200 transition-colors"
+                    className="inline-flex items-center justify-center rounded-xl bg-gray-100 px-5 py-3 text-xs font-bold text-gray-700 hover:bg-gray-200 transition-colors"
                   >
                     Send Another Message
                   </button>
@@ -277,7 +277,7 @@ export default function ContactPage() {
                   {/* Top Row: Name & Email for Desktop */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     {/* Full Name */}
-                    <div className="space-y-1.5">
+                    <div className="space-y-1.5 min-w-0">
                       <label className="text-xs font-bold text-gray-700">Full Name</label>
                       <div className="relative group">
                         <User className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 group-focus-within:text-[#16A34A] transition-colors" />
@@ -292,13 +292,13 @@ export default function ContactPage() {
                           maxLength={120}
                           autoComplete="name"
                           placeholder="Your Name"
-                          className="w-full bg-gray-50/80 border border-gray-200 rounded-xl py-2.5 pl-10 pr-4 text-sm text-gray-900 font-medium focus:outline-none focus:ring-2 focus:ring-[#16A34A]/20 focus:border-[#16A34A] focus:bg-white transition-all"
+                          className="w-full bg-gray-50/80 border border-gray-200 rounded-xl py-3 sm:py-2.5 pl-10 pr-4 text-base sm:text-sm text-gray-900 font-medium focus:outline-none focus:ring-2 focus:ring-[#16A34A]/20 focus:border-[#16A34A] focus:bg-white transition-all"
                         />
                       </div>
                     </div>
 
                     {/* Email Address */}
-                    <div className="space-y-1.5">
+                    <div className="space-y-1.5 min-w-0">
                       <label className="text-xs font-bold text-gray-700">Email Address</label>
                       <div className="relative group">
                         <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 group-focus-within:text-[#16A34A] transition-colors" />
@@ -313,7 +313,7 @@ export default function ContactPage() {
                           maxLength={254}
                           autoComplete="email"
                           placeholder="name@example.com"
-                          className="w-full bg-gray-50/80 border border-gray-200 rounded-xl py-2.5 pl-10 pr-4 text-sm text-gray-900 font-medium focus:outline-none focus:ring-2 focus:ring-[#16A34A]/20 focus:border-[#16A34A] focus:bg-white transition-all"
+                          className="w-full bg-gray-50/80 border border-gray-200 rounded-xl py-3 sm:py-2.5 pl-10 pr-4 text-base sm:text-sm text-gray-900 font-medium focus:outline-none focus:ring-2 focus:ring-[#16A34A]/20 focus:border-[#16A34A] focus:bg-white transition-all"
                         />
                       </div>
                     </div>
@@ -334,7 +334,7 @@ export default function ContactPage() {
                         required
                         maxLength={200}
                         placeholder="Briefly describe your inquiry"
-                        className="w-full bg-gray-50/80 border border-gray-200 rounded-xl py-2.5 pl-10 pr-4 text-sm text-gray-900 font-medium focus:outline-none focus:ring-2 focus:ring-[#16A34A]/20 focus:border-[#16A34A] focus:bg-white transition-all"
+                        className="w-full bg-gray-50/80 border border-gray-200 rounded-xl py-3 sm:py-2.5 pl-10 pr-4 text-base sm:text-sm text-gray-900 font-medium focus:outline-none focus:ring-2 focus:ring-[#16A34A]/20 focus:border-[#16A34A] focus:bg-white transition-all"
                       />
                     </div>
                   </div>
@@ -353,11 +353,11 @@ export default function ContactPage() {
                       maxLength={5000}
                       rows={3}
                       placeholder="Write your message here..."
-                      className="w-full bg-gray-50/80 border border-gray-200 rounded-xl p-3.5 text-sm text-gray-900 font-medium focus:outline-none focus:ring-2 focus:ring-[#16A34A]/20 focus:border-[#16A34A] focus:bg-white transition-all resize-none"
+                      className="w-full bg-gray-50/80 border border-gray-200 rounded-xl p-3.5 text-base sm:text-sm text-gray-900 font-medium focus:outline-none focus:ring-2 focus:ring-[#16A34A]/20 focus:border-[#16A34A] focus:bg-white transition-all resize-none"
                     />
                   </div>
 
-                <div className="space-y-2">
+                <div className="space-y-2 max-w-full overflow-x-auto">
   <Turnstile
     key={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY}
     siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY!}
@@ -388,7 +388,7 @@ export default function ContactPage() {
                   {submitError && (
                     <p
                       role="alert"
-                      className="text-sm font-medium text-red-600"
+                      className="text-sm font-medium text-red-600 break-words"
                     >
                       {submitError}
                     </p>
@@ -397,7 +397,7 @@ export default function ContactPage() {
                     whileHover={{ scale: 1.01 }}
                     whileTap={{ scale: 0.98 }}
                     disabled={isSubmitting || !turnstileToken}
-                    className="w-full mt-1 bg-[#16A34A] hover:bg-[#15803d] text-white font-bold py-3 rounded-xl shadow-[0_4px_12px_rgba(22,163,74,0.2)] transition-all flex items-center justify-center gap-2 text-sm disabled:opacity-70 disabled:cursor-not-allowed group"
+                    className="w-full mt-1 bg-[#16A34A] hover:bg-[#15803d] text-white font-bold py-3.5 sm:py-3 rounded-xl shadow-[0_4px_12px_rgba(22,163,74,0.2)] transition-all flex items-center justify-center gap-2 text-sm disabled:opacity-70 disabled:cursor-not-allowed group"
                   >
                     {isSubmitting ? (
                       <>

@@ -21,7 +21,7 @@ import { randomUUID } from "node:crypto";
 import { ErrorSeverity } from "@prisma/client";
 import { logSystemError } from "../../../../../../lib/system-error";
 
-const NGO_REGISTRATION_NUMBER = "F21887 (Maharashtra)";
+const NGO_REGISTRATION_NUMBER = "F21887 ";
 const NGO_NAME = "Nishkam Samarpan Foundation, Akola";
 const NAVY = "#18385D";
 const BORDER_COLOR = "#71818B";
@@ -31,6 +31,18 @@ const styles = StyleSheet.create({
     padding: 20,
     backgroundColor: "#FFFFFF",
     fontFamily: "Times-Roman",
+  },
+
+  certificateIdTop: {
+    position: "absolute",
+    top: 28,
+    left: 0,
+    right: 0,
+    width: "100%",
+    textAlign: "center",
+    fontFamily: "Times-Roman",
+    fontSize: 10,
+    color: NAVY,
   },
 
   certificateDetails: {
@@ -58,10 +70,10 @@ const styles = StyleSheet.create({
 
   logoOverlay: {
     position: "absolute",
-    top: 72,
-    left: 235,
-    width: 125,
-    height: 125,
+    top: 65,
+    left: 217.5,
+    width: 160,
+    height: 160,
     objectFit: "contain",
   },
 
@@ -121,18 +133,18 @@ const styles = StyleSheet.create({
   },
 
 
-participant: {
-  position: "absolute",
-  top: 420, // Adjust to your template
-  left: 55,
-  width: 485,
-  fontFamily: "Times-Bold",
-  fontSize: 25,
-  fontWeight: "bold",
-  color: "#18385D",
-  textAlign: "center",
+  participant: {
+    position: "absolute",
+    top: 420, // Adjust to your template
+    left: 55,
+    width: 485,
+    fontFamily: "Times-Bold",
+    fontSize: 25,
+    fontWeight: "bold",
+    color: "#18385D",
+    textAlign: "center",
 
-},
+  },
 
 
   description: {
@@ -367,7 +379,7 @@ export async function GET(
     params: Promise<{ certificateNumber: string }>;
   }
 ) {
-    const requestId = randomUUID();
+  const requestId = randomUUID();
   const endpoint = new URL(request.url).pathname;
   try {
     const { certificateNumber } = await context.params;
@@ -385,31 +397,31 @@ export async function GET(
       where: {
         certificateNumber: normalizedNumber,
       },
-select: {
-  title: true,
-  certificateNumber: true,
-  issuedAt: true,
-  status: true,
-  type: true,
-
-user: {
-  select: {
-    name: true,
-  },
-},
-event: {
-  select: {
-    id: true,
-    title: true,
-    startDate: true,
-    ngo: {
       select: {
-        name: true,
+        title: true,
+        certificateNumber: true,
+        issuedAt: true,
+        status: true,
+        type: true,
+
+        user: {
+          select: {
+            name: true,
+          },
+        },
+        event: {
+          select: {
+            id: true,
+            title: true,
+            startDate: true,
+            ngo: {
+              select: {
+                name: true,
+              },
+            },
+          },
+        },
       },
-    },
-  },
-},
-},
     });
 
     if (
@@ -423,8 +435,8 @@ event: {
         { status: 404 }
       );
     }
-const participantName = certificate.user.name?.trim() || "Participant";
-const participantGreeting = `Mr. / Ms. ${participantName}`;
+    const participantName = certificate.user.name?.trim() || "Participant";
+    const participantGreeting = `Mr. / Ms. ${participantName}`;
 
     // Only currently verified event certificates may be downloaded.
     if (certificate.status !== "VERIFIED") {
@@ -510,6 +522,17 @@ const participantGreeting = `Mr. / Ms. ${participantName}`;
           src: templateDataUrl,
           style: styles.templateBackground,
         }),
+        // Certificate ID at the top
+        createElement(
+          Text,
+          { style: styles.certificateIdTop },
+          createElement(
+            Text,
+            { style: styles.detailLabel },
+            "Certificate ID: "
+          ),
+          certificate.certificateNumber
+        ),
         createElement(Image, {
           src: logoDataUrl,
           style: styles.logoOverlay,
@@ -519,6 +542,7 @@ const participantGreeting = `Mr. / Ms. ${participantName}`;
         }),
 
         // Dynamic event sentence with bold event and NGO names.
+        // Dynamic event sentence with NGO name on a separate line.
         createElement(
           Text,
           { style: styles.eventOverlay },
@@ -528,10 +552,10 @@ const participantGreeting = `Mr. / Ms. ${participantName}`;
             { style: styles.boldText },
             certificate.event.title
           ),
-          ", organized by ",
+          ", organized by\n",
           createElement(
             Text,
-            { style: styles.boldText },
+            { style: styles.ngoNameBold },
             NGO_NAME
           ),
           "."
@@ -551,8 +575,12 @@ const participantGreeting = `Mr. / Ms. ${participantName}`;
           createElement(
             Text,
             null,
-            createElement(Text, { style: styles.detailLabel }, "Certificate No: "),
-            certificate.certificateNumber
+            createElement(
+              Text,
+              { style: styles.detailLabel },
+              "Reg. No.: "
+            ),
+            NGO_REGISTRATION_NUMBER
           ),
           createElement(
             Text,
@@ -569,20 +597,20 @@ const participantGreeting = `Mr. / Ms. ${participantName}`;
         ),
 
 
-createElement(
-  Text,
-  { style: styles.participant },
-  "Mr. / Ms. ",
-  createElement(
-    Text,
-    {
-      style: {
-        textDecoration: "underline",
-      },
-    },
-    participantName
-  )
-),
+        createElement(
+          Text,
+          { style: styles.participant },
+          "Mr. / Ms. ",
+          createElement(
+            Text,
+            {
+              style: {
+                textDecoration: "underline",
+              },
+            },
+            participantName
+          )
+        ),
 
         // 6. Cover the template's sample QR code.
         createElement(View, {
@@ -615,44 +643,44 @@ createElement(
         "X-Content-Type-Options": "nosniff",
       },
     });
-} catch (error) {
-  const errorType =
-    error instanceof Error ? error.name : "UNKNOWN_ERROR";
+  } catch (error) {
+    const errorType =
+      error instanceof Error ? error.name : "UNKNOWN_ERROR";
 
-  await logSystemError({
-    error,
-    message:
-      "Unexpected server failure during public certificate PDF generation.",
-    errorType,
-    endpoint,
-    method: "GET",
-    statusCode: 500,
-    ngoId: null,
-    userId: null,
-    severity: ErrorSeverity.ERROR,
-    requestId,
-    metadata: {
-      source: "api",
-      operation: "public_certificate_pdf_generation",
-    },
-  });
-
-  console.error("PUBLIC CERTIFICATE PDF GENERATION FAILED:", {
-    requestId,
-    errorType,
-  });
-
-  return NextResponse.json(
-    {
-      success: false,
-      message: "Failed to generate certificate PDF.",
-    },
-    {
-      status: 500,
-      headers: {
-        "Cache-Control": "no-store",
+    await logSystemError({
+      error,
+      message:
+        "Unexpected server failure during public certificate PDF generation.",
+      errorType,
+      endpoint,
+      method: "GET",
+      statusCode: 500,
+      ngoId: null,
+      userId: null,
+      severity: ErrorSeverity.ERROR,
+      requestId,
+      metadata: {
+        source: "api",
+        operation: "public_certificate_pdf_generation",
       },
-    }
-  );
-}
+    });
+
+    console.error("PUBLIC CERTIFICATE PDF GENERATION FAILED:", {
+      requestId,
+      errorType,
+    });
+
+    return NextResponse.json(
+      {
+        success: false,
+        message: "Failed to generate certificate PDF.",
+      },
+      {
+        status: 500,
+        headers: {
+          "Cache-Control": "no-store",
+        },
+      }
+    );
+  }
 }

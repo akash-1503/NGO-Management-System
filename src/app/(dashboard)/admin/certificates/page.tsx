@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
@@ -147,9 +146,9 @@ function StatCard({
   description: string;
 }) {
   return (
-    <div className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
+    <div className="min-w-0 rounded-2xl border border-gray-200 bg-white p-4 shadow-sm sm:p-5">
       <p className="text-sm font-medium text-gray-500">{title}</p>
-      <p className="mt-2 text-3xl font-bold tracking-tight text-gray-900">
+      <p className="mt-2 text-2xl font-bold tracking-tight text-gray-900 sm:text-3xl">
         {value}
       </p>
       <p className="mt-1 text-xs text-gray-500">{description}</p>
@@ -363,51 +362,51 @@ export default function AdminCertificatesPage() {
       setBusyId(null);
     }
   }
-  
-async function deleteCertificate(certificate: Certificate) {
-  const confirmed = window.confirm(
-    `Permanently delete certificate ${certificate.certificateNumber}?\n\n` +
+
+  async function deleteCertificate(certificate: Certificate) {
+    const confirmed = window.confirm(
+      `Permanently delete certificate ${certificate.certificateNumber}?\n\n` +
       "This action cannot be undone. The certificate record will be removed from the database."
-  );
+    );
 
-  if (!confirmed) return;
+    if (!confirmed) return;
 
-  setBusyId(certificate.id);
-  setError("");
-  setMessage("");
+    setBusyId(certificate.id);
+    setError("");
+    setMessage("");
 
-  try {
-    const response = await fetch("/api/admin/certificates", {
-      method: "DELETE",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        certificateId: certificate.id,
-      }),
-    });
+    try {
+      const response = await fetch("/api/admin/certificates", {
+        method: "DELETE",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          certificateId: certificate.id,
+        }),
+      });
 
-    const result = (await response.json()) as ApiResponse<unknown>;
+      const result = (await response.json()) as ApiResponse<unknown>;
 
-    if (!response.ok || !result.success) {
-      throw new Error(result.message || "Failed to delete certificate.");
+      if (!response.ok || !result.success) {
+        throw new Error(result.message || "Failed to delete certificate.");
+      }
+
+      setMessage(
+        result.message || "Certificate permanently deleted."
+      );
+
+      await loadData(false);
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Failed to delete certificate."
+      );
+    } finally {
+      setBusyId(null);
     }
-
-    setMessage(
-      result.message || "Certificate permanently deleted."
-    );
-
-    await loadData(false);
-  } catch (err) {
-    setError(
-      err instanceof Error
-        ? err.message
-        : "Failed to delete certificate."
-    );
-  } finally {
-    setBusyId(null);
   }
-}
 
 
   function openRegistrationDialog() {
@@ -522,11 +521,11 @@ async function deleteCertificate(certificate: Certificate) {
   );
 
   return (
-    <main className="min-h-screen bg-gray-50 p-4 sm:p-6 lg:p-8">
-      <div className="mx-auto max-w-7xl space-y-6">
+    <main className="min-h-screen w-full min-w-0 bg-gray-50 p-4 sm:p-6 lg:p-8">
+      <div className="mx-auto w-full min-w-0 max-w-7xl space-y-4 sm:space-y-6">
         {/* Page header */}
-        <section className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div>
+        <section className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+          <div className="min-w-0">
             <p className="text-sm font-medium text-green-700">
               Administration
             </p>
@@ -538,12 +537,12 @@ async function deleteCertificate(certificate: Certificate) {
             </p>
           </div>
 
-          <div className="flex flex-wrap gap-2">
+          <div className="grid grid-cols-1 gap-2 min-[420px]:grid-cols-2 md:flex md:flex-wrap">
             <button
               type="button"
               onClick={() => void loadData()}
               disabled={loading || bulkBusy || registrationBusy}
-              className="rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-sm font-semibold text-gray-700 shadow-sm hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-50"
+              className="min-h-[44px] rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-sm font-semibold text-gray-700 shadow-sm hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {loading ? "Refreshing..." : "↻ Refresh"}
             </button>
@@ -557,7 +556,7 @@ async function deleteCertificate(certificate: Certificate) {
                   ? "No upcoming or active events are available."
                   : "Register a participant who arrived in person."
               }
-              className="rounded-xl bg-green-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-green-800 disabled:cursor-not-allowed disabled:opacity-50"
+              className="min-h-[44px] rounded-xl bg-green-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-green-800 disabled:cursor-not-allowed disabled:opacity-50"
             >
               + Offline Registration
             </button>
@@ -568,13 +567,13 @@ async function deleteCertificate(certificate: Certificate) {
         {error && (
           <div
             role="alert"
-            className="flex items-start justify-between gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800"
+            className="flex items-start justify-between gap-3 break-words rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800"
           >
-            <span>{error}</span>
+            <span className="min-w-0 break-words">{error}</span>
             <button
               type="button"
               onClick={() => setError("")}
-              className="font-bold"
+              className="shrink-0 px-1 font-bold"
               aria-label="Dismiss error"
             >
               ×
@@ -585,13 +584,13 @@ async function deleteCertificate(certificate: Certificate) {
         {message && (
           <div
             role="status"
-            className="flex items-start justify-between gap-3 rounded-xl border border-green-200 bg-green-50 p-4 text-sm text-green-800"
+            className="flex items-start justify-between gap-3 break-words rounded-xl border border-green-200 bg-green-50 p-4 text-sm text-green-800"
           >
-            <span>{message}</span>
+            <span className="min-w-0 break-words">{message}</span>
             <button
               type="button"
               onClick={() => setMessage("")}
-              className="font-bold"
+              className="shrink-0 px-1 font-bold"
               aria-label="Dismiss message"
             >
               ×
@@ -600,7 +599,7 @@ async function deleteCertificate(certificate: Certificate) {
         )}
 
         {/* Statistics */}
-        <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:gap-6 xl:grid-cols-4">
           <StatCard
             title="Total Certificates"
             value={data.stats.totalCertificates}
@@ -624,13 +623,13 @@ async function deleteCertificate(certificate: Certificate) {
         </section>
 
         {/* Search and tabs */}
-        <section className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm sm:p-5">
+        <section className="min-w-0 rounded-2xl border border-gray-200 bg-white p-4 shadow-sm sm:p-5">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-            <div className="flex flex-wrap gap-2">
+            <div className="grid grid-cols-1 gap-2 min-[480px]:grid-cols-2 lg:flex lg:flex-wrap">
               <button
                 type="button"
                 onClick={() => setActiveTab("eligible")}
-                className={`rounded-xl px-4 py-2 text-sm font-semibold ${activeTab === "eligible"
+                className={`min-h-[44px] rounded-xl px-4 py-2 text-sm font-semibold ${activeTab === "eligible"
                   ? "bg-green-700 text-white"
                   : "bg-gray-100 text-gray-700 hover:bg-gray-200"
                   }`}
@@ -641,7 +640,7 @@ async function deleteCertificate(certificate: Certificate) {
               <button
                 type="button"
                 onClick={() => setActiveTab("issued")}
-                className={`rounded-xl px-4 py-2 text-sm font-semibold ${activeTab === "issued"
+                className={`min-h-[44px] rounded-xl px-4 py-2 text-sm font-semibold ${activeTab === "issued"
                   ? "bg-green-700 text-white"
                   : "bg-gray-100 text-gray-700 hover:bg-gray-200"
                   }`}
@@ -657,7 +656,7 @@ async function deleteCertificate(certificate: Certificate) {
                 onChange={(event) => setSearch(event.target.value)}
                 placeholder="Search name, email, event..."
                 aria-label="Search certificates and participants"
-                className="w-full rounded-xl border border-gray-300 px-4 py-2.5 text-sm outline-none focus:border-green-600 focus:ring-2 focus:ring-green-100 sm:w-72"
+                className="min-h-[44px] w-full rounded-xl border border-gray-300 px-4 py-2.5 text-base outline-none focus:border-green-600 focus:ring-2 focus:ring-green-100 sm:flex-1 sm:text-sm lg:w-72 lg:flex-none"
               />
 
               {activeTab === "issued" && (
@@ -665,7 +664,7 @@ async function deleteCertificate(certificate: Certificate) {
                   value={statusFilter}
                   onChange={(event) => setStatusFilter(event.target.value)}
                   aria-label="Filter by certificate status"
-                  className="rounded-xl border border-gray-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-green-600"
+                  className="min-h-[44px] w-full rounded-xl border border-gray-300 bg-white px-3 py-2.5 text-base outline-none focus:border-green-600 sm:w-auto sm:text-sm"
                 >
                   <option value="ALL">All statuses</option>
                   <option value="VERIFIED">Verified</option>
@@ -680,7 +679,7 @@ async function deleteCertificate(certificate: Certificate) {
           {activeTab === "eligible" && (
             <div className="mt-5">
               <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <div>
+                <div className="min-w-0">
                   <h2 className="font-semibold text-gray-900">
                     Eligible participants
                   </h2>
@@ -698,7 +697,7 @@ async function deleteCertificate(certificate: Certificate) {
                     bulkBusy ||
                     data.eligibleParticipants.length === 0
                   }
-                  className="rounded-xl bg-gray-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="min-h-[44px] w-full rounded-xl bg-gray-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
                 >
                   {bulkBusy ? "Processing..." : "Issue All Eligible"}
                 </button>
@@ -718,59 +717,107 @@ async function deleteCertificate(certificate: Certificate) {
                   </p>
                 </div>
               ) : (
-                <div className="overflow-x-auto">
-                  <table className="w-full min-w-[760px] text-left text-sm">
-                    <thead>
-                      <tr className="border-b border-gray-200 text-xs uppercase tracking-wide text-gray-500">
-                        <th className="px-3 py-3 font-semibold">Participant</th>
-                        <th className="px-3 py-3 font-semibold">Event</th>
-                        <th className="px-3 py-3 font-semibold">Event Date</th>
-                        <th className="px-3 py-3 text-right font-semibold">
-                          Action
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-gray-100">
-                      {filteredEligibleParticipants.map((participant) => (
-                        <tr
-                          key={participant.registrationId}
-                          className="hover:bg-gray-50"
+                <>
+                  {/* Mobile card layout */}
+                  <div className="space-y-3 md:hidden">
+                    {filteredEligibleParticipants.map((participant) => (
+                      <div
+                        key={participant.registrationId}
+                        className="rounded-xl border border-gray-200 bg-white p-4"
+                      >
+                        <p className="break-words font-semibold text-gray-900">
+                          {participant.participantName}
+                        </p>
+                        <p className="mt-1 break-all text-xs text-gray-500">
+                          {participant.participantEmail}
+                        </p>
+
+                        <dl className="mt-3 space-y-2 text-sm">
+                          <div className="flex justify-between gap-3">
+                            <dt className="text-gray-500">Event</dt>
+                            <dd className="min-w-0 break-words text-right text-gray-700">
+                              {participant.eventName}
+                            </dd>
+                          </div>
+                          <div className="flex justify-between gap-3">
+                            <dt className="text-gray-500">Event Date</dt>
+                            <dd className="text-right text-gray-700">
+                              {formatDate(participant.eventDate)}
+                            </dd>
+                          </div>
+                        </dl>
+
+                        <button
+                          type="button"
+                          onClick={() =>
+                            void issueCertificate(participant.registrationId)
+                          }
+                          disabled={busyId !== null || bulkBusy}
+                          className="mt-4 min-h-[44px] w-full rounded-lg bg-green-700 px-3 py-2 text-sm font-semibold text-white hover:bg-green-800 disabled:cursor-not-allowed disabled:opacity-50"
                         >
-                          <td className="px-3 py-4">
-                            <p className="font-semibold text-gray-900">
-                              {participant.participantName}
-                            </p>
-                            <p className="mt-1 text-xs text-gray-500">
-                              {participant.participantEmail}
-                            </p>
-                          </td>
-                          <td className="px-3 py-4 text-gray-700">
-                            {participant.eventName}
-                          </td>
-                          <td className="px-3 py-4 whitespace-nowrap text-gray-600">
-                            {formatDate(participant.eventDate)}
-                          </td>
-                          <td className="px-3 py-4 text-right">
-                            <button
-                              type="button"
-                              onClick={() =>
-                                void issueCertificate(
-                                  participant.registrationId
-                                )
-                              }
-                              disabled={busyId !== null || bulkBusy}
-                              className="rounded-lg bg-green-700 px-3 py-2 text-xs font-semibold text-white hover:bg-green-800 disabled:cursor-not-allowed disabled:opacity-50"
-                            >
-                              {busyId === participant.registrationId
-                                ? "Issuing..."
-                                : "Issue Certificate"}
-                            </button>
-                          </td>
+                          {busyId === participant.registrationId
+                            ? "Issuing..."
+                            : "Issue Certificate"}
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Tablet / desktop table layout */}
+                  <div className="hidden overflow-x-auto md:block">
+                    <table className="w-full min-w-[760px] text-left text-sm">
+                      <thead>
+                        <tr className="border-b border-gray-200 text-xs uppercase tracking-wide text-gray-500">
+                          <th className="px-3 py-3 font-semibold">Participant</th>
+                          <th className="px-3 py-3 font-semibold">Event</th>
+                          <th className="px-3 py-3 font-semibold">Event Date</th>
+                          <th className="px-3 py-3 text-right font-semibold">
+                            Action
+                          </th>
                         </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
+                      </thead>
+                      <tbody className="divide-y divide-gray-100">
+                        {filteredEligibleParticipants.map((participant) => (
+                          <tr
+                            key={participant.registrationId}
+                            className="hover:bg-gray-50"
+                          >
+                            <td className="px-3 py-4">
+                              <p className="font-semibold text-gray-900">
+                                {participant.participantName}
+                              </p>
+                              <p className="mt-1 text-xs text-gray-500">
+                                {participant.participantEmail}
+                              </p>
+                            </td>
+                            <td className="px-3 py-4 text-gray-700">
+                              {participant.eventName}
+                            </td>
+                            <td className="px-3 py-4 whitespace-nowrap text-gray-600">
+                              {formatDate(participant.eventDate)}
+                            </td>
+                            <td className="px-3 py-4 text-right">
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  void issueCertificate(
+                                    participant.registrationId
+                                  )
+                                }
+                                disabled={busyId !== null || bulkBusy}
+                                className="rounded-lg bg-green-700 px-3 py-2 text-xs font-semibold text-white hover:bg-green-800 disabled:cursor-not-allowed disabled:opacity-50"
+                              >
+                                {busyId === participant.registrationId
+                                  ? "Issuing..."
+                                  : "Issue Certificate"}
+                              </button>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </>
               )}
             </div>
           )}
@@ -802,115 +849,220 @@ async function deleteCertificate(certificate: Certificate) {
                   </p>
                 </div>
               ) : (
-                <div className="overflow-x-auto">
-                  <table className="w-full min-w-[900px] text-left text-sm">
-                    <thead>
-                      <tr className="border-b border-gray-200 text-xs uppercase tracking-wide text-gray-500">
-                        <th className="px-3 py-3 font-semibold">
-                          Participant
-                        </th>
-                        <th className="px-3 py-3 font-semibold">Certificate</th>
-                        <th className="px-3 py-3 font-semibold">Event</th>
-                        <th className="px-3 py-3 font-semibold">Issued</th>
-                        <th className="px-3 py-3 font-semibold">Status</th>
-                        <th className="px-3 py-3 font-semibold">Actions</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-gray-100">
-                      {filteredCertificates.map((certificate) => {
-                        const pdfUrl = `/api/certificates/verify/${encodeURIComponent(
-                          certificate.certificateNumber
-                        )}/pdf`;
+                <>
+                  {/* Mobile / small tablet card layout */}
+                  <div className="space-y-3 lg:hidden">
+                    {filteredCertificates.map((certificate) => {
+                      const pdfUrl = `/api/certificates/verify/${encodeURIComponent(
+                        certificate.certificateNumber
+                      )}/pdf`;
 
-                        const verifyUrl = `/verify/${encodeURIComponent(
-                          certificate.certificateNumber
-                        )}`;
+                      const verifyUrl = `/verify/${encodeURIComponent(
+                        certificate.certificateNumber
+                      )}`;
 
-                        return (
-                          <tr key={certificate.id} className="hover:bg-gray-50">
-                            <td className="px-3 py-4">
-                              <p className="font-semibold text-gray-900">
-                              {getParticipantDisplayName(certificate)}
+                      return (
+                        <div
+                          key={certificate.id}
+                          className="rounded-xl border border-gray-200 bg-white p-4"
+                        >
+                          <div className="flex items-start justify-between gap-3">
+                            <div className="min-w-0">
+                              <p className="break-words font-semibold text-gray-900">
+                                {getParticipantDisplayName(certificate)}
                               </p>
-                              <p className="mt-1 text-xs text-gray-500">
+                              <p className="mt-1 break-all text-xs text-gray-500">
                                 {certificate.user?.email ?? "—"}
                               </p>
-                            </td>
-
-                            <td className="px-3 py-4">
-                              <p className="font-medium text-gray-800">
-                                {certificate.title}
-                              </p>
-                              <p className="mt-1 break-all font-mono text-xs text-gray-500">
-                                {certificate.certificateNumber}
-                              </p>
-                            </td>
-
-                            <td className="px-3 py-4 text-gray-700">
-                              {certificate.event?.title ?? "—"}
-                            </td>
-
-                            <td className="px-3 py-4 whitespace-nowrap text-gray-600">
-                              {formatDate(certificate.issuedAt)}
-                            </td>
-
-                            <td className="px-3 py-4">
+                            </div>
+                            <div className="shrink-0">
                               <StatusBadge status={certificate.status} />
-                            </td>
+                            </div>
+                          </div>
 
-                            <td className="px-3 py-4">
-                              <div className="flex flex-wrap gap-2">
-                                <a
-                                  href={pdfUrl}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="rounded-lg border border-gray-300 px-3 py-2 text-xs font-semibold text-gray-700 hover:bg-gray-100"
-                                >
-                                  PDF
-                                </a>
+                          <div className="mt-3 border-t border-gray-100 pt-3">
+                            <p className="break-words text-sm font-medium text-gray-800">
+                              {certificate.title}
+                            </p>
+                            <p className="mt-1 break-all font-mono text-xs text-gray-500">
+                              {certificate.certificateNumber}
+                            </p>
+                          </div>
 
-                                <a
-                                  href={verifyUrl}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="rounded-lg border border-blue-200 px-3 py-2 text-xs font-semibold text-blue-700 hover:bg-blue-50"
-                                >
-                                  Verify
-                                </a>
+                          <dl className="mt-3 space-y-2 text-sm">
+                            <div className="flex justify-between gap-3">
+                              <dt className="text-gray-500">Event</dt>
+                              <dd className="min-w-0 break-words text-right text-gray-700">
+                                {certificate.event?.title ?? "—"}
+                              </dd>
+                            </div>
+                            <div className="flex justify-between gap-3">
+                              <dt className="text-gray-500">Issued</dt>
+                              <dd className="text-right text-gray-700">
+                                {formatDate(certificate.issuedAt)}
+                              </dd>
+                            </div>
+                          </dl>
 
-                                {certificate.status === "VERIFIED" && (
+                          <div className="mt-4 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+                            <a
+                              href={pdfUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="flex min-h-[44px] items-center justify-center rounded-lg border border-gray-300 px-3 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-100"
+                            >
+                              PDF
+                            </a>
+
+                            <a
+                              href={verifyUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="flex min-h-[44px] items-center justify-center rounded-lg border border-blue-200 px-3 py-2 text-sm font-semibold text-blue-700 hover:bg-blue-50"
+                            >
+                              Verify
+                            </a>
+
+                            {certificate.status === "VERIFIED" && (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  void revokeCertificate(certificate)
+                                }
+                                disabled={busyId !== null || bulkBusy}
+                                className="min-h-[44px] rounded-lg border border-red-200 px-3 py-2 text-sm font-semibold text-red-700 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
+                              >
+                                {busyId === certificate.id
+                                  ? "Revoking..."
+                                  : "Revoke"}
+                              </button>
+                            )}
+
+                            <button
+                              type="button"
+                              onClick={() => void deleteCertificate(certificate)}
+                              disabled={busyId !== null || bulkBusy}
+                              className="min-h-[44px] rounded-lg border border-red-300 px-3 py-2 text-sm font-semibold text-red-700 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
+                            >
+                              {busyId === certificate.id ? "Processing..." : "Delete"}
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  {/* Laptop / desktop table layout */}
+                  <div className="hidden overflow-x-auto lg:block">
+                    <table className="w-full min-w-[900px] text-left text-sm">
+                      <thead>
+                        <tr className="border-b border-gray-200 text-xs uppercase tracking-wide text-gray-500">
+                          <th className="px-3 py-3 font-semibold">
+                            Participant
+                          </th>
+                          <th className="px-3 py-3 font-semibold">Certificate</th>
+                          <th className="px-3 py-3 font-semibold">Event</th>
+                          <th className="px-3 py-3 font-semibold">Issued</th>
+                          <th className="px-3 py-3 font-semibold">Status</th>
+                          <th className="px-3 py-3 font-semibold">Actions</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-gray-100">
+                        {filteredCertificates.map((certificate) => {
+                          const pdfUrl = `/api/certificates/verify/${encodeURIComponent(
+                            certificate.certificateNumber
+                          )}/pdf`;
+
+                          const verifyUrl = `/verify/${encodeURIComponent(
+                            certificate.certificateNumber
+                          )}`;
+
+                          return (
+                            <tr key={certificate.id} className="hover:bg-gray-50">
+                              <td className="px-3 py-4">
+                                <p className="font-semibold text-gray-900">
+                                  {getParticipantDisplayName(certificate)}
+                                </p>
+                                <p className="mt-1 text-xs text-gray-500">
+                                  {certificate.user?.email ?? "—"}
+                                </p>
+                              </td>
+
+                              <td className="px-3 py-4">
+                                <p className="font-medium text-gray-800">
+                                  {certificate.title}
+                                </p>
+                                <p className="mt-1 break-all font-mono text-xs text-gray-500">
+                                  {certificate.certificateNumber}
+                                </p>
+                              </td>
+
+                              <td className="px-3 py-4 text-gray-700">
+                                {certificate.event?.title ?? "—"}
+                              </td>
+
+                              <td className="px-3 py-4 whitespace-nowrap text-gray-600">
+                                {formatDate(certificate.issuedAt)}
+                              </td>
+
+                              <td className="px-3 py-4">
+                                <StatusBadge status={certificate.status} />
+                              </td>
+
+                              <td className="px-3 py-4">
+                                <div className="flex flex-wrap gap-2">
+                                  <a
+                                    href={pdfUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="rounded-lg border border-gray-300 px-3 py-2 text-xs font-semibold text-gray-700 hover:bg-gray-100"
+                                  >
+                                    PDF
+                                  </a>
+
+                                  <a
+                                    href={verifyUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="rounded-lg border border-blue-200 px-3 py-2 text-xs font-semibold text-blue-700 hover:bg-blue-50"
+                                  >
+                                    Verify
+                                  </a>
+
+                                  {certificate.status === "VERIFIED" && (
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        void revokeCertificate(certificate)
+                                      }
+                                      disabled={busyId !== null || bulkBusy}
+                                      className="rounded-lg border border-red-200 px-3 py-2 text-xs font-semibold text-red-700 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
+                                    >
+                                      {busyId === certificate.id
+                                        ? "Revoking..."
+                                        : "Revoke"}
+                                    </button>
+                                  )}
+
+
                                   <button
                                     type="button"
-                                    onClick={() =>
-                                      void revokeCertificate(certificate)
-                                    }
+                                    onClick={() => void deleteCertificate(certificate)}
                                     disabled={busyId !== null || bulkBusy}
-                                    className="rounded-lg border border-red-200 px-3 py-2 text-xs font-semibold text-red-700 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
+                                    className="rounded-lg border border-red-300 px-3 py-2 text-xs font-semibold text-red-700 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
                                   >
-                                    {busyId === certificate.id
-                                      ? "Revoking..."
-                                      : "Revoke"}
+                                    {busyId === certificate.id ? "Processing..." : "Delete"}
                                   </button>
-                                )}
 
-                                
-<button
-  type="button"
-  onClick={() => void deleteCertificate(certificate)}
-  disabled={busyId !== null || bulkBusy}
-  className="rounded-lg border border-red-300 px-3 py-2 text-xs font-semibold text-red-700 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
->
-  {busyId === certificate.id ? "Processing..." : "Delete"}
-</button>
-
-                              </div>
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
+                                </div>
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                </>
               )}
             </div>
           )}
@@ -925,7 +1077,7 @@ async function deleteCertificate(certificate: Certificate) {
       {/* Offline registration dialog */}
       {registrationOpen && (
         <div
-          className="fixed inset-0 z-[9999] flex items-start justify-center overflow-y-auto bg-black/60 px-4 py-6 sm:py-8"
+          className="fixed inset-0 z-[9999] flex items-start justify-center overflow-y-auto bg-black/60 px-3 py-4 sm:px-4 sm:py-8"
           onMouseDown={(event) => {
             if (event.target === event.currentTarget && !registrationBusy) {
               setRegistrationOpen(false);
@@ -936,13 +1088,13 @@ async function deleteCertificate(certificate: Certificate) {
             role="dialog"
             aria-modal="true"
             aria-labelledby="offline-registration-title"
-            className="relative my-auto max-h-[calc(100dvh-3rem)] w-full max-w-lg overflow-y-auto overscroll-contain rounded-2xl bg-white shadow-2xl"
+            className="relative my-auto max-h-[calc(100dvh-2rem)] w-full max-w-lg overflow-y-auto overscroll-contain rounded-2xl bg-white shadow-2xl sm:max-h-[calc(100dvh-3rem)]"
           >
-            <div className="flex items-start justify-between border-b border-gray-200 p-5 sm:p-6">
-              <div>
+            <div className="flex items-start justify-between gap-3 border-b border-gray-200 p-4 sm:p-6">
+              <div className="min-w-0">
                 <h2
                   id="offline-registration-title"
-                  className="text-xl font-bold text-gray-900"
+                  className="text-lg font-bold text-gray-900 sm:text-xl"
                 >
                   Offline Registration
                 </h2>
@@ -956,7 +1108,7 @@ async function deleteCertificate(certificate: Certificate) {
                 onClick={() => setRegistrationOpen(false)}
                 disabled={registrationBusy}
                 aria-label="Close registration dialog"
-                className="rounded-lg px-2 py-1 text-xl text-gray-500 hover:bg-gray-100 disabled:opacity-50"
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-xl text-gray-500 hover:bg-gray-100 disabled:opacity-50"
               >
                 ×
               </button>
@@ -964,12 +1116,12 @@ async function deleteCertificate(certificate: Certificate) {
 
             <form
               onSubmit={(event) => void submitOfflineRegistration(event)}
-              className="space-y-5 p-5 sm:p-6"
+              className="space-y-4 p-4 sm:space-y-5 sm:p-6"
             >
               {registrationError && (
                 <div
                   role="alert"
-                  className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800"
+                  className="break-words rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800"
                 >
                   {registrationError}
                 </div>
@@ -978,7 +1130,7 @@ async function deleteCertificate(certificate: Certificate) {
               {registrationMessage && (
                 <div
                   role="status"
-                  className="rounded-xl border border-green-200 bg-green-50 p-3 text-sm text-green-800"
+                  className="break-words rounded-xl border border-green-200 bg-green-50 p-3 text-sm text-green-800"
                 >
                   {registrationMessage}
                 </div>
@@ -1004,7 +1156,7 @@ async function deleteCertificate(certificate: Certificate) {
                   autoComplete="name"
                   required
                   disabled={registrationBusy}
-                  className="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm outline-none transition focus:border-green-600 focus:ring-2 focus:ring-green-100 disabled:bg-gray-100"
+                  className="min-h-[44px] w-full rounded-xl border border-gray-300 px-4 py-3 text-base outline-none transition focus:border-green-600 focus:ring-2 focus:ring-green-100 disabled:bg-gray-100 sm:text-sm"
                 />
               </div>
 
@@ -1027,7 +1179,7 @@ async function deleteCertificate(certificate: Certificate) {
                   autoComplete="email"
                   required
                   disabled={registrationBusy}
-                  className="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm outline-none transition focus:border-green-600 focus:ring-2 focus:ring-green-100 disabled:bg-gray-100"
+                  className="min-h-[44px] w-full rounded-xl border border-gray-300 px-4 py-3 text-base outline-none transition focus:border-green-600 focus:ring-2 focus:ring-green-100 disabled:bg-gray-100 sm:text-sm"
                 />
                 <p className="mt-2 text-xs leading-5 text-gray-500">
                   If this email already belongs to an active participant in
@@ -1050,7 +1202,7 @@ async function deleteCertificate(certificate: Certificate) {
                   }
                   required
                   disabled={registrationBusy || eligibleEvents.length === 0}
-                  className="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-sm outline-none transition focus:border-green-600 focus:ring-2 focus:ring-green-100 disabled:bg-gray-100"
+                  className="min-h-[44px] w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-base outline-none transition focus:border-green-600 focus:ring-2 focus:ring-green-100 disabled:bg-gray-100 sm:text-sm"
                 >
                   <option value="">Choose an event</option>
                   {eligibleEvents.map((event) => (
@@ -1080,7 +1232,7 @@ async function deleteCertificate(certificate: Certificate) {
                   type="button"
                   onClick={() => setRegistrationOpen(false)}
                   disabled={registrationBusy}
-                  className="rounded-xl border border-gray-300 px-4 py-3 text-sm font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+                  className="min-h-[44px] rounded-xl border border-gray-300 px-4 py-3 text-sm font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-50"
                 >
                   {registrationMessage ? "Close" : "Cancel"}
                 </button>
@@ -1088,7 +1240,7 @@ async function deleteCertificate(certificate: Certificate) {
                 <button
                   type="submit"
                   disabled={registrationBusy || eligibleEvents.length === 0}
-                  className="rounded-xl bg-green-700 px-5 py-3 text-sm font-semibold text-white hover:bg-green-800 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="min-h-[44px] rounded-xl bg-green-700 px-5 py-3 text-sm font-semibold text-white hover:bg-green-800 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {registrationBusy
                     ? "Registering..."
