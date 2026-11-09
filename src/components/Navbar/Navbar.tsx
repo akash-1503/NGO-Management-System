@@ -304,7 +304,8 @@ export default function Navbar({ user: initialUser = null }: { user?: any }) {
               className={`font-extrabold text-lg sm:text-xl tracking-tight drop-shadow-sm truncate ${isReferencePage ? "text-white" : "text-gray-900"
                 }`}
             >
-              Nishkam<span className="text-[#f97316]">NGO</span>
+             Nishkam Samarpan{" "}
+<span className="text-[#f97316]">Foundation</span>
             </span>
           </Link>
 
@@ -366,7 +367,8 @@ rounded-l-[2rem]"
             >
               <div className="flex items-center justify-between p-4 sm:p-6 border-b border-white/40 bg-white/20">
                 <span className="font-extrabold text-xl text-gray-900 tracking-tight">
-                  Nishkam<span className="text-[#f97316]">NGO</span>
+       Nishkam Samarpan{" "}
+<span className="text-[#f97316]">Foundation</span>
                 </span>
                 <button
                   onClick={() => setMobileMenuOpen(false)}
