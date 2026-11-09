@@ -1,6 +1,8 @@
 
 import { createElement } from "react";
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
+import { Role } from "@prisma/client";
+import { verifyToken } from "../../../../../../lib/jwt";
 import path from "node:path";
 import fs from "node:fs/promises";
 import {
@@ -373,37 +375,94 @@ const styles = StyleSheet.create({
   },
 });
 
+
 export async function GET(
-  request: Request,
+  request: NextRequest,
   context: {
-    params: Promise<{ certificateNumber: string }>;
+    params: Promise<{ id: string }>;
   }
 ) {
   const requestId = randomUUID();
   const endpoint = new URL(request.url).pathname;
-  try {
-    const { certificateNumber } = await context.params;
-    const normalizedNumber = certificateNumber.trim();
 
-    if (!normalizedNumber) {
+  try {
+    // 1. Get the certificate database ID from the URL.
+    const { id } = await context.params;
+    const normalizedId = id?.trim();
+
+    if (!normalizedId) {
       return NextResponse.json(
-        { success: false, message: "Certificate number is required." },
+        { success: false, message: "Certificate ID is required." },
         { status: 400 }
       );
     }
 
-    // Public lookup: no login cookie or user session is required.
-    const certificate = await prisma.certificate.findUnique({
+    // 2. Authenticate the logged-in user.
+    const token = request.cookies.get("token")?.value;
+
+    if (!token) {
+      return NextResponse.json(
+        { success: false, message: "Authentication required." },
+        { status: 401 }
+      );
+    }
+
+    let payload;
+
+    try {
+      payload = verifyToken(token);
+    } catch {
+      return NextResponse.json(
+        { success: false, message: "Invalid or expired session." },
+        { status: 401 }
+      );
+    }
+
+    // 3. Only regular users can download through this endpoint.
+    if (!payload.id || payload.role !== Role.USER) {
+      return NextResponse.json(
+        { success: false, message: "Access denied." },
+        { status: 403 }
+      );
+    }
+
+    // 4. Revalidate the user's account.
+    const user = await prisma.user.findFirst({
       where: {
-        certificateNumber: normalizedNumber,
+        id: payload.id,
+        role: Role.USER,
+        status: "ACTIVE",
+        isDeleted: false,
       },
       select: {
+        id: true,
+      },
+    });
+
+    if (!user) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "User account is inactive or unavailable.",
+        },
+        { status: 403 }
+      );
+    }
+
+    // 5. Find the certificate by database ID
+    //    AND ensure it belongs to the logged-in user.
+    const certificate = await prisma.certificate.findFirst({
+      where: {
+        id: normalizedId,
+        userId: user.id,
+      },
+      select: {
+        id: true,
         title: true,
         certificateNumber: true,
         issuedAt: true,
         status: true,
         type: true,
-
         user: {
           select: {
             name: true,
@@ -435,8 +494,9 @@ export async function GET(
         { status: 404 }
       );
     }
-    const participantName = certificate.user.name?.trim() || "Participant";
-    const participantGreeting = `Mr. / Ms. ${participantName}`;
+
+    const participantName =
+      certificate.user.name?.trim() || "Participant";
 
     // Only currently verified event certificates may be downloaded.
     if (certificate.status !== "VERIFIED") {
@@ -477,15 +537,7 @@ export async function GET(
       timeZone: "UTC",
     });
 
-    const eventDate = certificate.event.startDate.toLocaleDateString(
-      "en-IN",
-      {
-        day: "2-digit",
-        month: "long",
-        year: "numeric",
-        timeZone: "UTC",
-      }
-    );
+ 
 
     const templatePath = path.join(
       process.cwd(),
@@ -649,8 +701,8 @@ export async function GET(
 
     await logSystemError({
       error,
-      message:
-        "Unexpected server failure during public certificate PDF generation.",
+     message:
+  "Unexpected server failure during user certificate PDF generation.",
       errorType,
       endpoint,
       method: "GET",
@@ -661,7 +713,7 @@ export async function GET(
       requestId,
       metadata: {
         source: "api",
-        operation: "public_certificate_pdf_generation",
+     operation: "user_certificate_pdf_generation",
       },
     });
 
