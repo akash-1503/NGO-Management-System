@@ -11,8 +11,21 @@ const outfit = Outfit({
 });
 
 export const metadata: Metadata = {
-  title: "NGO Foundation | Empower Lives",
-  description: "Serve Selflessly, Empower Lives. Join us in making a difference.",
+  metadataBase: new URL("https://nishkamsamarpan.org"),
+
+  title: "Nishkam Samarpan Foundation | Empower Lives",
+
+  description:
+    "Serve Selflessly, Empower Lives. Join Nishkam Samarpan Foundation in making a difference.",
+
+  icons: {
+    icon: [
+      {
+        url: "/icon.png",
+        type: "image/png",
+      },
+    ],
+  },
 };
 
 export default function RootLayout({

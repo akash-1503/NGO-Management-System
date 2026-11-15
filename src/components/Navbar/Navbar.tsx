@@ -21,7 +21,6 @@ const navLinks: NavLink[] = [
 ];
 
 export default function Navbar({ user: initialUser = null }: { user?: any }) {
-  const [activeTab, setActiveTab] = useState("Home");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
@@ -29,6 +28,7 @@ export default function Navbar({ user: initialUser = null }: { user?: any }) {
   const [user, setUser] = useState<any>(initialUser);
 
   const router = useRouter();
+  // The active navigation item is now decided automatically from the current URL
   const pathname = usePathname();
 
   useEffect(() => {
@@ -103,70 +103,86 @@ export default function Navbar({ user: initialUser = null }: { user?: any }) {
   const isReferencePage = [
     "/",
     "/about",
-    "/gallary",
+    "/gallery",
     "/contact",
   ].includes(pathname);
 
   // --- Common Components (for placement) ---
   const desktopLinks = (
     <div className="flex items-center gap-1 relative z-20">
-      {navLinks.map((link) => (
-        <div
-          key={link.name}
-          className="relative group"
-          onMouseEnter={() => link.dropdown && setActiveDropdown(link.name)}
-          onMouseLeave={() => link.dropdown && setActiveDropdown(null)}
-        >
-          <Link
-            href={link.href}
-            onClick={() => setActiveTab(link.name)}
-            className={`relative z-10 flex items-center gap-1 px-3 xl:px-5 py-2.5 rounded-full text-[14px] font-bold transition-colors duration-300 ${activeTab === link.name
-              ? "text-green-700"
-              : "text-gray-500 hover:text-gray-900"
-              }`}
+      {navLinks.map((link) => {
+        const isActive = pathname === link.href;
+
+        return (
+          <div
+            key={link.name}
+            className="relative group"
+            onMouseEnter={() =>
+              link.dropdown && setActiveDropdown(link.name)
+            }
+            onMouseLeave={() =>
+              link.dropdown && setActiveDropdown(null)
+            }
           >
-            {link.name}
-            {link.dropdown && (
-              <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-300 group-hover:rotate-180 ${activeTab === link.name ? 'text-green-700' : 'text-gray-400'}`} />
-            )}
-          </Link>
+            <Link
+              href={link.href}
+              className={`relative z-10 flex items-center gap-1 px-3 xl:px-5 py-2.5 rounded-full text-[14px] font-bold transition-colors duration-300 ${
+                isActive
+                  ? "text-green-700"
+                  : "text-gray-500 hover:text-gray-900"
+              }`}
+            >
+              {link.name}
 
-          {/* Sliding White Pill Background */}
-          {activeTab === link.name && (
-            <motion.div
-              layoutId="activeTab"
-              transition={{ type: "spring", stiffness: 400, damping: 35 }}
-              className="absolute inset-0 bg-white rounded-full z-0 shadow-sm border border-gray-100"
-            />
-          )}
-
-          {/* Dropdown Menu */}
-          {link.dropdown && (
-            <AnimatePresence>
-              {activeDropdown === link.name && (
-                <motion.div
-                  initial={{ opacity: 0, y: 15, scale: 0.95 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: 10, scale: 0.95 }}
-                  transition={{ duration: 0.2 }}
-                  className="absolute top-full left-1/2 -translate-x-1/2 mt-4 w-56 bg-white/95 backdrop-blur-xl rounded-[1.5rem] shadow-[0_10px_40px_rgb(0,0,0,0.1)] border border-gray-100 overflow-hidden z-50 p-2"
-                >
-                  {link.dropdown.map((item) => (
-                    <Link
-                      key={item.name}
-                      href={item.href}
-                      onClick={() => setActiveTab(link.name)}
-                      className="block px-4 py-3 text-[13px] font-bold text-gray-600 hover:bg-green-50 hover:text-[#16a34a] rounded-[1rem] transition-colors"
-                    >
-                      {item.name}
-                    </Link>
-                  ))}
-                </motion.div>
+              {link.dropdown && (
+                <ChevronDown
+                  className={`w-3.5 h-3.5 transition-transform duration-300 group-hover:rotate-180 ${
+                    isActive ? "text-green-700" : "text-gray-400"
+                  }`}
+                />
               )}
-            </AnimatePresence>
-          )}
-        </div>
-      ))}
+            </Link>
+
+            {/* Sliding White Pill Background */}
+            {isActive && (
+              <motion.div
+                layoutId="activeTab"
+                transition={{
+                  type: "spring",
+                  stiffness: 400,
+                  damping: 35,
+                }}
+                className="absolute inset-0 bg-white rounded-full z-0 shadow-sm border border-gray-100"
+              />
+            )}
+
+            {/* Dropdown Menu */}
+            {link.dropdown && (
+              <AnimatePresence>
+                {activeDropdown === link.name && (
+                  <motion.div
+                    initial={{ opacity: 0, y: 15, scale: 0.95 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: 10, scale: 0.95 }}
+                    transition={{ duration: 0.2 }}
+                    className="absolute top-full left-1/2 -translate-x-1/2 mt-4 w-56 bg-white/95 backdrop-blur-xl rounded-[1.5rem] shadow-[0_10px_40px_rgb(0,0,0,0.1)] border border-gray-100 overflow-hidden z-50 p-2"
+                  >
+                    {link.dropdown.map((item) => (
+                      <Link
+                        key={item.name}
+                        href={item.href}
+                        className="block px-4 py-3 text-[13px] font-bold text-gray-600 hover:bg-green-50 hover:text-[#16a34a] rounded-[1rem] transition-colors"
+                      >
+                        {item.name}
+                      </Link>
+                    ))}
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            )}
+          </div>
+        );
+      })}
     </div>
   );
 
@@ -286,7 +302,6 @@ export default function Navbar({ user: initialUser = null }: { user?: any }) {
           {/* --- LOGO --- */}
           <Link
             href="/"
-            onClick={() => setActiveTab("Home")}
             className="flex items-center gap-2 sm:gap-3 group z-20 pl-0 sm:pl-2 min-w-0"
           >
             <div className="relative w-9 h-9 sm:w-10 sm:h-10 rounded-full overflow-hidden bg-white border border-green-100 shadow-lg shadow-green-500/20 group-hover:scale-105 transition-transform shrink-0">
@@ -384,40 +399,41 @@ rounded-l-[2rem]"
 
                 {/* Mobile Links */}
                 <div className="flex flex-col gap-2 mt-2">
-                  {navLinks.map((link) => (
-                    <div key={link.name} className="flex flex-col">
-                      <Link
-                        href={link.href}
-                        onClick={() => {
-                          setActiveTab(link.name);
-                          setMobileMenuOpen(false);
-                        }}
-                        className={`text-[15px] font-bold transition-colors block py-3 px-4 min-h-[44px] rounded-[1.2rem] ${activeTab === link.name ? "bg-green-50 text-[#16a34a]" : "text-gray-700 hover:bg-gray-50 hover:text-[#16a34a]"
-                          }`}
-                      >
-                        {link.name}
-                      </Link>
+                  {navLinks.map((link) => {
+                    const isActive = pathname === link.href;
 
-                      {/* Mobile Dropdown items */}
-                      {link.dropdown && (
-                        <div className="ml-4 mt-1 flex flex-col gap-1 border-l-2 border-green-100 pl-4 py-2">
-                          {link.dropdown.map((item) => (
-                            <Link
-                              key={item.name}
-                              href={item.href}
-                              onClick={() => {
-                                setActiveTab(link.name);
-                                setMobileMenuOpen(false);
-                              }}
-                              className="text-gray-500 hover:text-[#16a34a] font-semibold text-sm block py-2.5 px-4 rounded-xl hover:bg-green-50/50 transition-colors"
-                            >
-                              {item.name}
-                            </Link>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  ))}
+                    return (
+                      <div key={link.name} className="flex flex-col">
+                        <Link
+                          href={link.href}
+                          onClick={() => setMobileMenuOpen(false)}
+                          className={`text-[15px] font-bold transition-colors block py-3 px-4 min-h-[44px] rounded-[1.2rem] ${
+                            isActive
+                              ? "bg-green-50 text-[#16a34a]"
+                              : "text-gray-700 hover:bg-gray-50 hover:text-[#16a34a]"
+                          }`}
+                        >
+                          {link.name}
+                        </Link>
+
+                        {/* Mobile Dropdown items */}
+                        {link.dropdown && (
+                          <div className="ml-4 mt-1 flex flex-col gap-1 border-l-2 border-green-100 pl-4 py-2">
+                            {link.dropdown.map((item) => (
+                              <Link
+                                key={item.name}
+                                href={item.href}
+                                onClick={() => setMobileMenuOpen(false)}
+                                className="text-gray-500 hover:text-[#16a34a] font-semibold text-sm block py-2.5 px-4 rounded-xl hover:bg-green-50/50 transition-colors"
+                              >
+                                {item.name}
+                              </Link>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
 

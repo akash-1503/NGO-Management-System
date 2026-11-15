@@ -1,5 +1,7 @@
+
 export const CLOUDINARY_FOLDERS = {
   gallery: {
+    covers: "ngo/gallery/covers",
     images: "ngo/gallery/images",
     videos: "ngo/gallery/videos",
   },
@@ -34,6 +36,7 @@ export const CLOUDINARY_FOLDERS = {
 } as const;
 
 export const ALLOWED_CLOUDINARY_FOLDERS = new Set([
+  CLOUDINARY_FOLDERS.gallery.covers,
   CLOUDINARY_FOLDERS.gallery.images,
   CLOUDINARY_FOLDERS.gallery.videos,
 

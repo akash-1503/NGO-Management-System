@@ -388,12 +388,12 @@ export default function AdminGalleryDashboard() {
         throw new Error(result?.error || "Failed to create story");
       }
 
-     await fetchGallery();
+      await fetchGallery();
 
-setIsCreateModalOpen(false);
-setFormState(emptyForm);
-setMediaChanged(false);
-setThumbnailChanged(false);
+      setIsCreateModalOpen(false);
+      setFormState(emptyForm);
+      setMediaChanged(false);
+      setThumbnailChanged(false);
     } catch (err) {
       console.error("Create gallery error:", err);
 
@@ -477,12 +477,12 @@ setThumbnailChanged(false);
         throw new Error(result?.error || "Failed to update story");
       }
 
-     await fetchGallery();
+      await fetchGallery();
 
-setEditingItem(null);
-setFormState(emptyForm);
-setMediaChanged(false);
-setThumbnailChanged(false);
+      setEditingItem(null);
+      setFormState(emptyForm);
+      setMediaChanged(false);
+      setThumbnailChanged(false);
     } catch (err) {
       console.error("Update gallery error:", err);
 
@@ -673,13 +673,13 @@ setThumbnailChanged(false);
           </div>
           <motion.div variants={itemVariants} className="flex flex-wrap items-center gap-4 w-full md:w-auto">
             <button
-             onClick={() => {
-  setFormState(emptyForm);
-  setMediaChanged(false);
-  setThumbnailChanged(false);
-  setEditingItem(null);
-  setIsCreateModalOpen(true);
-}}
+              onClick={() => {
+                setFormState(emptyForm);
+                setMediaChanged(false);
+                setThumbnailChanged(false);
+                setEditingItem(null);
+                setIsCreateModalOpen(true);
+              }}
               className="w-full md:w-auto justify-center min-h-[48px] px-6 sm:px-8 py-3.5 bg-white text-black border border-gray-300 rounded-full text-[13px] font-extrabold shadow-sm hover:bg-gray-50 hover:shadow-md transition-all flex items-center gap-2 transform hover:-translate-y-0.5"
             >
               <Plus className="w-4 h-4 text-black" /> Create Story
@@ -753,7 +753,7 @@ setThumbnailChanged(false);
                     )}
                     <div className="absolute top-4 left-4">
                       <span className={`px-2.5 py-1 bg-white/95 backdrop-blur-md rounded-md text-[9px] font-extrabold uppercase tracking-widest shadow-sm flex items-center gap-1.5 ${item.status === 'Published' ? 'text-green-700 border border-green-200' :
-                          item.status === 'Draft' ? 'text-orange-700 border border-orange-200' : 'text-gray-600 border border-gray-300'
+                        item.status === 'Draft' ? 'text-orange-700 border border-orange-200' : 'text-gray-600 border border-gray-300'
                         }`}>
                         <span className={`w-1.5 h-1.5 rounded-full ${item.status === 'Published' ? 'bg-green-500' : item.status === 'Draft' ? 'bg-orange-500' : 'bg-gray-400'
                           }`}></span>
@@ -1003,8 +1003,8 @@ setThumbnailChanged(false);
                                 key={type}
                                 onClick={(e) => { e.preventDefault(); setFormState({ ...formState, type: type as GalleryType }) }}
                                 className={`min-h-[44px] py-3 px-2 sm:px-3 rounded-xl text-[12px] font-extrabold transition-all border ${formState.type === type
-                                    ? "bg-blue-50 border-blue-200 text-blue-700 shadow-sm"
-                                    : "bg-gray-50 border-gray-200 text-gray-600 hover:bg-gray-100"
+                                  ? "bg-blue-50 border-blue-200 text-blue-700 shadow-sm"
+                                  : "bg-gray-50 border-gray-200 text-gray-600 hover:bg-gray-100"
                                   }`}
                               >
                                 {type}
@@ -1060,21 +1060,22 @@ setThumbnailChanged(false);
                               <label className="text-[11px] font-extrabold text-gray-500 uppercase tracking-widest flex items-center justify-between mb-1">
                                 Cover <span className="text-[9px] text-gray-500 bg-gray-100 px-2 py-0.5 rounded-md">Required</span>
                               </label>
-                             <MediaUploader
-  accept="image"
-  multiple={false}
-  folder="ngo/gallery/images"
-  buttonText="Upload Cover Image"
-  onUpload={(media: UploadedMedia) => {
-    setThumbnailChanged(true);
+                              <MediaUploader
+                                accept="image"
+                                allowGif={true}
+                                multiple={false}
+                                folder="ngo/gallery/images"
+                                buttonText="Upload Cover Image"
+                                onUpload={(media: UploadedMedia) => {
+                                  setThumbnailChanged(true);
 
-    setFormState((prev) => ({
-      ...prev,
-      thumbnailUrl: media.url,
-      thumbnailPublicId: media.publicId,
-    }));
-  }}
-/>
+                                  setFormState((prev) => ({
+                                    ...prev,
+                                    thumbnailUrl: media.url,
+                                    thumbnailPublicId: media.publicId,
+                                  }));
+                                }}
+                              />
                               {formState.thumbnailUrl && (
                                 <div className="mt-2 relative">
                                   <img
@@ -1085,14 +1086,14 @@ setThumbnailChanged(false);
                                   <button
                                     type="button"
                                     onClick={() => {
-  setThumbnailChanged(true);
+                                      setThumbnailChanged(true);
 
-  setFormState((prev) => ({
-    ...prev,
-    thumbnailUrl: "",
-    thumbnailPublicId: "",
-  }));
-}}
+                                      setFormState((prev) => ({
+                                        ...prev,
+                                        thumbnailUrl: "",
+                                        thumbnailPublicId: "",
+                                      }));
+                                    }}
                                     className="absolute top-1 right-1 p-1.5 sm:p-1 rounded-full bg-gray-900/70 text-white hover:bg-gray-900 transition-colors"
                                   >
                                     <X className="w-3 h-3" />
@@ -1106,13 +1107,14 @@ setThumbnailChanged(false);
                               </label>
                               <MediaUploader
                                 accept="image"
+                                allowGif={true}
                                 multiple={true}
                                 folder="ngo/gallery/images"
                                 buttonText="Upload Images"
-                               onUpload={(media: UploadedMedia) => {
-  setMediaChanged(true);
+                                onUpload={(media: UploadedMedia) => {
+                                  setMediaChanged(true);
 
-  setFormState((prev) => ({
+                                  setFormState((prev) => ({
                                     ...prev,
                                     media: [
                                       ...prev.media,
@@ -1140,10 +1142,10 @@ setThumbnailChanged(false);
                               multiple={true}
                               folder="ngo/gallery/videos"
                               buttonText="Upload Videos"
-                            onUpload={(media: UploadedMedia) => {
-  setMediaChanged(true);
+                              onUpload={(media: UploadedMedia) => {
+                                setMediaChanged(true);
 
-  setFormState((prev) => ({
+                                setFormState((prev) => ({
                                   ...prev,
                                   media: [
                                     ...prev.media,

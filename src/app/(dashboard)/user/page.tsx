@@ -342,7 +342,7 @@ export default function UserDashboardPage() {
               <h2 className="text-lg sm:text-xl font-extrabold text-gray-900 flex items-center gap-2">
                 <Calendar className="w-5 h-5 text-[#16a34a]" /> Registered Events
               </h2>
-              <Link href="/user/events">
+              <Link href="/user/eventcamp">
                 <button className="min-h-[44px] text-[11px] font-extrabold text-[#16a34a] hover:text-[#15803d] flex items-center gap-1 uppercase tracking-widest">
                   View All <ChevronRight className="w-3.5 h-3.5" />
                 </button>
@@ -353,7 +353,7 @@ export default function UserDashboardPage() {
                <div className="py-8 sm:py-10 flex flex-col items-center justify-center text-center">
                  <Calendar className="w-12 h-12 text-gray-300 mb-3" />
                  <p className="text-gray-500 font-bold text-[14px]">No upcoming events.</p>
-                 <Link href="/user/events" className="mt-3 px-5 py-2.5 bg-green-50 text-[#16a34a] rounded-full text-[12px] font-extrabold transition-colors hover:bg-green-100">
+                 <Link href="/user/eventcamp" className="mt-3 px-5 py-2.5 bg-green-50 text-[#16a34a] rounded-full text-[12px] font-extrabold transition-colors hover:bg-green-100">
                    Explore Events
                  </Link>
                </div>
