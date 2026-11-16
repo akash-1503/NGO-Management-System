@@ -18,6 +18,9 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  
+  const [requiresVerification, setRequiresVerification] = useState(false);
+  const [isSendingOtp, setIsSendingOtp] = useState(false);
   const router = useRouter();
 
   const handleLogin = async (e: React.FormEvent) => {
@@ -41,9 +44,16 @@ export default function LoginPage() {
 
       if (!data.success) {
         setError(data.message);
+
+        setRequiresVerification(
+          data.requiresEmailVerification === true
+        );
+
         setIsLoading(false);
         return;
       }
+
+      setRequiresVerification(false);
 
       // Stop loading before redirecting
       setIsLoading(false);
@@ -66,6 +76,44 @@ export default function LoginPage() {
       setIsLoading(false);
     }
   }; // handleLogin ends here
+
+  const handleResendVerificationOtp = async () => {
+    if (!email.trim()) {
+      setError("Please enter your email address first.");
+      return;
+    }
+
+    setIsSendingOtp(true);
+    setError("");
+
+    try {
+      const response = await fetch("/api/auth/send-otp", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          email: email.trim().toLowerCase(),
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok || !data.success) {
+        setError(data.message || "Unable to send verification code.");
+        return;
+      }
+
+      // Navigate to registration page only after successful OTP sending.
+      router.push(
+        `/register?verify=${encodeURIComponent(email.trim().toLowerCase())}`
+      );
+    } catch {
+      setError("Unable to send verification code. Please try again.");
+    } finally {
+      setIsSendingOtp(false);
+    }
+  };
 
   // The component's JSX return begins here
   return (
@@ -178,39 +226,39 @@ export default function LoginPage() {
             transition={{ delay: 0.4, duration: 0.4 }}
             className="space-y-2"
           >
-           
-          <div className="relative group">
-  {/* Lock Icon */}
-  <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400 group-focus-within:text-[#16A34A] transition-colors" />
 
-  {/* Password Input */}
-  <input
-    type={showPassword ? "text" : "password"}
-    required
-    value={password}
-    onChange={(e) => setPassword(e.target.value)}
-    placeholder="••••••••"
-    className="w-full bg-white/60 border border-gray-200 rounded-[1.2rem] py-3.5 pl-12 pr-12 text-gray-900 font-medium focus:outline-none focus:ring-2 focus:ring-[#16A34A]/20 focus:border-[#16A34A] transition-all hover:bg-white"
-  />
+            <div className="relative group">
+              {/* Lock Icon */}
+              <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400 group-focus-within:text-[#16A34A] transition-colors" />
 
-  {/* Show / Hide Password Button */}
-  <button
-    type="button"
-    onClick={() => setShowPassword((prev) => !prev)}
-    className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-[#16A34A] transition-colors focus:outline-none"
-    aria-label={showPassword ? "Hide password" : "Show password"}
-    aria-pressed={showPassword}
-  >
-    {showPassword ? (
-      <EyeOff className="w-5 h-5" />
-    ) : (
-      <Eye className="w-5 h-5" />
-    )}
-  </button>
-</div>
+              {/* Password Input */}
+              <input
+                type={showPassword ? "text" : "password"}
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="••••••••"
+                className="w-full bg-white/60 border border-gray-200 rounded-[1.2rem] py-3.5 pl-12 pr-12 text-gray-900 font-medium focus:outline-none focus:ring-2 focus:ring-[#16A34A]/20 focus:border-[#16A34A] transition-all hover:bg-white"
+              />
+
+              {/* Show / Hide Password Button */}
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-[#16A34A] transition-colors focus:outline-none"
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                aria-pressed={showPassword}
+              >
+                {showPassword ? (
+                  <EyeOff className="w-5 h-5" />
+                ) : (
+                  <Eye className="w-5 h-5" />
+                )}
+              </button>
+            </div>
           </motion.div>
 
-         
+
           {/* Error Message Display */}
           {error && (
             <motion.p
@@ -220,6 +268,36 @@ export default function LoginPage() {
             >
               {error}
             </motion.p>
+          )}
+
+          {/* Email Verification Recovery */}
+          {requiresVerification && (
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="rounded-2xl border border-orange-200 bg-orange-50 p-4"
+            >
+              <p className="text-sm text-gray-700 mb-3">
+                Your email address is not verified. Request a new
+                verification code to continue.
+              </p>
+
+              <button
+                type="button"
+                onClick={handleResendVerificationOtp}
+                disabled={isSendingOtp || isLoading}
+                className="w-full rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-semibold py-3 flex items-center justify-center gap-2 disabled:opacity-60"
+              >
+                {isSendingOtp ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    Sending code...
+                  </>
+                ) : (
+                  "Resend Verification Code"
+                )}
+              </button>
+            </motion.div>
           )}
 
           {/* Login Button */}
@@ -258,7 +336,7 @@ export default function LoginPage() {
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.8, duration: 0.4 }}
-        className="flex justify-center"
+          className="flex justify-center"
         >
           <motion.button
             type="button"
@@ -268,7 +346,7 @@ export default function LoginPage() {
             }}
             whileHover={{ scale: 1.02, y: -2 }}
             whileTap={{ scale: 0.98 }}
-         className="w-full max-w-xs flex items-center justify-center gap-2 py-3.5 border border-gray-200 rounded-2xl bg-white/80 hover:bg-white transition-colors shadow-sm font-semibold text-gray-700"
+            className="w-full max-w-xs flex items-center justify-center gap-2 py-3.5 border border-gray-200 rounded-2xl bg-white/80 hover:bg-white transition-colors shadow-sm font-semibold text-gray-700"
           >
             <svg className="w-5 h-5" viewBox="0 0 24 24">
               <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4" />
@@ -278,7 +356,7 @@ export default function LoginPage() {
             </svg>
             Google
           </motion.button>
-      
+
         </motion.div>
 
         {/* Register Link */}

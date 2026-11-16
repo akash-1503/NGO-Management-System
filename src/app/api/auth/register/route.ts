@@ -68,7 +68,7 @@ export async function POST(req: Request) {
         : "";
 
     // 3. Validate input.
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     const phoneRegex = /^\d{10}$/;
 
     if (!cleanName) {

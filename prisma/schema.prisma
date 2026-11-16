@@ -3,8 +3,8 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
   directUrl = env("DIRECT_URL")
 }
 
@@ -268,6 +268,8 @@ model User {
   accounts Account[]
 
   sessions Session[]
+
+  emailVerificationOtp EmailVerificationOtp?
 
   conversationMembers ConversationMember[]
 
@@ -1095,4 +1097,30 @@ model SystemError {
   @@index([severity])
   @@index([resolved])
   @@index([createdAt])
+}
+
+//////////////////////////////////////////////////////////
+// EMAIL VERIFICATION OTP
+//////////////////////////////////////////////////////////
+
+model EmailVerificationOtp {
+  id String @id @default(cuid())
+
+  userId String @unique
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  codeHash String
+
+  expiresAt DateTime
+
+  attempts Int @default(0)
+
+  lastSentAt DateTime @default(now())
+
+  createdAt DateTime @default(now())
+
+  updatedAt DateTime @updatedAt
+
+  @@index([expiresAt])
 }

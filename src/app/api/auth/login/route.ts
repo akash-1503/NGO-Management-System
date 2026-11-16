@@ -56,7 +56,7 @@ export async function POST(req: Request) {
         : "";
 
     // 3. Validate input.
-   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
     if (
       !normalizedEmail ||
@@ -132,6 +132,18 @@ export async function POST(req: Request) {
         { status: 401 }
       );
     }
+
+    // 9. Require email verification before issuing a JWT.
+if (!user.emailVerified) {
+  return NextResponse.json(
+    {
+      success: false,
+      message: "Please verify your email address before logging in.",
+      requiresEmailVerification: true,
+    },
+    { status: 403 }
+  );
+}
 
     // 9. Generate JWT.
  const token = generateToken({
