@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense } from "react";
 import { motion } from "framer-motion";
 import {
   Loader2,
@@ -15,7 +16,7 @@ import {
   EyeOff,
 } from "lucide-react";
 
-export default function RegisterPage() {
+function RegisterContent() {
   const [isLoading, setIsLoading] = useState(false);
 
   // Email OTP verification states
@@ -636,5 +637,20 @@ export default function RegisterPage() {
         )}
       </motion.div>
     </div>
+  );
+}
+export default function RegisterPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex min-h-screen items-center justify-center bg-[#fafafa]">
+          <p className="text-sm font-medium text-gray-500">
+            Loading registration...
+          </p>
+        </div>
+      }
+    >
+      <RegisterContent />
+    </Suspense>
   );
 }
