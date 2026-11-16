@@ -2,7 +2,7 @@
 import { NextResponse } from "next/server";
 import { randomUUID } from "node:crypto";
 import { ErrorSeverity, UserStatus } from "@prisma/client";
-
+import { Role} from "@prisma/client";
 import { prisma } from "../../../../lib/prisma";
 import { verifyPassword } from "../../../../lib/auth";
 import { generateToken } from "../../../../lib/jwt";
@@ -134,7 +134,12 @@ const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     }
 
     // 9. Require email verification before issuing a JWT.
-if (!user.emailVerified) {
+// Require email verification only for public user accounts.
+// Admin and Super Admin accounts can log in without OTP verification.
+if (
+  user.role === Role.USER &&
+  !user.emailVerified
+) {
   return NextResponse.json(
     {
       success: false,

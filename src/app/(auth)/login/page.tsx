@@ -19,8 +19,6 @@ export default function LoginPage() {
   const [error, setError] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   
-  const [requiresVerification, setRequiresVerification] = useState(false);
-  const [isSendingOtp, setIsSendingOtp] = useState(false);
   const router = useRouter();
 
   const handleLogin = async (e: React.FormEvent) => {
@@ -42,18 +40,11 @@ export default function LoginPage() {
 
       const data = await response.json();
 
-      if (!data.success) {
-        setError(data.message);
-
-        setRequiresVerification(
-          data.requiresEmailVerification === true
-        );
-
-        setIsLoading(false);
-        return;
-      }
-
-      setRequiresVerification(false);
+    if (!response.ok || !data.success) {
+  setError(data.message || "Invalid email or password.");
+  setIsLoading(false);
+  return;
+}
 
       // Stop loading before redirecting
       setIsLoading(false);
@@ -77,43 +68,7 @@ export default function LoginPage() {
     }
   }; // handleLogin ends here
 
-  const handleResendVerificationOtp = async () => {
-    if (!email.trim()) {
-      setError("Please enter your email address first.");
-      return;
-    }
 
-    setIsSendingOtp(true);
-    setError("");
-
-    try {
-      const response = await fetch("/api/auth/send-otp", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          email: email.trim().toLowerCase(),
-        }),
-      });
-
-      const data = await response.json();
-
-      if (!response.ok || !data.success) {
-        setError(data.message || "Unable to send verification code.");
-        return;
-      }
-
-      // Navigate to registration page only after successful OTP sending.
-      router.push(
-        `/register?verify=${encodeURIComponent(email.trim().toLowerCase())}`
-      );
-    } catch {
-      setError("Unable to send verification code. Please try again.");
-    } finally {
-      setIsSendingOtp(false);
-    }
-  };
 
   // The component's JSX return begins here
   return (
@@ -271,34 +226,7 @@ export default function LoginPage() {
           )}
 
           {/* Email Verification Recovery */}
-          {requiresVerification && (
-            <motion.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="rounded-2xl border border-orange-200 bg-orange-50 p-4"
-            >
-              <p className="text-sm text-gray-700 mb-3">
-                Your email address is not verified. Request a new
-                verification code to continue.
-              </p>
-
-              <button
-                type="button"
-                onClick={handleResendVerificationOtp}
-                disabled={isSendingOtp || isLoading}
-                className="w-full rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-semibold py-3 flex items-center justify-center gap-2 disabled:opacity-60"
-              >
-                {isSendingOtp ? (
-                  <>
-                    <Loader2 className="w-4 h-4 animate-spin" />
-                    Sending code...
-                  </>
-                ) : (
-                  "Resend Verification Code"
-                )}
-              </button>
-            </motion.div>
-          )}
+      
 
           {/* Login Button */}
           <motion.button
