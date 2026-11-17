@@ -194,14 +194,14 @@ export async function sendVerificationOtpEmail({
     html,
   });
 
-if (error) {
-  console.error("Resend OTP email delivery error:", {
-    name: error.name,
-    message: error.message,
-  });
+  if (error) {
+    console.error("Resend OTP email delivery error:", {
+      name: error.name,
+      message: error.message,
+    });
 
-  throw new Error(`Resend email failed: ${error.message}`);
-}
+    throw new Error(`Resend email failed: ${error.message}`);
+  }
 
   if (!data?.id) {
     throw new Error("Resend did not return an email ID.");
