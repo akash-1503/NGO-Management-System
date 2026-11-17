@@ -396,40 +396,40 @@ function formatGalleryPost(post: any) {
 
     event: post.event
       ? {
-          id: post.event.id,
-          title: post.event.title,
-          startDate:
-            post.event.startDate?.toISOString() ??
-            null,
-          endDate:
-            post.event.endDate?.toISOString() ??
-            null,
-          venue: post.event.venue ?? null,
-          city: post.event.city ?? null,
-        }
+        id: post.event.id,
+        title: post.event.title,
+        startDate:
+          post.event.startDate?.toISOString() ??
+          null,
+        endDate:
+          post.event.endDate?.toISOString() ??
+          null,
+        venue: post.event.venue ?? null,
+        city: post.event.city ?? null,
+      }
       : null,
 
     campaign: post.campaign
       ? {
-          id: post.campaign.id,
-          title: post.campaign.title,
-          startDate:
-            post.campaign.startDate?.toISOString() ??
-            null,
-          endDate:
-            post.campaign.endDate?.toISOString() ??
-            null,
-        }
+        id: post.campaign.id,
+        title: post.campaign.title,
+        startDate:
+          post.campaign.startDate?.toISOString() ??
+          null,
+        endDate:
+          post.campaign.endDate?.toISOString() ??
+          null,
+      }
       : null,
 
     createdBy: post.createdBy,
 
     creator: post.creator
       ? {
-          id: post.creator.id,
-          name: post.creator.name,
-          email: post.creator.email,
-        }
+        id: post.creator.id,
+        name: post.creator.name,
+        email: post.creator.email,
+      }
       : null,
 
     mediaCount: formattedMedia.length,
@@ -537,43 +537,30 @@ async function deleteCloudinaryAsset(
   resourceType: "image" | "video"
 ) {
   if (!publicId) {
-    return {
-      result: "skipped",
-    };
+    return { result: "skipped" };
   }
 
   try {
-    console.log("🚨 CLOUDINARY DELETE CALLED", {
-  publicId,
-  resourceType,
-  time: new Date().toISOString(),
-  stack: new Error().stack,
-});
+    console.log("CLOUDINARY DELETE REQUEST:", {
+      publicId,
+      resourceType,
+    });
 
-const result =
-  await cloudinary.uploader.destroy(
-    publicId,
-    {
-      resource_type: resourceType,
-      invalidate: true,
-    }
-  );
-
-    console.log(
-      "Cloudinary asset deletion:",
+    const result = await cloudinary.uploader.destroy(
+      publicId,
       {
-        publicId,
-        resourceType,
-        result: result.result,
+        resource_type: resourceType,
+        type: "upload",
+        invalidate: true,
       }
     );
 
-    /*
-     * Cloudinary can return "not found"
-     * when an asset was already removed.
-     *
-     * Treat that as idempotent success.
-     */
+    console.log("CLOUDINARY DELETE RESPONSE:", {
+      publicId,
+      resourceType,
+      result: result.result,
+    });
+
     if (
       result.result !== "ok" &&
       result.result !== "not found"
@@ -584,18 +571,40 @@ const result =
     }
 
     return result;
+
   } catch (error) {
+    const cloudinaryError = error as {
+      message?: string;
+      http_code?: number;
+      error?: {
+        message?: string;
+      };
+      response?: {
+        body?: unknown;
+      };
+    };
+
+    const errorDetails = {
+      publicId,
+      resourceType,
+      message: cloudinaryError.message,
+      httpCode: cloudinaryError.http_code,
+      cloudinaryMessage: cloudinaryError.error?.message,
+      response: cloudinaryError.response?.body,
+    };
+
     console.error(
-      "Cloudinary asset deletion failed:",
-      {
-        publicId,
-        resourceType,
-        error,
-      }
+      "CLOUDINARY DELETE ERROR DETAILS:",
+      JSON.stringify(errorDetails, null, 2)
     );
 
-    throw error;
+    throw new Error(
+      cloudinaryError.error?.message ||
+      cloudinaryError.message ||
+      "Unknown Cloudinary deletion error"
+    );
   }
+
 }
 
 /* ============================================================
@@ -762,7 +771,7 @@ export async function GET(
 
     if (type) {
       switch (
-        type.toLowerCase()
+      type.toLowerCase()
       ) {
         case "photo story":
         case "photo":
@@ -1081,13 +1090,13 @@ export async function POST(
 
     const eventId =
       typeof body.eventId === "string" &&
-      body.eventId.trim()
+        body.eventId.trim()
         ? body.eventId.trim()
         : null;
 
     const campaignId =
       typeof body.campaignId === "string" &&
-      body.campaignId.trim()
+        body.campaignId.trim()
         ? body.campaignId.trim()
         : null;
 
@@ -1176,7 +1185,7 @@ export async function POST(
 
     if (
       type.toLowerCase() ===
-        "event story" &&
+      "event story" &&
       !eventId
     ) {
       return NextResponse.json(
@@ -1191,7 +1200,7 @@ export async function POST(
 
     if (
       type.toLowerCase() ===
-        "campaign story" &&
+      "campaign story" &&
       !campaignId
     ) {
       return NextResponse.json(
@@ -1304,15 +1313,14 @@ export async function POST(
       if (
         !item ||
         typeof item.mediaUrl !==
-          "string" ||
+        "string" ||
         !item.mediaUrl.trim()
       ) {
         return NextResponse.json(
           {
             success: false,
             message:
-              `Invalid media URL at position ${
-                index + 1
+              `Invalid media URL at position ${index + 1
               }.`,
           },
           { status: 400 }
@@ -1321,16 +1329,15 @@ export async function POST(
 
       if (
         item.mediaType !==
-          "IMAGE" &&
+        "IMAGE" &&
         item.mediaType !==
-          "VIDEO"
+        "VIDEO"
       ) {
         return NextResponse.json(
           {
             success: false,
             message:
-              `Invalid media type at position ${
-                index + 1
+              `Invalid media type at position ${index + 1
               }.`,
           },
           { status: 400 }
@@ -1339,18 +1346,17 @@ export async function POST(
 
       if (
         item.thumbnailUrl !==
-          undefined &&
+        undefined &&
         item.thumbnailUrl !==
-          null &&
+        null &&
         typeof item.thumbnailUrl !==
-          "string"
+        "string"
       ) {
         return NextResponse.json(
           {
             success: false,
             message:
-              `Invalid thumbnail URL at position ${
-                index + 1
+              `Invalid thumbnail URL at position ${index + 1
               }.`,
           },
           { status: 400 }
@@ -1359,18 +1365,17 @@ export async function POST(
 
       if (
         item.publicId !==
-          undefined &&
+        undefined &&
         item.publicId !==
-          null &&
+        null &&
         typeof item.publicId !==
-          "string"
+        "string"
       ) {
         return NextResponse.json(
           {
             success: false,
             message:
-              `Invalid Cloudinary public ID at position ${
-                index + 1
+              `Invalid Cloudinary public ID at position ${index + 1
               }.`,
           },
           { status: 400 }
@@ -1379,18 +1384,17 @@ export async function POST(
 
       if (
         item.thumbnailPublicId !==
-          undefined &&
+        undefined &&
         item.thumbnailPublicId !==
-          null &&
+        null &&
         typeof item.thumbnailPublicId !==
-          "string"
+        "string"
       ) {
         return NextResponse.json(
           {
             success: false,
             message:
-              `Invalid Cloudinary thumbnail public ID at position ${
-                index + 1
+              `Invalid Cloudinary thumbnail public ID at position ${index + 1
               }.`,
           },
           { status: 400 }
@@ -1452,21 +1456,21 @@ export async function POST(
                     typeof item.publicId ===
                       "string"
                       ? item.publicId.trim() ||
-                        null
+                      null
                       : null,
 
                   thumbnailUrl:
                     typeof item.thumbnailUrl ===
                       "string"
                       ? item.thumbnailUrl.trim() ||
-                        null
+                      null
                       : null,
 
                   thumbnailPublicId:
                     typeof item.thumbnailPublicId ===
                       "string"
                       ? item.thumbnailPublicId.trim() ||
-                        null
+                      null
                       : null,
 
                   mediaType:
@@ -1542,7 +1546,7 @@ export async function PATCH(
   req: NextRequest
 ) {
   try {
-     console.log("========== GALLERY PATCH START ==========");
+    console.log("========== GALLERY PATCH START ==========");
     console.log("PATCH TIME:", new Date().toISOString());
     const auth =
       await authenticateAdmin(req);
@@ -1586,33 +1590,33 @@ export async function PATCH(
     try {
       body = await req.json();
 
-        console.log("========== GALLERY PATCH BODY ==========");
-  console.log(
-    JSON.stringify(
-      {
-        id: body.id,
-        title: body.title,
-        isPublished: body.isPublished,
-        isFeatured: body.isFeatured,
-        thumbnailUrl: body.thumbnailUrl,
-        thumbnailPublicId: body.thumbnailPublicId,
-        mediaProvided: body.media !== undefined,
-        mediaCount: Array.isArray(body.media)
-          ? body.media.length
-          : "NOT_ARRAY",
-        media: Array.isArray(body.media)
-          ? body.media.map((item: any) => ({
-              mediaUrl: item.mediaUrl,
-              publicId: item.publicId,
-              thumbnailPublicId: item.thumbnailPublicId,
-              mediaType: item.mediaType,
-            }))
-          : undefined,
-      },
-      null,
-      2
-    )
-  );
+      console.log("========== GALLERY PATCH BODY ==========");
+      console.log(
+        JSON.stringify(
+          {
+            id: body.id,
+            title: body.title,
+            isPublished: body.isPublished,
+            isFeatured: body.isFeatured,
+            thumbnailUrl: body.thumbnailUrl,
+            thumbnailPublicId: body.thumbnailPublicId,
+            mediaProvided: body.media !== undefined,
+            mediaCount: Array.isArray(body.media)
+              ? body.media.length
+              : "NOT_ARRAY",
+            media: Array.isArray(body.media)
+              ? body.media.map((item: any) => ({
+                mediaUrl: item.mediaUrl,
+                publicId: item.publicId,
+                thumbnailPublicId: item.thumbnailPublicId,
+                mediaType: item.mediaType,
+              }))
+              : undefined,
+          },
+          null,
+          2
+        )
+      );
     } catch {
       return NextResponse.json(
         {
@@ -1702,7 +1706,7 @@ export async function PATCH(
     ) {
       if (
         typeof body.title !==
-          "string" ||
+        "string" ||
         !body.title.trim()
       ) {
         return NextResponse.json(
@@ -1729,7 +1733,7 @@ export async function PATCH(
     ) {
       if (
         typeof body.description !==
-          "string" ||
+        "string" ||
         !body.description.trim()
       ) {
         return NextResponse.json(
@@ -1853,7 +1857,7 @@ export async function PATCH(
         typeof body.location ===
           "string"
           ? body.location.trim() ||
-            null
+          null
           : null;
     }
 
@@ -1869,7 +1873,7 @@ export async function PATCH(
         typeof body.thumbnailUrl ===
           "string"
           ? body.thumbnailUrl.trim() ||
-            null
+          null
           : null;
     } else if (
       body.coverImage !==
@@ -1879,7 +1883,7 @@ export async function PATCH(
         typeof body.coverImage ===
           "string"
           ? body.coverImage.trim() ||
-            null
+          null
           : null;
     }
 
@@ -1895,7 +1899,7 @@ export async function PATCH(
         typeof body.thumbnailPublicId ===
           "string"
           ? body.thumbnailPublicId.trim() ||
-            null
+          null
           : null;
     }
 
@@ -1954,7 +1958,7 @@ export async function PATCH(
       newEventId =
         typeof body.eventId ===
           "string" &&
-        body.eventId.trim()
+          body.eventId.trim()
           ? body.eventId.trim()
           : null;
 
@@ -2011,7 +2015,7 @@ export async function PATCH(
       newCampaignId =
         typeof body.campaignId ===
           "string" &&
-        body.campaignId.trim()
+          body.campaignId.trim()
           ? body.campaignId.trim()
           : null;
 
@@ -2076,16 +2080,16 @@ export async function PATCH(
 
     if (
       resultingType ===
-        GalleryType.Story &&
+      GalleryType.Story &&
       !newEventId
     ) {
       if (
         typeof body.type ===
-          "string" &&
+        "string" &&
         body.type
           .trim()
           .toLowerCase() ===
-          "event story"
+        "event story"
       ) {
         return NextResponse.json(
           {
@@ -2100,16 +2104,16 @@ export async function PATCH(
 
     if (
       resultingType ===
-        GalleryType.Impact &&
+      GalleryType.Impact &&
       !newCampaignId
     ) {
       if (
         typeof body.type ===
-          "string" &&
+        "string" &&
         body.type
           .trim()
           .toLowerCase() ===
-          "campaign story"
+        "campaign story"
       ) {
         return NextResponse.json(
           {
@@ -2127,19 +2131,19 @@ export async function PATCH(
     ======================================================== */
 
     const mediaWasProvided =
-  body.updateMedia === true &&
-  body.media !== undefined;
+      body.updateMedia === true &&
+      body.media !== undefined;
 
-console.log("========== MEDIA DECISION ==========");
+    console.log("========== MEDIA DECISION ==========");
 
-console.log({
-  galleryId: id,
-  mediaWasProvided,
-  mediaIsArray: Array.isArray(body.media),
-  mediaCount: Array.isArray(body.media)
-    ? body.media.length
-    : null,
-});
+    console.log({
+      galleryId: id,
+      mediaWasProvided,
+      mediaIsArray: Array.isArray(body.media),
+      mediaCount: Array.isArray(body.media)
+        ? body.media.length
+        : null,
+    });
 
     let media:
       GalleryMediaInput[] =
@@ -2180,15 +2184,14 @@ console.log({
       if (
         !item ||
         typeof item.mediaUrl !==
-          "string" ||
+        "string" ||
         !item.mediaUrl.trim()
       ) {
         return NextResponse.json(
           {
             success: false,
             message:
-              `Invalid media URL at position ${
-                index + 1
+              `Invalid media URL at position ${index + 1
               }.`,
           },
           { status: 400 }
@@ -2197,16 +2200,15 @@ console.log({
 
       if (
         item.mediaType !==
-          "IMAGE" &&
+        "IMAGE" &&
         item.mediaType !==
-          "VIDEO"
+        "VIDEO"
       ) {
         return NextResponse.json(
           {
             success: false,
             message:
-              `Invalid media type at position ${
-                index + 1
+              `Invalid media type at position ${index + 1
               }.`,
           },
           { status: 400 }
@@ -2215,18 +2217,17 @@ console.log({
 
       if (
         item.thumbnailUrl !==
-          undefined &&
+        undefined &&
         item.thumbnailUrl !==
-          null &&
+        null &&
         typeof item.thumbnailUrl !==
-          "string"
+        "string"
       ) {
         return NextResponse.json(
           {
             success: false,
             message:
-              `Invalid thumbnail URL at position ${
-                index + 1
+              `Invalid thumbnail URL at position ${index + 1
               }.`,
           },
           { status: 400 }
@@ -2235,18 +2236,17 @@ console.log({
 
       if (
         item.publicId !==
-          undefined &&
+        undefined &&
         item.publicId !==
-          null &&
+        null &&
         typeof item.publicId !==
-          "string"
+        "string"
       ) {
         return NextResponse.json(
           {
             success: false,
             message:
-              `Invalid Cloudinary public ID at position ${
-                index + 1
+              `Invalid Cloudinary public ID at position ${index + 1
               }.`,
           },
           { status: 400 }
@@ -2255,18 +2255,17 @@ console.log({
 
       if (
         item.thumbnailPublicId !==
-          undefined &&
+        undefined &&
         item.thumbnailPublicId !==
-          null &&
+        null &&
         typeof item.thumbnailPublicId !==
-          "string"
+        "string"
       ) {
         return NextResponse.json(
           {
             success: false,
             message:
-              `Invalid Cloudinary thumbnail public ID at position ${
-                index + 1
+              `Invalid Cloudinary thumbnail public ID at position ${index + 1
               }.`,
           },
           { status: 400 }
@@ -2278,76 +2277,76 @@ console.log({
        DELETE OLD CLOUDINARY MEDIA WHEN MEDIA IS REPLACED
     ======================================================== */
 
-   const oldCloudinaryAssetsToDelete: {
-  publicId: string;
-  resourceType: "image" | "video";
-}[] = [];
+    const oldCloudinaryAssetsToDelete: {
+      publicId: string;
+      resourceType: "image" | "video";
+    }[] = [];
 
-if (mediaWasProvided) {
-  for (const oldMedia of existing.media) {
-    if (oldMedia.publicId) {
-      oldCloudinaryAssetsToDelete.push({
-        publicId: oldMedia.publicId,
-        resourceType:
-          oldMedia.mediaType === GalleryMediaType.VIDEO
-            ? "video"
-            : "image",
-      });
+    if (mediaWasProvided) {
+      for (const oldMedia of existing.media) {
+        if (oldMedia.publicId) {
+          oldCloudinaryAssetsToDelete.push({
+            publicId: oldMedia.publicId,
+            resourceType:
+              oldMedia.mediaType === GalleryMediaType.VIDEO
+                ? "video"
+                : "image",
+          });
+        }
+
+        if (oldMedia.thumbnailPublicId) {
+          oldCloudinaryAssetsToDelete.push({
+            publicId: oldMedia.thumbnailPublicId,
+            resourceType: "image",
+          });
+        }
+      }
     }
 
-    if (oldMedia.thumbnailPublicId) {
-      oldCloudinaryAssetsToDelete.push({
-        publicId: oldMedia.thumbnailPublicId,
-        resourceType: "image",
-      });
-    }
-  }
-}
+    console.log(
+      "========== CLOUDINARY ASSETS MARKED FOR DELETION =========="
+    );
 
-console.log(
-  "========== CLOUDINARY ASSETS MARKED FOR DELETION =========="
-);
-
-console.log(
-  JSON.stringify(
-    oldCloudinaryAssetsToDelete,
-    null,
-    2
-  )
-);
+    console.log(
+      JSON.stringify(
+        oldCloudinaryAssetsToDelete,
+        null,
+        2
+      )
+    );
     /*
      * If the gallery thumbnail itself is being changed,
      * remember the old thumbnail for deletion.
      */
- const incomingThumbnailUrl =
-  body.thumbnailUrl !== undefined
-    ? typeof body.thumbnailUrl === "string"
-      ? body.thumbnailUrl.trim() || null
-      : null
-    : body.coverImage !== undefined
-      ? typeof body.coverImage === "string"
-        ? body.coverImage.trim() || null
-        : null
-      : undefined;
+    const incomingThumbnailUrl =
+      body.thumbnailUrl !== undefined
+        ? typeof body.thumbnailUrl === "string"
+          ? body.thumbnailUrl.trim() || null
+          : null
+        : body.coverImage !== undefined
+          ? typeof body.coverImage === "string"
+            ? body.coverImage.trim() || null
+            : null
+          : undefined;
 
-const incomingThumbnailPublicId =
-  body.thumbnailPublicId !== undefined
-    ? typeof body.thumbnailPublicId === "string"
-      ? body.thumbnailPublicId.trim() || null
-      : null
-    : undefined;
+    const incomingThumbnailPublicId =
+      body.thumbnailPublicId !== undefined
+        ? typeof body.thumbnailPublicId === "string"
+          ? body.thumbnailPublicId.trim() || null
+          : null
+        : undefined;
 
-const thumbnailUrlChanged =
-  incomingThumbnailUrl !== undefined &&
-  incomingThumbnailUrl !== existing.thumbnailUrl;
+    const thumbnailUrlChanged =
+      incomingThumbnailUrl !== undefined &&
+      incomingThumbnailUrl !== existing.thumbnailUrl;
 
-const thumbnailPublicIdChanged =
-  incomingThumbnailPublicId !== undefined &&
-  incomingThumbnailPublicId !== existing.thumbnailPublicId;
+    const thumbnailPublicIdChanged =
+      incomingThumbnailPublicId !== undefined &&
+      incomingThumbnailPublicId !== existing.thumbnailPublicId;
 
-const thumbnailIsBeingChanged =
-  thumbnailUrlChanged ||
-  thumbnailPublicIdChanged;
+    const thumbnailIsBeingChanged =
+      thumbnailUrlChanged ||
+      thumbnailPublicIdChanged;
 
     if (
       thumbnailIsBeingChanged &&
@@ -2423,14 +2422,14 @@ const thumbnailIsBeingChanged =
                           typeof item.publicId ===
                             "string"
                             ? item.publicId.trim() ||
-                              null
+                            null
                             : null,
 
                         thumbnailUrl:
                           typeof item.thumbnailUrl ===
                             "string"
                             ? item.thumbnailUrl.trim() ||
-                              null
+                            null
                             : null,
 
                         /*
@@ -2441,7 +2440,7 @@ const thumbnailIsBeingChanged =
                           typeof item.thumbnailPublicId ===
                             "string"
                             ? item.thumbnailPublicId.trim() ||
-                              null
+                            null
                             : null,
 
                         mediaType:
@@ -2489,7 +2488,7 @@ const thumbnailIsBeingChanged =
 
     for (
       const asset of
-        oldCloudinaryAssetsToDelete
+      oldCloudinaryAssetsToDelete
     ) {
       if (
         !uniqueCloudinaryAssets.has(
@@ -2554,7 +2553,7 @@ const thumbnailIsBeingChanged =
 
         message:
           cloudinaryDeletionErrors.length >
-          0
+            0
             ? "Gallery story updated successfully, but some old Cloudinary assets could not be deleted."
             : "Gallery story updated successfully.",
 
@@ -2698,7 +2697,7 @@ export async function DELETE(req: NextRequest) {
 
           // Cover image Cloudinary public ID
           thumbnailUrl: true,
-thumbnailPublicId: true,
+          thumbnailPublicId: true,
 
           // All gallery media
           media: {
@@ -2737,16 +2736,23 @@ thumbnailPublicId: true,
           galleryPost.thumbnailPublicId,
           "image"
         );
+
       } catch (error) {
+        const errorMessage =
+          error instanceof Error
+            ? error.message
+            : String(error);
+
         console.error(
           "Failed to delete gallery thumbnail:",
-          error
+          errorMessage
         );
 
         cloudinaryDeletionErrors.push(
-          `Failed to delete gallery thumbnail: ${galleryPost.thumbnailPublicId}`
+          `Failed to delete gallery thumbnail: ${galleryPost.thumbnailPublicId}. Reason: ${errorMessage}`
         );
       }
+
     }
 
     // ---------------------------------------------------------
@@ -2766,16 +2772,23 @@ thumbnailPublicId: true,
               ? "video"
               : "image"
           );
+
         } catch (error) {
+          const errorMessage =
+            error instanceof Error
+              ? error.message
+              : String(error);
+
           console.error(
             "Failed to delete gallery media:",
-            error
+            errorMessage
           );
 
           cloudinaryDeletionErrors.push(
-            `Failed to delete media: ${media.publicId}`
+            `Failed to delete media: ${media.publicId}. Reason: ${errorMessage}`
           );
         }
+
       }
 
       // -------------------------------------------------------
@@ -2788,17 +2801,24 @@ thumbnailPublicId: true,
             media.thumbnailPublicId,
             "image"
           );
+
         } catch (error) {
+          const errorMessage =
+            error instanceof Error
+              ? error.message
+              : String(error);
+
           console.error(
             "Failed to delete gallery media thumbnail:",
-            error
+            errorMessage
           );
 
           cloudinaryDeletionErrors.push(
-            `Failed to delete media thumbnail: ${media.thumbnailPublicId}`
+            `Failed to delete media thumbnail: ${media.thumbnailPublicId}. Reason: ${errorMessage}`
           );
         }
-      }
+
+      } 
     }
 
     // ---------------------------------------------------------
@@ -2808,18 +2828,19 @@ thumbnailPublicId: true,
     // deletion failed, so the admin can retry.
     // ---------------------------------------------------------
 
+
     if (cloudinaryDeletionErrors.length > 0) {
       return NextResponse.json(
         {
           success: false,
           message:
             "The story was not deleted from the database because some Cloudinary files could not be deleted.",
-
           cloudinaryDeletionErrors,
         },
         { status: 500 }
       );
     }
+
 
     // ---------------------------------------------------------
     // HARD DELETE DATABASE RECORDS

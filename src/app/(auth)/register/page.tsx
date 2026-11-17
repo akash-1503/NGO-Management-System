@@ -53,22 +53,29 @@ function RegisterContent() {
     return () => clearTimeout(timer);
   }, [isOtpStep, resendCountdown]);
 
-  useEffect(() => {
+
+useEffect(() => {
   const verifyEmail = searchParams.get("verify");
 
   if (!verifyEmail) return;
 
   const normalizedEmail = verifyEmail.trim().toLowerCase();
+  const otpSent = searchParams.get("otpSent") === "1";
 
   setRegisteredEmail(normalizedEmail);
   setEmail(normalizedEmail);
   setIsOtpStep(true);
-  setResendCountdown(0);
+  setResendCountdown(otpSent ? 60 : 0);
+  setOtp("");
   setError("");
+
   setSuccess(
-    "Request a verification code to continue."
+    otpSent
+      ? `Verification code sent to ${normalizedEmail}.`
+      : "Your email is not verified. Request a verification code below."
   );
 }, [searchParams]);
+
 
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -125,19 +132,20 @@ function RegisterContent() {
 
       // 4. Show the OTP screen even if sending fails,
       // so the user can retry using the resend action.
-      setIsOtpStep(true);
-      setResendCountdown(60);
+   setIsOtpStep(true);
 
-      if (!otpResponse.ok || !otpData.success) {
-        setError(
-          otpData.message ||
-          "Account created, but we could not send the verification code. Please try again."
-        );
-      } else {
-        setSuccess(
-          `Verification code sent to ${normalizedEmail}.`
-        );
-      }
+if (!otpResponse.ok || !otpData.success) {
+  setResendCountdown(0);
+  setError(
+    otpData.message ||
+    "Account created, but we could not send the verification code. Please try again."
+  );
+} else {
+  setResendCountdown(60);
+  setSuccess(
+    `Verification code sent to ${normalizedEmail}.`
+  );
+}
     } catch (error) {
       console.error("REGISTRATION FAILED:", error);
       setError("An unexpected error occurred. Please try again.");

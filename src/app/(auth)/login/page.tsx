@@ -38,9 +38,54 @@ export default function LoginPage() {
         }),
       });
 
-      const data = await response.json();
+   
+const data = await response.json();
 
-    if (!response.ok || !data.success) {
+// Handle unverified email accounts.
+if (
+  response.status === 403 &&
+  data.requiresEmailVerification
+) {
+  const normalizedEmail = email.trim().toLowerCase();
+
+  try {
+    const otpResponse = await fetch("/api/auth/send-otp", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        email: normalizedEmail,
+      }),
+    });
+
+    const otpData = await otpResponse.json();
+
+    const otpSent =
+      otpResponse.ok && otpData.success === true;
+
+    setIsLoading(false);
+
+    router.push(
+      `/register?verify=${encodeURIComponent(normalizedEmail)}&otpSent=${otpSent ? "1" : "0"}`
+    );
+
+    return;
+  } catch (otpError) {
+    console.error("LOGIN OTP REQUEST FAILED:", otpError);
+
+    setIsLoading(false);
+
+    router.push(
+      `/register?verify=${encodeURIComponent(normalizedEmail)}&otpSent=0`
+    );
+
+    return;
+  }
+}
+
+// Handle other login errors.
+if (!response.ok || !data.success) {
   setError(data.message || "Invalid email or password.");
   setIsLoading(false);
   return;

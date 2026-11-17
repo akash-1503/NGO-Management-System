@@ -494,45 +494,71 @@ export default function AdminGalleryDashboard() {
     }
   };
 
-  const confirmDelete = async () => {
-    if (!deletingItem) return;
 
-    try {
-      setSaving(true);
-      setError(null);
+const confirmDelete = async () => {
+  if (!deletingItem) return;
 
-      const response = await fetch("/api/admin/gallery", {
-        method: "DELETE",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        credentials: "include",
-        body: JSON.stringify({
-          id: deletingItem.id,
-        }),
-      });
+  try {
+    setSaving(true);
+    setError(null);
 
-      const result = await response.json();
+    const response = await fetch("/api/admin/gallery", {
+      method: "DELETE",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      credentials: "include",
+      body: JSON.stringify({
+        id: deletingItem.id,
+      }),
+    });
 
-      if (!response.ok) {
-        throw new Error(result?.error || "Failed to archive story");
-      }
+    const result = await response.json();
 
-      setGalleryItems((prev) =>
-        prev.filter((item) => item.id !== deletingItem.id)
-      );
+ if (!response.ok || !result?.success) {
+  console.error("Gallery deletion API failed:", {
+    status: response.status,
+    response: result,
+    cloudinaryDeletionErrors:
+      result?.cloudinaryDeletionErrors,
+  });
 
-      setDeletingItem(null);
-    } catch (err) {
-      console.error("Archive gallery error:", err);
+  const cloudinaryErrors = Array.isArray(
+    result?.cloudinaryDeletionErrors
+  )
+    ? result.cloudinaryDeletionErrors
+    : [];
 
-      setError(
-        err instanceof Error ? err.message : "Failed to archive story"
-      );
-    } finally {
-      setSaving(false);
-    }
-  };
+  throw new Error(
+    cloudinaryErrors.length > 0
+      ? cloudinaryErrors.join(" | ")
+      : result?.message ||
+        result?.error ||
+        "Failed to delete gallery story."
+  );
+}
+
+    setGalleryItems((prev) =>
+      prev.filter((item) => item.id !== deletingItem.id)
+    );
+
+    setDeletingItem(null);
+
+    console.log("Gallery story deleted:", result.message);
+
+  } catch (err) {
+    console.error("Archive gallery error:", err);
+
+    setError(
+      err instanceof Error
+        ? err.message
+        : "Failed to delete gallery story."
+    );
+  } finally {
+    setSaving(false);
+  }
+};
+
 
   const togglePublishStatus = async (item: GalleryItem) => {
     try {

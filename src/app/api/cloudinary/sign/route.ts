@@ -192,7 +192,7 @@ export async function POST(req: Request) {
       typeof rawTimestamp === "number"
         ? rawTimestamp
         : typeof rawTimestamp === "string" &&
-            rawTimestamp.trim() !== ""
+          rawTimestamp.trim() !== ""
           ? Number(rawTimestamp)
           : NaN;
 
@@ -237,6 +237,13 @@ export async function POST(req: Request) {
       }
 
       selectedPreset = process.env[galleryConfig.presetEnv];
+      console.info("Cloudinary gallery preset diagnostic:", {
+        folder,
+        mediaPurpose,
+        presetEnv: galleryConfig.presetEnv,
+        presetConfigured: Boolean(selectedPreset),
+        deployment: process.env.VERCEL_ENV ?? "local",
+      });
     } else {
       // Preserve the existing preset for profile and other
       // previously supported upload folders.
