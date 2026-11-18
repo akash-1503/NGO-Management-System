@@ -37,6 +37,35 @@ type GalleryPost = {
 };
 
 // ============================================================================
+// SOCIAL LINKS (change the link / handle here only, it updates everywhere)
+// ============================================================================
+
+const INSTAGRAM_URL = "https://www.instagram.com/nishkam.samarpan";
+const INSTAGRAM_HANDLE = "@nishkam.samarpan";
+
+// Instagram logo as a small inline icon (works with every lucide-react version,
+// because newer versions of lucide-react removed brand icons)
+function InstagramIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+      <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+      <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
+    </svg>
+  );
+}
+
+// ============================================================================
 // PURE HELPERS (moved outside the component so they are not re-created on
 // every render, which also keeps the memoized cards from re-rendering)
 // ============================================================================
@@ -828,15 +857,54 @@ export default function GalleryPage() {
               Be Part of the Story
             </h2>
             <p className="text-green-50 text-base md:text-lg font-medium mb-6 sm:mb-8">
-              Every helping hand brings us closer to a kinder, more inclusive
-              community. Join us in making a difference.
+              Follow our journey on Instagram and see the daily work, smiles
+              and moments behind every story.
             </p>
-            <Link
-              href="/donate"
-              className="inline-flex w-full sm:w-auto min-h-[48px] items-center justify-center gap-2 px-8 py-4 bg-white text-[#16A34A] font-black rounded-xl shadow-lg hover:shadow-xl hover:-translate-y-1 transition-all"
-            >
-              Make a Difference <Heart className="h-4 w-4 fill-current" />
-            </Link>
+
+            {/* Instagram follow card */}
+            <div className="mx-auto max-w-xl rounded-2xl sm:rounded-3xl border border-white/25 bg-white/10 p-4 sm:p-5 text-left shadow-[inset_0_1px_0_rgba(255,255,255,0.25),0_10px_30px_rgba(0,0,0,0.12)] backdrop-blur-md">
+              <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+                <div className="flex min-w-0 flex-1 items-center gap-4">
+                  <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-tr from-[#f9ce34] via-[#ee2a7b] to-[#6228d7] text-white shadow-lg">
+                    <InstagramIcon className="h-7 w-7" />
+                  </div>
+
+                  <div className="min-w-0">
+                    <p className="text-[11px] font-extrabold uppercase tracking-[0.15em] text-green-100/90">
+                      Follow our journey
+                    </p>
+                    <p className="truncate text-lg font-black text-white sm:text-xl">
+                      {INSTAGRAM_HANDLE}
+                    </p>
+                  </div>
+                </div>
+
+                <a
+                  href={INSTAGRAM_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Follow Nishkam Samarpan Foundation on Instagram (opens in a new tab)"
+                  className="group/ig inline-flex min-h-[48px] w-full sm:w-auto shrink-0 items-center justify-center gap-2 rounded-xl bg-white px-6 py-3 text-sm font-black text-[#16A34A] shadow-lg transition-all hover:-translate-y-0.5 hover:shadow-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#15803d]"
+                >
+                  Follow Us
+                  <ArrowRight className="h-4 w-4 transition-transform group-hover/ig:translate-x-1" />
+                </a>
+              </div>
+            </div>
+
+            {/* What people will see on Instagram */}
+            <div className="mt-5 flex flex-wrap items-center justify-center gap-2 sm:gap-3">
+              {["Daily updates", "Behind the scenes", "Community stories"].map(
+                (item) => (
+                  <span
+                    key={item}
+                    className="rounded-full border border-white/25 bg-white/10 px-3.5 py-1.5 text-xs font-bold text-green-50"
+                  >
+                    {item}
+                  </span>
+                )
+              )}
+            </div>
           </div>
         </motion.section>
 

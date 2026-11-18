@@ -13,7 +13,37 @@ import {
   Loader2,
   CheckCircle2,
   ArrowRight,
+  ArrowUpRight,
 } from "lucide-react";
+
+// ============================================================================
+// INSTAGRAM (change the link / handle here only, it updates everywhere)
+// ============================================================================
+
+const INSTAGRAM_URL = "https://www.instagram.com/nishkam.samarpan";
+const INSTAGRAM_HANDLE = "@nishkam.samarpan";
+
+// Instagram logo as a small inline icon (newer versions of lucide-react
+// removed brand icons, so this keeps your build safe)
+function InstagramIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+      <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+      <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
+    </svg>
+  );
+}
 
 
 export default function ContactPage() {
@@ -239,6 +269,31 @@ export default function ContactPage() {
                 </div>
               </div>
             </div>
+
+            {/* Instagram Card (whole card is a link) */}
+            <a
+              href={INSTAGRAM_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Follow Nishkam Samarpan Foundation on Instagram (opens in a new tab)"
+              className="group/ig block bg-white/90 backdrop-blur-xl rounded-2xl border border-gray-200/80 p-4 sm:p-5 shadow-[0_5px_15px_rgb(0,0,0,0.02)] hover:border-[#ee2a7b]/40 hover:shadow-md hover:-translate-y-0.5 transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ee2a7b] focus-visible:ring-offset-2"
+            >
+              <div className="flex items-center gap-3.5">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-tr from-[#f9ce34] via-[#ee2a7b] to-[#6228d7] text-white shadow-sm transition-transform duration-300 group-hover/ig:rotate-6">
+                  <InstagramIcon className="h-5 w-5" />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <h3 className="text-sm font-bold text-gray-900 mb-0.5">📸 Instagram</h3>
+                  <p className="text-xs font-bold text-gray-600 group-hover/ig:text-[#ee2a7b] transition-colors truncate">
+                    {INSTAGRAM_HANDLE}
+                  </p>
+                  <p className="text-[11px] font-medium text-gray-400 mt-0.5">
+                    Follow our daily work &amp; stories
+                  </p>
+                </div>
+                <ArrowUpRight className="h-4 w-4 shrink-0 text-gray-300 transition-all duration-300 group-hover/ig:text-[#ee2a7b] group-hover/ig:translate-x-0.5 group-hover/ig:-translate-y-0.5" />
+              </div>
+            </a>
 
           </motion.div>
 

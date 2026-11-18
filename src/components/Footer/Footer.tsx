@@ -2,7 +2,36 @@
 
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { Send, Mail, Phone, MapPin, Globe, MessageCircle, ChevronRight, ArrowUpRight } from "lucide-react";
+import { Send, Mail, Phone, MapPin, Globe, ChevronRight, ArrowUpRight } from "lucide-react";
+
+// ============================================================================
+// SOCIAL / CONTACT LINKS (change them here only, they update everywhere)
+// ============================================================================
+
+const INSTAGRAM_URL = "https://www.instagram.com/nishkam.samarpan";
+const NGO_EMAIL = "nishkamsamarpan@gmail.com";
+
+// Instagram logo as a small inline icon (newer versions of lucide-react
+// removed brand icons, so this keeps your build safe)
+function InstagramIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+      <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+      <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
+    </svg>
+  );
+}
 
 export default function Footer() {
   return (
@@ -69,13 +98,23 @@ export default function Footer() {
             <p className="text-gray-500 font-medium text-sm leading-relaxed">
               We are a non-profit organization dedicated to empowering communities and creating sustainable futures for those in need. Serve selflessly, empower lives.
             </p>
-            <div className="flex items-center gap-3">
-              <a href="#" className="w-10 h-10 rounded-full bg-white border border-gray-100 shadow-sm flex items-center justify-center text-gray-400 hover:bg-[#16a34a] hover:text-white hover:border-[#16a34a] hover:-translate-y-1 transition-all duration-300">
-                <Globe className="w-4 h-4" />
+
+            {/* Instagram + Email buttons (wrap on small screens) */}
+            <div className="flex flex-wrap items-center gap-3">
+              {/* Instagram */}
+              <a
+                href={INSTAGRAM_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Follow Nishkam Samarpan Foundation on Instagram (opens in a new tab)"
+                className="group/ig inline-flex min-h-[44px] items-center gap-2.5 rounded-full border border-gray-200 bg-white pl-1.5 pr-4 py-1.5 text-sm font-bold text-gray-600 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-[#ee2a7b]/40 hover:text-[#ee2a7b] hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ee2a7b] focus-visible:ring-offset-2"
+              >
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-tr from-[#f9ce34] via-[#ee2a7b] to-[#6228d7] text-white transition-transform duration-300 group-hover/ig:rotate-12">
+                  <InstagramIcon className="h-4 w-4" />
+                </span>
+                Instagram
               </a>
-              <a href="#" className="w-10 h-10 rounded-full bg-white border border-gray-100 shadow-sm flex items-center justify-center text-gray-400 hover:bg-[#16a34a] hover:text-white hover:border-[#16a34a] hover:-translate-y-1 transition-all duration-300">
-                <MessageCircle className="w-4 h-4" />
-              </a>
+
             </div>
           </div>
 
@@ -124,7 +163,7 @@ export default function Footer() {
                 <div className="w-8 h-8 rounded-full bg-green-50 flex items-center justify-center shrink-0 text-[#16a34a]">
                   <Mail className="w-4 h-4" />
                 </div>
-                <span className="text-sm font-bold text-gray-500 min-w-0 break-all">nishkamsamarpan@gmail.com</span>
+                <span className="text-sm font-bold text-gray-500 min-w-0 break-all">{NGO_EMAIL}</span>
               </li>
             </ul>
           </div>
@@ -195,7 +234,7 @@ export default function Footer() {
               <div className="flex flex-col sm:flex-row sm:flex-wrap items-center sm:items-start gap-x-5 gap-y-1.5 mt-1">
                 {/* Email link: icon moves + underline slides in on hover */}
                 <a
-                  href="mailto:developer@email.com"
+                  href="mailto:akashdandalework@gmail.com"
                   className="group/link relative text-[13px] font-medium text-gray-500 hover:text-[#16a34a] transition-colors flex items-center gap-1.5 break-all"
                 >
                   <Mail className="w-3.5 h-3.5 shrink-0 group-hover/link:-translate-y-0.5 transition-transform duration-300" />
