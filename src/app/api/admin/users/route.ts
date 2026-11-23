@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { prisma } from "../../../../lib/prisma"; 
 import { verifyToken } from "../../../../lib/jwt";
-import { Role } from "@prisma/client";
+import { Role, UserStatus } from "@prisma/client";
 
 // --- HELPER: AUTHENTICATE ADMIN ---
 async function authenticateAdmin() {
@@ -20,18 +20,19 @@ async function authenticateAdmin() {
     const payload = verifyToken(token);
 
     // Step 4: Verify logged-in user in DB
-   const admin = await prisma.user.findFirst({
-    where:{
-        id:payload.id,
-        ngoId:payload.ngoId,
-        role:Role.ADMIN,
-        isDeleted:false
-    }
+const admin = await prisma.user.findFirst({
+  where: {
+    id: payload.id,
+    ngoId: payload.ngoId,
+    role: Role.ADMIN,
+    status: UserStatus.ACTIVE,
+    isDeleted: false,
+  },
 });
 
-    if (!admin) {
-      return { error: "Access Denied", status: 403 };
-    }
+   if (!admin || !admin.ngoId) {
+  return { error: "Access Denied", status: 403 };
+}
 
   return {
     admin,
@@ -60,7 +61,7 @@ const users = await prisma.user.findMany({
       in: [Role.USER, Role.VOLUNTEER],
     },
     isDeleted: false,
-    status: "ACTIVE",
+   status: UserStatus.ACTIVE,
     isRegisteredAccount: true,
   },
   orderBy: {
@@ -106,39 +107,88 @@ export async function PATCH(req: Request) {
       return NextResponse.json({ success: false, message: auth.error }, { status: auth.status });
     }
 
-    const body = await req.json();
-    const { userId, action } = body;
+   let body: unknown;
 
-    if (!userId || !action) {
-      return NextResponse.json({ success: false, message: "Missing required fields" }, { status: 400 });
-    }
-
-    // Step 3: Find Target User & ensure same NGO
-    const targetUser = await prisma.user.findUnique({
-    where: {
-        id: userId,
+try {
+  body = await req.json();
+} catch {
+  return NextResponse.json(
+    {
+      success: false,
+      message: "Invalid JSON request.",
     },
-});
-
-if (!targetUser || targetUser.isDeleted) {
-    return NextResponse.json(
-        {
-            success: false,
-            message: "User not found",
-        },
-        {
-            status: 404,
-        }
-    );
+    { status: 400 }
+  );
 }
 
-    if (!targetUser) {
-      return NextResponse.json({ success: false, message: "User not found" }, { status: 404 });
-    }
+if (
+  typeof body !== "object" ||
+  body === null ||
+  !("userId" in body) ||
+  !("action" in body)
+) {
+  return NextResponse.json(
+    {
+      success: false,
+      message: "Missing required fields.",
+    },
+    { status: 400 }
+  );
+}
 
-    if (targetUser.ngoId !== auth.admin.ngoId) {
-      return NextResponse.json({ success: false, message: "Access Denied: Different NGO" }, { status: 403 });
-    }
+const { userId, action } = body as {
+  userId: unknown;
+  action: unknown;
+};
+
+if (
+  typeof userId !== "string" ||
+  userId.trim().length === 0 ||
+  typeof action !== "string"
+) {
+  return NextResponse.json(
+    {
+      success: false,
+      message: "Invalid request fields.",
+    },
+    { status: 400 }
+  );
+}
+
+    // Step 3: Find Target User & ensure same NGO
+    if (
+  action !== "MAKE_VOLUNTEER" &&
+  action !== "REMOVE_VOLUNTEER"
+) {
+  return NextResponse.json(
+    {
+      success: false,
+      message: "Invalid Action",
+    },
+    { status: 400 }
+  );
+}
+  const targetUser = await prisma.user.findFirst({
+  where: {
+    id: userId,
+    ngoId: auth.admin.ngoId,
+    isDeleted: false,
+    isRegisteredAccount: true,
+    role: {
+      in: [Role.USER, Role.VOLUNTEER],
+    },
+  },
+});
+
+if (!targetUser) {
+  return NextResponse.json(
+    {
+      success: false,
+      message: "User not found or cannot be modified.",
+    },
+    { status: 404 }
+  );
+}
 
     // Step 4: Never allow modifying ADMIN or SUPER_ADMIN
     if (targetUser.role === Role.ADMIN || targetUser.role === Role.SUPER_ADMIN) {
@@ -146,56 +196,6 @@ if (!targetUser || targetUser.isDeleted) {
     }
 
     // Step 5: Process Action
-    let newRole = targetUser.role;
-if (
-    action !== "MAKE_VOLUNTEER" &&
-    action !== "REMOVE_VOLUNTEER"
-) {
-    return NextResponse.json(
-        {
-            success:false,
-            message:"Invalid Action"
-        },
-        {
-            status:400
-        }
-    );
-}
-if (
-    action === "MAKE_VOLUNTEER" &&
-    targetUser.role === Role.VOLUNTEER
-) {
-    return NextResponse.json(
-        {
-            success: false,
-            message: "User is already a volunteer",
-        },
-        {
-            status: 400,
-        }
-    );
-}
-
-if (
-    action === "REMOVE_VOLUNTEER" &&
-    targetUser.role === Role.USER
-) {
-    return NextResponse.json(
-        {
-            success: false,
-            message: "User is already a user",
-        },
-        {
-            status: 400,
-        }
-    );
-}
-    // Update in DB
- if (action === "MAKE_VOLUNTEER") {
-    newRole = Role.VOLUNTEER;
-} else {
-    newRole = Role.USER;
-}
 
 let updatedUser;
 
@@ -334,19 +334,24 @@ export async function DELETE(req: Request) {
     const { searchParams } = new URL(req.url);
     const userId = searchParams.get("id");
 
-    if (!userId) {
+   if (!userId || userId.trim().length === 0) {
       return NextResponse.json(
         { success: false, message: "User ID is required." },
         { status: 400 }
       );
     }
 
-    const targetUser = await prisma.user.findFirst({
-      where: {
-        id: userId,
-        ngoId: auth.admin.ngoId,
-      },
-    });
+const targetUser = await prisma.user.findFirst({
+  where: {
+    id: userId,
+    ngoId: auth.admin.ngoId,
+    isDeleted: false,
+    isRegisteredAccount: true,
+    role: {
+      in: [Role.USER, Role.VOLUNTEER],
+    },
+  },
+});
 
     if (!targetUser) {
       return NextResponse.json(

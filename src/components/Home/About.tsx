@@ -2,6 +2,7 @@
 
 import { motion } from "framer-motion";
 import Image from "next/image";
+import Link from "next/link";
 import { Heart, Leaf, ArrowRight, Users } from "lucide-react";
 
 export default function About() {
@@ -136,20 +137,21 @@ export default function About() {
               compassionate world.
             </p>
 
-            <motion.a
-              whileHover={{ x: 5 }}
-              href="#learn-more"
-              className="flex items-center gap-2 text-green-600
-              font-bold hover:text-green-700 w-max max-w-full mt-2 group
-              min-h-[44px] py-2"
-            >
-              Learn More About Us
+    <motion.div whileHover={{ x: 5 }}>
+  <Link
+    href="/about"
+    className="flex items-center gap-2 text-green-600
+    font-bold hover:text-green-700 w-max max-w-full mt-2 group
+    min-h-[44px] py-2"
+  >
+    Learn More About Us
 
-              <ArrowRight
-                className="w-5 h-5 shrink-0 transition-transform
-                group-hover:translate-x-1"
-              />
-            </motion.a>
+    <ArrowRight
+      className="w-5 h-5 shrink-0 transition-transform
+      group-hover:translate-x-1"
+    />
+  </Link>
+</motion.div>
 
           </motion.div>
 

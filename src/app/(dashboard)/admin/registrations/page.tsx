@@ -22,7 +22,6 @@ import {
 // INTERFACES
 // ============================================================================
 
-
 interface Registration {
   id: string;
   eventId: string;
@@ -78,10 +77,10 @@ export default function AdminRegistrationsPage() {
   const [updatingRegistrationId, setUpdatingRegistrationId] =
     useState<string | null>(null);
 
-const [issuingRegistrationId, setIssuingRegistrationId] =
-  useState<string | null>(null);
+  const [issuingRegistrationId, setIssuingRegistrationId] =
+    useState<string | null>(null);
 
-const [certificateMessage, setCertificateMessage] = useState("");
+  const [certificateMessage, setCertificateMessage] = useState("");
 
   const [attendanceMessage, setAttendanceMessage] = useState("");
 
@@ -180,43 +179,43 @@ const [certificateMessage, setCertificateMessage] = useState("");
     }
   };
 
-const issueCertificate = async (registrationId: string) => {
-  try {
-    setIssuingRegistrationId(registrationId);
-    setCertificateMessage("");
+  const issueCertificate = async (registrationId: string) => {
+    try {
+      setIssuingRegistrationId(registrationId);
+      setCertificateMessage("");
 
-    const response = await fetch("/api/admin/certificates", {
-      method: "POST",
-      credentials: "include",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ registrationId }),
-    });
+      const response = await fetch("/api/admin/certificates", {
+        method: "POST",
+        credentials: "include",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ registrationId }),
+      });
 
-    const result = await response.json();
+      const result = await response.json();
 
-    if (!response.ok || !result.success) {
-      throw new Error(
-        result.message || "Failed to issue the certificate."
+      if (!response.ok || !result.success) {
+        throw new Error(
+          result.message || "Failed to issue the certificate."
+        );
+      }
+
+      setCertificateMessage(
+        `Certificate issued successfully. Number: ${result.data.certificateNumber}`
       );
+    } catch (error) {
+      console.error("Failed to issue certificate:", error);
+
+      setCertificateMessage(
+        error instanceof Error
+          ? error.message
+          : "Failed to issue the certificate."
+      );
+    } finally {
+      setIssuingRegistrationId(null);
     }
-
-    setCertificateMessage(
-      `Certificate issued successfully. Number: ${result.data.certificateNumber}`
-    );
-  } catch (error) {
-    console.error("Failed to issue certificate:", error);
-
-    setCertificateMessage(
-      error instanceof Error
-        ? error.message
-        : "Failed to issue the certificate."
-    );
-  } finally {
-    setIssuingRegistrationId(null);
-  }
-};
+  };
 
   // --- FILTERING ---
   const filteredRegistrations = registrations.filter(reg =>
@@ -338,17 +337,15 @@ const issueCertificate = async (registrationId: string) => {
         </div>
       )}
 
-      
-{certificateMessage && (
-  <div
-    role="status"
-    aria-live="polite"
-    className="relative z-10 mx-4 sm:mx-6 rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm font-bold text-gray-700 md:mx-8 break-words"
-  >
-    {certificateMessage}
-  </div>
-)}
-
+      {certificateMessage && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="relative z-10 mx-4 sm:mx-6 rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm font-bold text-gray-700 md:mx-8 break-words"
+        >
+          {certificateMessage}
+        </div>
+      )}
 
       {/* ==================================================== */}
       {/* --- 4. REGISTRATIONS DATA TABLE --- */}
@@ -518,20 +515,21 @@ const issueCertificate = async (registrationId: string) => {
             </div>
 
             {/* ---------- Large laptop / desktop: table layout (1280px and above) ---------- */}
-            <div className="hidden xl:block overflow-x-auto custom-scrollbar w-full">
-             <table className="w-full text-left border-collapse whitespace-nowrap min-w-[1000px]">
+            {/* No horizontal scroll: table fits the container, text wraps */}
+            <div className="hidden xl:block w-full">
+              <table className="w-full table-fixed text-left border-collapse">
                 <thead>
                   <tr className="bg-gray-50 border-b border-gray-200">
-                    <th className="py-4 px-6 text-[10px] font-extrabold text-gray-500 uppercase tracking-widest">User Details</th>
-                    <th className="py-4 px-6 text-[10px] font-extrabold text-gray-500 uppercase tracking-widest">Event Name</th>
-                    <th className="py-4 px-6 text-[10px] font-extrabold text-gray-500 uppercase tracking-widest">Event Date</th>
-                    <th className="py-4 px-6 text-[10px] font-extrabold text-gray-500 uppercase tracking-widest text-right">Registered At</th>
-                    <th className="py-4 px-6 text-[10px] font-extrabold text-gray-500 uppercase tracking-widest text-center">
+                    <th className="w-[22%] py-4 px-4 text-[10px] font-extrabold text-gray-500 uppercase tracking-widest">User Details</th>
+                    <th className="w-[20%] py-4 px-4 text-[10px] font-extrabold text-gray-500 uppercase tracking-widest">Event Name</th>
+                    <th className="w-[11%] py-4 px-4 text-[10px] font-extrabold text-gray-500 uppercase tracking-widest">Event Date</th>
+                    <th className="w-[17%] py-4 px-4 text-[10px] font-extrabold text-gray-500 uppercase tracking-widest text-center">Registered At</th>
+                    <th className="w-[18%] py-4 px-4 text-[10px] font-extrabold text-gray-500 uppercase tracking-widest text-center">
                       Attendance
                     </th>
-                    <th className="py-4 px-6 text-center text-[10px] font-extrabold text-gray-500 uppercase tracking-widest">
-  Certificate
-</th>
+                    <th className="w-[12%] py-4 px-4 text-center text-[10px] font-extrabold text-gray-500 uppercase tracking-widest">
+                      Certificate
+                    </th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-100">
@@ -546,46 +544,50 @@ const issueCertificate = async (registrationId: string) => {
                         className="hover:bg-gray-50 transition-colors group"
                       >
                         {/* COLUMN 1: User */}
-                        <td className="py-4 px-6">
-                          <div className="flex items-center gap-4">
+                        <td className="py-4 px-4 align-middle">
+                          <div className="flex items-center gap-3 min-w-0">
                             <div className="w-10 h-10 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center font-extrabold text-[13px] border border-blue-200 shrink-0">
                               {getInitials(reg.userName)}
                             </div>
-                            <div className="flex flex-col">
-                              <span className="font-extrabold text-gray-900 text-[14px]">{reg.userName}</span>
-                              <span className="font-bold text-gray-500 text-[11px] flex items-center gap-1.5 mt-0.5">
-                                <Mail className="w-3 h-3" /> {reg.userEmail}
+                            <div className="flex flex-col min-w-0">
+                              <span className="font-extrabold text-gray-900 text-[14px] break-words">{reg.userName}</span>
+                              <span className="font-bold text-gray-500 text-[11px] flex items-start gap-1.5 mt-0.5 min-w-0">
+                                <Mail className="w-3 h-3 shrink-0 mt-0.5" />
+                                <span className="break-all">{reg.userEmail}</span>
                               </span>
                             </div>
                           </div>
                         </td>
 
                         {/* COLUMN 2: Event Name */}
-                        <td className="py-4 px-6">
-                          <div className="flex flex-col">
-                            <span className="font-extrabold text-gray-900 text-[14px]">{reg.eventName}</span>
-                            <span className="font-bold text-gray-500 text-[11px] flex items-center gap-1.5 mt-0.5">
-                              <MapPin className="w-3 h-3" /> {reg.eventLocation}
+                        <td className="py-4 px-4 align-middle">
+                          <div className="flex flex-col min-w-0">
+                            <span className="font-extrabold text-gray-900 text-[14px] break-words">{reg.eventName}</span>
+                            <span className="font-bold text-gray-500 text-[11px] flex items-start gap-1.5 mt-0.5 min-w-0">
+                              <MapPin className="w-3 h-3 shrink-0 mt-0.5" />
+                              <span className="break-words">{reg.eventLocation}</span>
                             </span>
                           </div>
                         </td>
 
                         {/* COLUMN 3: Event Date */}
-                        <td className="py-4 px-6">
+                        <td className="py-4 px-4 align-middle">
                           <div className="flex items-center gap-2">
-                            <Calendar className="w-4 h-4 text-blue-500" />
+                            <Calendar className="w-4 h-4 text-blue-500 shrink-0" />
                             <span className="font-bold text-gray-700 text-[13px]">{formatDate(reg.eventDate)}</span>
                           </div>
                         </td>
 
                         {/* COLUMN 4: Registered At */}
-                        <td className="py-4 px-6 text-right">
-                          <div className="inline-flex items-center gap-2 bg-gray-100 border border-gray-200 px-3 py-1.5 rounded-lg shadow-sm">
-                            <Clock className="w-3.5 h-3.5 text-gray-500" />
+                        <td className="py-4 px-4 text-center align-middle">
+                          <div className="inline-flex items-center gap-2 bg-gray-100 border border-gray-200 px-3 py-1.5 rounded-lg shadow-sm max-w-full">
+                            <Clock className="w-3.5 h-3.5 text-gray-500 shrink-0" />
                             <span className="font-extrabold text-gray-700 text-[12px]">{formatDateTime(reg.registeredAt)}</span>
                           </div>
                         </td>
-                        <td className="py-4 px-6">
+
+                        {/* COLUMN 5: Attendance */}
+                        <td className="py-4 px-4 align-middle">
                           <div className="flex flex-col items-center gap-2">
                             <span
                               className={`text-xs font-extrabold ${reg.attendanceStatus === "PRESENT"
@@ -606,7 +608,7 @@ const issueCertificate = async (registrationId: string) => {
                                     : "Late"}
                             </span>
 
-                            <div className="flex items-center gap-2">
+                            <div className="flex flex-wrap items-center justify-center gap-2">
                               <button
                                 type="button"
                                 onClick={() => markAttendance(reg.id, "PRESENT")}
@@ -639,21 +641,21 @@ const issueCertificate = async (registrationId: string) => {
                             </div>
                           </div>
                         </td>
-                        
-                        {/* COLUMN: Certificate */}
-                        <td className="py-4 px-6 text-center">
+
+                        {/* COLUMN 6: Certificate */}
+                        <td className="py-4 px-4 text-center align-middle">
                           {reg.eventStatus === "COMPLETED" &&
                           reg.attendanceStatus === "PRESENT" ? (
                             <button
                               type="button"
                               onClick={() => issueCertificate(reg.id)}
                               disabled={issuingRegistrationId !== null}
-                              className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-3 py-2 text-xs font-bold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+                              className="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-3 py-2 text-xs font-bold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
                             >
                               {issuingRegistrationId === reg.id ? (
-                                <LoaderCircle className="h-4 w-4 animate-spin" />
+                                <LoaderCircle className="h-4 w-4 animate-spin shrink-0" />
                               ) : (
-                                <CheckCircle2 className="h-4 w-4" />
+                                <CheckCircle2 className="h-4 w-4 shrink-0" />
                               )}
                               Issue Certificate
                             </button>

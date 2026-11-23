@@ -36,9 +36,10 @@ export interface JwtPayload {
 export function generateToken(
   payload: JwtPayload
 ): string {
-  return jwt.sign(payload, JWT_SECRET, {
-    expiresIn: JWT_EXPIRES_IN,
-  });
+return jwt.sign(payload, JWT_SECRET, {
+  algorithm: "HS256",
+  expiresIn: JWT_EXPIRES_IN,
+});
 }
 
 /* =========================================================
@@ -49,10 +50,13 @@ export function verifyToken(
   token: string
 ): JwtPayload {
   try {
-    const decoded = jwt.verify(
-      token,
-      JWT_SECRET
-    );
+   const decoded = jwt.verify(
+  token,
+  JWT_SECRET,
+  {
+    algorithms: ["HS256"],
+  }
+);
 
     /* -------------------------------------------------------
        Ensure decoded value is an object
@@ -124,9 +128,9 @@ export function verifyToken(
     };
   } catch (error) {
     console.error(
-      "JWT VERIFY ERROR:",
-      error
-    );
+  "JWT VERIFY ERROR:",
+  error instanceof Error ? error.name : "UNKNOWN_ERROR"
+);
 
     throw error;
   }

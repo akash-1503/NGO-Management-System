@@ -112,12 +112,17 @@ export default function Hero() {
 </Link>
 
 
-              <button className="flex items-center justify-center gap-3 w-full sm:w-auto px-6 sm:px-8 py-3.5 sm:py-4 rounded-full font-semibold text-base sm:text-lg text-white bg-white/10 backdrop-blur-md border border-white/20 shadow-sm hover:bg-white/20 transition-all">
-                <div className="bg-white text-green-700 p-2 rounded-full flex items-center justify-center">
-                  <Play className="w-3 h-3 fill-current ml-0.5" />
-                </div>
-                Watch Our Story
-              </button>
+              <motion.div whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}>
+  <Link
+    href="/gallary"
+    className="flex items-center justify-center gap-3 w-full sm:w-auto px-6 sm:px-8 py-3.5 sm:py-4 rounded-full font-semibold text-base sm:text-lg text-white bg-white/10 backdrop-blur-md border border-white/20 shadow-sm hover:bg-white/20 transition-all"
+  >
+    <div className="bg-white text-green-700 p-2 rounded-full flex items-center justify-center">
+      <Play className="w-3 h-3 fill-current ml-0.5" />
+    </div>
+    Watch Our Story
+  </Link>
+</motion.div>
             </motion.div>
           </div>
         </div>

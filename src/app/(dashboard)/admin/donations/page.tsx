@@ -93,7 +93,7 @@ const MethodIcon = ({ method }: { method: string }) => {
     normalizedMethod.includes("QR")
   ) {
     return (
-      <Smartphone className="w-4 h-4 text-purple-500" />
+      <Smartphone className="w-4 h-4 text-purple-500 shrink-0" />
     );
   }
 
@@ -102,12 +102,12 @@ const MethodIcon = ({ method }: { method: string }) => {
     normalizedMethod.includes("RAZORPAY")
   ) {
     return (
-      <CreditCard className="w-4 h-4 text-blue-500" />
+      <CreditCard className="w-4 h-4 text-blue-500 shrink-0" />
     );
   }
 
   return (
-    <Banknote className="w-4 h-4 text-[#16a34a]" />
+    <Banknote className="w-4 h-4 text-[#16a34a] shrink-0" />
   );
 };
 
@@ -686,7 +686,8 @@ export default function DonationsPage() {
 
       {/* --- DONATIONS TABLE --- */}
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }} className="relative z-10 w-full min-w-0 bg-white/80 backdrop-blur-2xl rounded-[1.5rem] sm:rounded-[2.5rem] border border-white/60 shadow-[0_8px_30px_rgb(0,0,0,0.06)] overflow-hidden">
-        <div className="overflow-x-auto custom-scrollbar min-h-[300px] sm:min-h-[400px]">
+        {/* No horizontal scroll here: the table fits the container and text wraps */}
+        <div className="w-full min-h-[300px] sm:min-h-[400px]">
           {loading ? (
             <div className="py-20 text-center">
               <p className="text-[13px] font-bold text-gray-400">
@@ -695,96 +696,98 @@ export default function DonationsPage() {
             </div>
           ) : (
             <>
-              {/* Desktop / tablet table (md and up) */}
-              <div className="hidden md:block overflow-x-auto custom-scrollbar">
-              <table className="w-full text-left border-collapse whitespace-nowrap">
-                <thead>
-                  <tr className="border-b border-gray-100 bg-gray-50/50">
-                    <th className="py-5 px-4 lg:px-6 text-[11px] font-extrabold text-gray-400 uppercase tracking-widest">Receipt</th>
-                    <th className="py-5 px-4 lg:px-6 text-[11px] font-extrabold text-gray-400 uppercase tracking-widest">Donor</th>
-                    <th className="py-5 px-4 lg:px-6 text-[11px] font-extrabold text-gray-400 uppercase tracking-widest">Campaign</th>
-                    <th className="py-5 px-4 lg:px-6 text-[11px] font-extrabold text-gray-400 uppercase tracking-widest">Amount</th>
-                    <th className="py-5 px-4 lg:px-6 text-[11px] font-extrabold text-gray-400 uppercase tracking-widest">Method</th>
-                    <th className="py-5 px-4 lg:px-6 text-[11px] font-extrabold text-gray-400 uppercase tracking-widest">Status</th>
-                    <th className="py-5 px-4 lg:px-6 text-[11px] font-extrabold text-gray-400 uppercase tracking-widest">Date</th>
-                    <th className="py-5 px-4 lg:px-6 text-[11px] font-extrabold text-gray-400 uppercase tracking-widest text-center">Actions</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-gray-50">
-                  <AnimatePresence>
-                    {filteredDonations.map((d) => (
-                      <motion.tr key={d.id} layout initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, backgroundColor: "#fee2e2" }} className="hover:bg-white/60 transition-colors group">
-                        <td className="py-4 px-4 lg:px-6 text-[13px] font-bold text-gray-500">{d.receiptNumber || d.id}</td>
-                        <td className="py-4 px-4 lg:px-6">
-                          <div className="flex flex-col">
-                            <span className="font-extrabold text-gray-900 text-[14px] group-hover:text-[#16a34a] transition-colors cursor-pointer" onClick={() => openDrawer(d)}>{d.donorName}</span>
-                            <span className="font-bold text-gray-400 text-[11px]">{d.donorEmail || "No email"}</span>
-                          </div>
-                        </td>
-                        <td className="py-4 px-4 lg:px-6 text-[13px] font-bold text-gray-600">{d.campaign?.title || "General Donation"}</td>
-                        <td className="py-4 px-4 lg:px-6 text-[14px] font-extrabold text-gray-900">{formatCurrency(d.amount)}</td>
-                        <td className="py-4 px-4 lg:px-6">
-                          <span className="flex items-center gap-1.5 text-[12px] font-bold text-gray-600">
-                            <MethodIcon method={d.paymentMethod || "Offline"} />
-                            {d.paymentMethod ||
-                              (d.donationMode === "ONLINE"
-                                ? "RAZORPAY"
-                                : "Offline")}
-                          </span>
-                        </td>
-                        <td className="py-4 px-4 lg:px-6"><StatusBadge status={d.status} /></td>
-                        <td className="py-4 px-4 lg:px-6 text-[12px] font-bold text-gray-500">
-                          {new Date(d.donatedAt).toLocaleDateString(
-                            "en-IN",
-                            {
-                              day: "2-digit",
-                              month: "short",
-                              year: "numeric",
-                            }
-                          )}
-                        </td>
-                        <td className="py-4 px-4 lg:px-6">
-                          <div className="flex items-center justify-center gap-2">
-                            <button onClick={() => openDrawer(d)} className="p-2 text-gray-400 hover:text-[#16a34a] hover:bg-green-50 rounded-full transition-all" title="View Details">
-                              <Eye className="w-4 h-4" />
-                            </button>
-
-                            <button
-                              type="button"
-                              onClick={() => handleDownloadReceipt(d)}
-                              disabled={d.status !== "SUCCESS"}
-                              className="p-2 text-gray-400 hover:text-blue-500 hover:bg-blue-50 rounded-full transition-all disabled:opacity-30 disabled:cursor-not-allowed"
-                              title={
-                                d.status === "SUCCESS"
-                                  ? "Download PDF Receipt"
-                                  : "Receipt available after successful payment"
+              {/* Large laptop / desktop table (xl and up, 1280px+) — fixed layout, no side scroll */}
+              <div className="hidden xl:block w-full">
+                <table className="w-full table-fixed text-left border-collapse">
+                  <thead>
+                    <tr className="border-b border-gray-100 bg-gray-50/50">
+                      <th className="w-[11%] py-5 px-4 text-[11px] font-extrabold text-gray-400 uppercase tracking-widest">Receipt</th>
+                      <th className="w-[18%] py-5 px-4 text-[11px] font-extrabold text-gray-400 uppercase tracking-widest">Donor</th>
+                      <th className="w-[14%] py-5 px-4 text-[11px] font-extrabold text-gray-400 uppercase tracking-widest">Campaign</th>
+                      <th className="w-[9%] py-5 px-4 text-[11px] font-extrabold text-gray-400 uppercase tracking-widest">Amount</th>
+                      <th className="w-[12%] py-5 px-4 text-[11px] font-extrabold text-gray-400 uppercase tracking-widest">Method</th>
+                      <th className="w-[10%] py-5 px-4 text-[11px] font-extrabold text-gray-400 uppercase tracking-widest">Status</th>
+                      <th className="w-[10%] py-5 px-4 text-[11px] font-extrabold text-gray-400 uppercase tracking-widest">Date</th>
+                      <th className="w-[16%] py-5 px-4 text-[11px] font-extrabold text-gray-400 uppercase tracking-widest text-center">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-gray-50">
+                    <AnimatePresence>
+                      {filteredDonations.map((d) => (
+                        <motion.tr key={d.id} layout initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, backgroundColor: "#fee2e2" }} className="hover:bg-white/60 transition-colors group">
+                          <td className="py-4 px-4 align-middle text-[13px] font-bold text-gray-500 break-all">{d.receiptNumber || d.id}</td>
+                          <td className="py-4 px-4 align-middle">
+                            <div className="flex flex-col min-w-0">
+                              <span className="font-extrabold text-gray-900 text-[14px] group-hover:text-[#16a34a] transition-colors cursor-pointer break-words" onClick={() => openDrawer(d)}>{d.donorName}</span>
+                              <span className="font-bold text-gray-400 text-[11px] break-all">{d.donorEmail || "No email"}</span>
+                            </div>
+                          </td>
+                          <td className="py-4 px-4 align-middle text-[13px] font-bold text-gray-600 break-words">{d.campaign?.title || "General Donation"}</td>
+                          <td className="py-4 px-4 align-middle text-[14px] font-extrabold text-gray-900 break-words">{formatCurrency(d.amount)}</td>
+                          <td className="py-4 px-4 align-middle">
+                            <span className="flex items-center gap-1.5 text-[12px] font-bold text-gray-600 min-w-0">
+                              <MethodIcon method={d.paymentMethod || "Offline"} />
+                              <span className="break-words min-w-0">
+                                {d.paymentMethod ||
+                                  (d.donationMode === "ONLINE"
+                                    ? "RAZORPAY"
+                                    : "Offline")}
+                              </span>
+                            </span>
+                          </td>
+                          <td className="py-4 px-4 align-middle"><StatusBadge status={d.status} /></td>
+                          <td className="py-4 px-4 align-middle text-[12px] font-bold text-gray-500">
+                            {new Date(d.donatedAt).toLocaleDateString(
+                              "en-IN",
+                              {
+                                day: "2-digit",
+                                month: "short",
+                                year: "numeric",
                               }
-                              aria-label={`Download receipt for ${d.donorName}`}
-                            >
-                              <Receipt className="w-4 h-4" />
-                            </button>
+                            )}
+                          </td>
+                          <td className="py-4 px-4 align-middle">
+                            <div className="flex flex-wrap items-center justify-center gap-1.5">
+                              <button onClick={() => openDrawer(d)} className="p-2 text-gray-400 hover:text-[#16a34a] hover:bg-green-50 rounded-full transition-all" title="View Details">
+                                <Eye className="w-4 h-4" />
+                              </button>
 
-                            {d.donationMode === "OFFLINE" && (
-                              <button onClick={() => openEditModal(d)} className="p-2 text-gray-400 hover:text-[#f97316] hover:bg-orange-50 rounded-full transition-all" title="Edit">
-                                <Edit3 className="w-4 h-4" />
+                              <button
+                                type="button"
+                                onClick={() => handleDownloadReceipt(d)}
+                                disabled={d.status !== "SUCCESS"}
+                                className="p-2 text-gray-400 hover:text-blue-500 hover:bg-blue-50 rounded-full transition-all disabled:opacity-30 disabled:cursor-not-allowed"
+                                title={
+                                  d.status === "SUCCESS"
+                                    ? "Download PDF Receipt"
+                                    : "Receipt available after successful payment"
+                                }
+                                aria-label={`Download receipt for ${d.donorName}`}
+                              >
+                                <Receipt className="w-4 h-4" />
                               </button>
-                            )}
-                            {d.donationMode === "OFFLINE" && (
-                              <button onClick={() => openDeleteModal(d)} className="p-2 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-full transition-all" title="Delete">
-                                <Trash2 className="w-4 h-4" />
-                              </button>
-                            )}
-                          </div>
-                        </td>
-                      </motion.tr>
-                    ))}
-                  </AnimatePresence>
-                </tbody>
-              </table>
+
+                              {d.donationMode === "OFFLINE" && (
+                                <button onClick={() => openEditModal(d)} className="p-2 text-gray-400 hover:text-[#f97316] hover:bg-orange-50 rounded-full transition-all" title="Edit">
+                                  <Edit3 className="w-4 h-4" />
+                                </button>
+                              )}
+                              {d.donationMode === "OFFLINE" && (
+                                <button onClick={() => openDeleteModal(d)} className="p-2 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-full transition-all" title="Delete">
+                                  <Trash2 className="w-4 h-4" />
+                                </button>
+                              )}
+                            </div>
+                          </td>
+                        </motion.tr>
+                      ))}
+                    </AnimatePresence>
+                  </tbody>
+                </table>
               </div>
 
-              {/* Mobile card list (below md) — same data and actions as the table */}
-              <div className="md:hidden divide-y divide-gray-100">
+              {/* Mobile / tablet / small laptop card list (below xl) — same data and actions as the table */}
+              <div className="xl:hidden divide-y divide-gray-100">
                 {filteredDonations.map((d) => (
                   <div key={d.id} className="p-4 flex flex-col gap-3">
                     <div className="flex items-start justify-between gap-3">
