@@ -72,22 +72,20 @@ export function ThemeProvider({
     };
   }, []);
 
-  const resolvedTheme: "light" | "dark" =
-    theme === "system"
-      ? systemDark
-        ? "dark"
-        : "light"
-      : theme;
+const resolvedTheme: "light" | "dark" = "light";
 
   // Apply the resolved theme globally.
-  useEffect(() => {
-    if (!mounted) return;
+useEffect(() => {
+  const root = document.documentElement;
 
-    const root = document.documentElement;
+  root.classList.remove("dark");
+  root.style.colorScheme = "light";
+}, []);useEffect(() => {
+  const root = document.documentElement;
 
-    root.classList.toggle("dark", resolvedTheme === "dark");
-    root.style.colorScheme = resolvedTheme;
-  }, [resolvedTheme, mounted]);
+  root.classList.remove("dark");
+  root.style.colorScheme = "light";
+}, []);
 
   // Update theme and save the browser preference.
   const setTheme = useCallback((newTheme: Theme) => {

@@ -3,7 +3,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import Navbar from "@/src/components/Navbar/Navbar"; 
-import { useTheme } from "@/src/components/providers/ThemeProvider";
+
 import { motion, AnimatePresence, type Variants } from "framer-motion";
 import {
   User,
@@ -528,7 +528,7 @@ function SettingsToast({ toast }: { toast: ToastState | null }) {
 export default function SettingsPage() {
   const router = useRouter();
 
-  const { setTheme } = useTheme();
+
 
   const [activeCategory, setActiveCategory] = useState<SettingsCategory>("account");
 
@@ -587,7 +587,7 @@ const language = result.data?.language?.language ?? "en";
       });
 
       setThemeDraft(theme as Theme);
-      setTheme(theme);
+    
       setLanguageDraft(language as Language);
     } catch (error) {
       console.error("Failed to load settings:", error);
@@ -681,7 +681,7 @@ const language = result.data?.language?.language ?? "en";
       }));
 
       setThemeDraft(result.data.theme as Theme);
-      setTheme(result.data.theme as Theme);
+      
 
       showToast("success", "Appearance settings saved successfully.");
     } catch (error) {
