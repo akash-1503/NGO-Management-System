@@ -103,7 +103,7 @@ export default function Navbar({ user: initialUser = null }: { user?: any }) {
   const isReferencePage = [
     "/",
     "/about",
-    "/gallery",
+    "/gallary",
     "/contact",
   ].includes(pathname);
 

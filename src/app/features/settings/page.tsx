@@ -3,6 +3,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import Navbar from "@/src/components/Navbar/Navbar"; 
+import { useTheme } from "@/src/components/providers/ThemeProvider";
 import { motion, AnimatePresence, type Variants } from "framer-motion";
 import {
   User,
@@ -527,6 +528,8 @@ function SettingsToast({ toast }: { toast: ToastState | null }) {
 export default function SettingsPage() {
   const router = useRouter();
 
+  const { setTheme } = useTheme();
+
   const [activeCategory, setActiveCategory] = useState<SettingsCategory>("account");
 
   const [settings, setSettings] = useState<LocalSettings>(DEFAULT_SETTINGS);
@@ -565,8 +568,18 @@ export default function SettingsPage() {
         throw new Error(result?.message || "Failed to load settings.");
       }
 
-      const theme = result.data?.appearance?.theme ?? "light";
-      const language = result.data?.language?.language ?? "en";
+  const savedTheme = result.data?.appearance?.theme;
+
+const theme: Theme =
+  savedTheme === "light" ||
+  savedTheme === "dark" ||
+  savedTheme === "system"
+    ? savedTheme
+    : "light";
+
+const language = result.data?.language?.language ?? "en";
+
+
 
       setSettings({
         theme: theme as Theme,
@@ -574,6 +587,7 @@ export default function SettingsPage() {
       });
 
       setThemeDraft(theme as Theme);
+      setTheme(theme);
       setLanguageDraft(language as Language);
     } catch (error) {
       console.error("Failed to load settings:", error);
@@ -667,6 +681,7 @@ export default function SettingsPage() {
       }));
 
       setThemeDraft(result.data.theme as Theme);
+      setTheme(result.data.theme as Theme);
 
       showToast("success", "Appearance settings saved successfully.");
     } catch (error) {

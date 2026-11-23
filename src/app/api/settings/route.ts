@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
-import { Role } from "@prisma/client";
+import { Role, UserStatus } from "@prisma/client";
 
 import { prisma } from "../../../lib/prisma";
 import { verifyToken } from "../../../lib/jwt";
@@ -25,7 +25,21 @@ async function getAuthenticatedUser() {
     };
   }
 
-  const payload = verifyToken(token);
+ let payload;
+
+try {
+  payload = verifyToken(token);
+} catch {
+  return {
+    error: NextResponse.json(
+      {
+        success: false,
+        message: "Invalid or expired session.",
+      },
+      { status: 401 }
+    ),
+  };
+}
 
   if (!payload) {
     return {
@@ -67,10 +81,14 @@ async function getAuthenticatedUser() {
   }
 
   const user = await prisma.user.findFirst({
-    where: {
-      id: payload.id,
-      isDeleted: false,
-    },
+ where: {
+  id: payload.id,
+  isDeleted: false,
+  status: UserStatus.ACTIVE,
+  role: {
+    in: [Role.USER, Role.VOLUNTEER],
+  },
+},
     select: {
       id: true,
       name: true,

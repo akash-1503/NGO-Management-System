@@ -11,8 +11,37 @@
 }
 
 :root {
+  color-scheme: light;
+
   --background: #F9FBF9;
   --foreground: #111111;
+
+  --card: #FFFFFF;
+  --muted: #F1F5F1;
+  --muted-foreground: #64748B;
+
+  --border: #E5E7EB;
+  --input: #FFFFFF;
+
+  --navbar: #FFFFFF;
+  --footer: #111111;
+}
+
+.dark {
+  color-scheme: dark;
+
+  --background: #111827;
+  --foreground: #F9FAFB;
+
+  --card: #1F2937;
+  --muted: #374151;
+  --muted-foreground: #9CA3AF;
+
+  --border: #374151;
+  --input: #1F2937;
+
+  --navbar: #111827;
+  --footer: #030712;
 }
 
 body {
@@ -21,13 +50,18 @@ body {
   font-family: var(--font-sans);
   overflow-x: hidden;
   scroll-behavior: smooth;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
 }
 
 /* Custom Utilities for Swiper & Animations */
 .glass-effect {
-  @apply bg-white/70 backdrop-blur-md border border-white/20 shadow-lg;
+  background-color: color-mix(in srgb, var(--card) 75%, transparent);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--border);
+  box-shadow: 0 10px 25px rgb(0 0 0 / 8%);
 }
-
 .gradient-text {
   @apply bg-clip-text text-transparent bg-gradient-to-r from-primary to-secondary;
 }

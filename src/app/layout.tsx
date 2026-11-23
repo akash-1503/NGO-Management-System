@@ -2,6 +2,7 @@
 import type { Metadata } from "next";
 import { Outfit } from "next/font/google";
 import ClientErrorMonitor from "../components/system-errors/ClientErrorMonitor";
+import { ThemeProvider } from "../components/providers/ThemeProvider";
 import "./globals.css";
 
 const outfit = Outfit({
@@ -36,8 +37,10 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${outfit.variable} scroll-smooth`}>
       <body className="antialiased min-h-screen flex flex-col font-sans">
-        <ClientErrorMonitor />
-        <main className="flex-grow">{children}</main>
+        <ThemeProvider>
+          <ClientErrorMonitor />
+          <main className="flex-grow">{children}</main>
+        </ThemeProvider>
       </body>
     </html>
   );
