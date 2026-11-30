@@ -100,7 +100,7 @@ export default function Hero() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.3 }}
-              className="flex flex-wrap items-center gap-3 sm:gap-4 mt-2 sm:mt-4 w-full sm:w-auto"
+              className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4 mt-2 sm:mt-4 w-full sm:w-auto"
             >
       
 <Link
@@ -112,10 +112,14 @@ export default function Hero() {
 </Link>
 
 
-              <motion.div whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}>
+             <motion.div
+  whileHover={{ scale: 1.03 }}
+  whileTap={{ scale: 0.97 }}
+  className="w-full sm:w-auto"
+>
   <Link
     href="/gallary"
-    className="flex items-center justify-center gap-3 w-full sm:w-auto px-6 sm:px-8 py-3.5 sm:py-4 rounded-full font-semibold text-base sm:text-lg text-white bg-white/10 backdrop-blur-md border border-white/20 shadow-sm hover:bg-white/20 transition-all"
+   className="inline-flex items-center justify-center gap-3 w-full sm:w-auto px-6 sm:px-8 py-3.5 sm:py-4 rounded-full font-bold text-base sm:text-lg text-white bg-white/10 backdrop-blur-md border border-white/20 shadow-sm hover:bg-white/20 transition-all"
   >
     <div className="bg-white text-green-700 p-2 rounded-full flex items-center justify-center">
       <Play className="w-3 h-3 fill-current ml-0.5" />

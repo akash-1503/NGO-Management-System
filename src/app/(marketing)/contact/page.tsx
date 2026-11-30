@@ -250,8 +250,8 @@ export default function ContactPage() {
                 <div className="min-w-0">
                   <h3 className="text-sm font-bold text-gray-900 mb-0.5">📞 Phone</h3>
                   <a href="tel:+91951126535" className="text-xs font-bold text-gray-600 hover:text-blue-600 transition-colors">
-                    +91 9511 26535 <br />
-                    +91 80106 05039
+                    +91 9511726535 <br />
+                    +91 8010605039
                   </a>
                 </div>
               </div>
